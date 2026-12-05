@@ -2,6 +2,7 @@
 
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { validateSuratPengantarInput, validateNIK, validateNomorKK } from "@/lib/validation";
+import { reportErrorToApmia } from "@/lib/apmiaReporter";
 import { revalidatePath } from "next/cache";
 
 export interface SubmitSuratResponse {
@@ -90,6 +91,12 @@ export async function submitSuratPengantarAction(payload: {
 
     if (insertError) {
       console.error("Kesalahan database saat menyimpan surat pengantar:", insertError);
+      await reportErrorToApmia(new Error(insertError.message), {
+        route: "/actions/surat",
+        method: "POST",
+        source: "submitSuratPengantarAction",
+        severity: "SEV-1",
+      });
       return {
         success: false,
         error: `Gagal menyimpan permohonan surat: ${insertError.message}`,
@@ -105,6 +112,12 @@ export async function submitSuratPengantarAction(payload: {
       data,
     };
   } catch (err: unknown) {
+    await reportErrorToApmia(err, {
+      route: "/actions/surat",
+      method: "POST",
+      source: "submitSuratPengantarAction",
+      severity: "SEV-1",
+    });
     const message = err instanceof Error ? err.message : "Terjadi kesalahan server tidak terduga.";
     return { success: false, error: message };
   }

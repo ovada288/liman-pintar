@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient, createAdminClient, getCurrentUser } from "@/lib/supabase/server";
+import { reportErrorToApmia } from "@/lib/apmiaReporter";
 import { revalidatePath } from "next/cache";
 import type { IuranWarga, PengaturanLingkungan } from "@/types/database";
 
@@ -161,6 +162,12 @@ export async function generateTagihanBulananAction(payload: {
       data: { created: toCreate.length, skipped, bills: insertedBills || [] },
     };
   } catch (err: unknown) {
+    await reportErrorToApmia(err, {
+      route: "/actions/iuran",
+      method: "POST",
+      source: "generateTagihanBulananAction",
+      severity: "SEV-1",
+    });
     const errorMsg = err instanceof Error ? err.message : "Terjadi kesalahan saat membuat tagihan.";
     return { success: false, error: errorMsg };
   }
@@ -314,6 +321,12 @@ export async function catatDanLunaskanIuranAction(payload: {
       } else if (iuranId) {
         await admin.from("iuran_warga").delete().eq("id", iuranId);
       }
+      await reportErrorToApmia(new Error(`Kas insertion failed (rolled back): ${kasErr.message}`), {
+        route: "/actions/iuran",
+        method: "POST",
+        source: "catatDanLunaskanIuranAction",
+        severity: "SEV-1",
+      });
       return { success: false, error: `Gagal membukukan ke kas: ${kasErr.message}` };
     }
 
@@ -347,6 +360,12 @@ export async function catatDanLunaskanIuranAction(payload: {
       message: `Pemasukan kas Rp ${numNominal.toLocaleString("id-ID")} berhasil dibukukan dan status iuran KK ${cleanKK} (${kk.kepala_keluarga}) periode ${cleanPeriode} otomatis LUNAS.`,
     };
   } catch (err: unknown) {
+    await reportErrorToApmia(err, {
+      route: "/actions/iuran",
+      method: "POST",
+      source: "catatDanLunaskanIuranAction",
+      severity: "SEV-1",
+    });
     const errorMsg = err instanceof Error ? err.message : "Gagal memproses transaksi iuran.";
     return { success: false, error: errorMsg };
   }
@@ -872,6 +891,12 @@ export async function kirimBuktiPembayaranAction(payload: {
       message: `Bukti transfer sebesar Rp ${payload.total_transfer.toLocaleString("id-ID")} berhasil dikirim. Menunggu verifikasi dari Bendahara RT.`,
     };
   } catch (err: unknown) {
+    await reportErrorToApmia(err, {
+      route: "/actions/iuran",
+      method: "POST",
+      source: "kirimBuktiPembayaranAction",
+      severity: "SEV-1",
+    });
     const errorMsg = err instanceof Error ? err.message : "Terjadi kesalahan saat mengirim bukti transfer.";
     return { success: false, error: errorMsg };
   }
@@ -974,6 +999,12 @@ export async function setujuiPembayaranIuranAction(payload: {
 
     if (kasErr) {
       console.warn("Gagal membukukan ke kas umum:", kasErr.message);
+      await reportErrorToApmia(new Error(`Kas insertion failed after iuran approval: ${kasErr.message}`), {
+        route: "/actions/iuran",
+        method: "POST",
+        source: "setujuiPembayaranIuranAction",
+        severity: "SEV-1",
+      });
     }
 
     // 3. Security Audit Logging
@@ -1002,6 +1033,12 @@ export async function setujuiPembayaranIuranAction(payload: {
       message: `Pembayaran iuran KK ${nomorKK} (${namaKK}) sebesar Rp ${Number(totalAmount).toLocaleString("id-ID")} berhasil disetujui & otomatis masuk ke kas RT.`,
     };
   } catch (err: unknown) {
+    await reportErrorToApmia(err, {
+      route: "/actions/iuran",
+      method: "POST",
+      source: "setujuiPembayaranIuranAction",
+      severity: "SEV-1",
+    });
     const errorMsg = err instanceof Error ? err.message : "Gagal memverifikasi pembayaran.";
     return { success: false, error: errorMsg };
   }

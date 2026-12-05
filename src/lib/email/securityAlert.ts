@@ -6,6 +6,8 @@
  * the moment an account fails login 5 consecutive times (5-hour lockout).
  */
 
+import { reportErrorToApmia } from "@/lib/apmiaReporter";
+
 interface SendSecurityAlertParams {
   toEmail: string;
   residentName?: string;
@@ -171,6 +173,14 @@ Portal: ${appUrl}/login
     if (!res.ok) {
       const errBody = await res.text();
       console.error(`[RESEND_AUTO_ALERT] Status: ${res.status} Response: ${errBody}`);
+      if (res.status >= 500) {
+        await reportErrorToApmia(new Error(`Resend API error status ${res.status}`), {
+          route: "/notifications/security-alert",
+          method: "POST",
+          source: "sendSecurityAlertEmail",
+          severity: "SEV-2",
+        });
+      }
       return { success: false, error: errBody };
     }
 
@@ -178,6 +188,12 @@ Portal: ${appUrl}/login
     console.log(`[RESEND_AUTO_ALERT] Status: ${res.status} Response: ${JSON.stringify(jsonRes)}`);
     return { success: true };
   } catch (err: unknown) {
+    await reportErrorToApmia(err, {
+      route: "/notifications/security-alert",
+      method: "POST",
+      source: "sendSecurityAlertEmail",
+      severity: "SEV-2",
+    });
     const msg = err instanceof Error ? err.message : "Gagal menghubungi layanan Resend.";
     console.error(`[RESEND_AUTO_ALERT] Status: 500 Response: ${JSON.stringify({ error: msg })}`);
     return { success: false, error: msg };

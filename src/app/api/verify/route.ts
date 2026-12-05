@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyDocumentCode } from "@/lib/verification";
+import { withApmiaGuard } from "@/lib/apmiaReporter";
 
-export async function GET(request: NextRequest) {
+export const GET = withApmiaGuard(
+  async (request: NextRequest) => {
   const searchParams = request.nextUrl.searchParams;
   const rawCode = (
     searchParams.get("kode") ||
@@ -32,4 +34,10 @@ export async function GET(request: NextRequest) {
     status: 200,
     headers: { "Cache-Control": "no-store, max-age=0" },
   });
-}
+},
+  {
+    route: "/api/verify",
+    source: "api_verify",
+    severity: "SEV-1",
+  }
+);
