@@ -1,6 +1,5 @@
-import { defaultCache } from "@serwist/next/worker";
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
-import { Serwist } from "serwist";
+import { Serwist, StaleWhileRevalidate } from "serwist";
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -15,7 +14,15 @@ const serwist = new Serwist({
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,
-  runtimeCaching: defaultCache,
+  // Hanya aset statis. Halaman, RSC dan API berisi data warga: jangan di-cache di perangkat bersama.
+  runtimeCaching: [
+    {
+      matcher: ({ url, request }) =>
+        url.pathname.startsWith("/_next/static/") ||
+        ["style", "script", "font", "image"].includes(request.destination),
+      handler: new StaleWhileRevalidate({ cacheName: "static-assets" }),
+    },
+  ],
   fallbacks: {
     entries: [
       {
