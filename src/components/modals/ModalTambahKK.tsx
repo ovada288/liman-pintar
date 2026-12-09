@@ -34,6 +34,7 @@ export function ModalTambahKK({
     alamat_blok: "",
     no_wa: "",
     status_hunian: "Tetap",
+    jenis_kelamin: "",
   });
   const [file, setFile] = useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -108,6 +109,7 @@ export function ModalTambahKK({
         alamat_blok: formData.alamat_blok,
         no_wa: formData.no_wa,
         status_hunian: formData.status_hunian,
+        jenis_kelamin: formData.jenis_kelamin,
         scan_kk_url: scanUrl,
       });
 
@@ -276,6 +278,28 @@ export function ModalTambahKK({
                     className="w-full min-h-[48px] px-3.5 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] font-body text-sm text-slate-800 focus:bg-white focus:border-[#0369A1] focus:outline-none focus:ring-2 focus:ring-[#0369A1]/20"
                   />
                 </div>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label
+                  htmlFor="m2-jenis-kelamin"
+                  className="font-label text-sm font-semibold text-slate-800"
+                >
+                  Jenis Kelamin Kepala Keluarga
+                </label>
+                <select
+                  id="m2-jenis-kelamin"
+                  required
+                  value={formData.jenis_kelamin}
+                  onChange={(e) => setFormData({ ...formData, jenis_kelamin: e.target.value })}
+                  className="w-full min-h-[48px] px-3.5 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] font-body text-sm text-slate-800 focus:bg-white focus:border-[#0369A1] focus:outline-none focus:ring-2 focus:ring-[#0369A1]/20"
+                >
+                  <option value="" disabled>
+                    Pilih jenis kelamin
+                  </option>
+                  <option value="Laki-laki">Laki-laki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
               </div>
 
               <div className="flex flex-col gap-1">
