@@ -3,7 +3,9 @@
 import { createClient, createAdminClient, getCurrentUser } from "@/lib/supabase/server";
 import { reportErrorToApmia } from "@/lib/apmiaReporter";
 import { revalidatePath } from "next/cache";
-import type { IuranWarga, PengaturanLingkungan } from "@/types/database";
+import { requireRole, requireVerifiedUser, ROLES_KEUANGAN, ROLES_PENGURUS } from "@/lib/auth/guards";
+import { isDigitsOnly, normalizeWaNumber } from "@/lib/security";
+import type { PengaturanLingkungan } from "@/types/database";
 
 export interface IuranActionResponse {
   success: boolean;
@@ -12,173 +14,138 @@ export interface IuranActionResponse {
   data?: any;
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ID_LINGKUNGAN = "rt006_rw003";
+const DENIED_KEUANGAN = "Akses ditolak: Hanya Bendahara atau Ketua RT/RW terverifikasi yang berwenang.";
+
+function validIds(ids: unknown, max = 50): ids is string[] {
+  return Array.isArray(ids) && ids.length > 0 && ids.length <= max && ids.every((x) => typeof x === "string" && UUID_RE.test(x));
+}
+
+/** Pesan dari RAISE EXCEPTION di fungsi SQL aman ditampilkan; kesalahan DB lain disamarkan. */
+function rpcMessage(err: { code?: string; message?: string }, fallback: string): string {
+  return err.code === "P0001" || err.code === "42501" ? err.message || fallback : fallback;
+}
+
+function revalidateKeuangan() {
+  revalidatePath("/kas");
+  revalidatePath("/beranda-warga");
+  revalidatePath("/");
+}
+
 /**
- * Server action to generate monthly bills for all active Kartu Keluarga.
- * Strictly restricted to verified Bendahara, Ketua RT/RW, and Admin.
+ * Terbitkan tagihan bulanan untuk semua KK aktif. Hanya peran keuangan terverifikasi.
+ * Tarif diambil dari payload atau dari pengaturan_lingkungan; tidak ada angka bawaan.
  */
 export async function generateTagihanBulananAction(payload: {
   periode: string;
   nominal: number;
 }): Promise<IuranActionResponse> {
   try {
-    // 1. Verify Authentication & Cached Role
-    const { user, profile } = await getCurrentUser();
+    const guard = await requireRole(ROLES_KEUANGAN, DENIED_KEUANGAN);
+    if (!guard.ok) return { success: false, error: guard.error };
+    const { user, profile } = guard;
 
-    if (!user) {
-      return { success: false, error: "Sesi autentikasi tidak valid. Silakan login kembali." };
-    }
-
-    const isAuthorized =
-      profile &&
-      ["bendahara", "ketua_rt", "ketua_rw", "admin"].includes(profile.role) &&
-      profile.status_verifikasi === "terverifikasi";
-
-    if (!isAuthorized) {
-      return {
-        success: false,
-        error: "Akses ditolak: Hanya Bendahara atau Ketua RT/RW terverifikasi yang berwenang menerbitkan tagihan iuran.",
-      };
-    }
-
-    // 2. Validate Inputs & Fetch Environment Defaults & Existing Bills in Parallel
     const cleanPeriode = payload.periode?.trim();
-    let numNominal = Number(payload.nominal);
-
-    if (!cleanPeriode || cleanPeriode.length < 3) {
-      return { success: false, error: "Periode iuran tidak boleh kosong (contoh: 'November 2026')." };
+    if (!cleanPeriode || cleanPeriode.length < 3 || cleanPeriode.length > 50) {
+      return { success: false, error: "Periode iuran tidak valid (contoh: 'November 2026')." };
     }
 
     const admin = createAdminClient();
+    let nominal = Number(payload.nominal);
 
-    const [cfgRes, kkRes, existingRes] = await Promise.all([
-      isNaN(numNominal) || numNominal <= 0
-        ? admin
-            .from("pengaturan_lingkungan")
-            .select("iuran_pokok_nominal")
-            .eq("id", "rt006_rw003")
-            .maybeSingle()
-        : Promise.resolve({ data: null }),
-      admin
-        .from("kartu_keluarga")
-        .select("nomor_kk, kepala_keluarga, alamat, rt, rw, status_keaktifan")
-        .or("status_keaktifan.eq.aktif,status_keaktifan.is.null")
-        .order("nomor_kk", { ascending: true }),
-      admin
-        .from("iuran_warga")
-        .select("nomor_kk")
-        .eq("periode", cleanPeriode),
-    ]);
-
-    if (isNaN(numNominal) || numNominal <= 0) {
-      numNominal = Number(cfgRes.data?.iuran_pokok_nominal) || 25000;
+    if (!Number.isFinite(nominal) || nominal <= 0) {
+      const { data: cfg } = await admin
+        .from("pengaturan_lingkungan")
+        .select("iuran_pokok_nominal")
+        .eq("id", ID_LINGKUNGAN)
+        .maybeSingle();
+      nominal = Number(cfg?.iuran_pokok_nominal);
     }
-
-    const { data: allKK, error: kkError } = kkRes;
-    if (kkError) {
-      return { success: false, error: `Gagal memuat data Kartu Keluarga: ${kkError.message}` };
-    }
-
-    if (!allKK || allKK.length === 0) {
+    if (!Number.isInteger(nominal) || nominal <= 0 || nominal > 10_000_000) {
       return {
         success: false,
-        error: "Belum ada data Kartu Keluarga terdaftar di sistem. Daftarkan KK terlebih dahulu di menu Data Warga & KK.",
+        error: "Nominal iuran belum ditentukan. Isi nominal atau atur tarif iuran pokok di Pengaturan Lingkungan.",
       };
     }
 
-    const { data: existingBills, error: checkError } = existingRes;
-    if (checkError) {
-      return { success: false, error: `Gagal memeriksa tagihan eksisting: ${checkError.message}` };
+    const [kkRes, existingRes] = await Promise.all([
+      admin
+        .from("kartu_keluarga")
+        .select("nomor_kk, kepala_keluarga, alamat, rt, rw")
+        .or("status_keaktifan.eq.aktif,status_keaktifan.is.null")
+        .order("nomor_kk", { ascending: true }),
+      admin.from("iuran_warga").select("nomor_kk").eq("periode", cleanPeriode),
+    ]);
+
+    if (kkRes.error) return { success: false, error: `Gagal memuat data Kartu Keluarga: ${kkRes.error.message}` };
+    const allKK = kkRes.data ?? [];
+    if (allKK.length === 0) {
+      return {
+        success: false,
+        error: "Belum ada data Kartu Keluarga aktif di sistem. Daftarkan KK terlebih dahulu di menu Data Warga & KK.",
+      };
     }
+    if (existingRes.error) return { success: false, error: `Gagal memeriksa tagihan eksisting: ${existingRes.error.message}` };
 
-    const existingKKSet = new Set(
-      (existingBills || []).map((b: { nomor_kk: string }) => b.nomor_kk.trim())
-    );
-
-    // 5. Filter KKs that do NOT have a bill for this period yet
-    const toCreate = allKK.filter((kk) => !existingKKSet.has(kk.nomor_kk.trim()));
-
+    const existing = new Set((existingRes.data ?? []).map((b: { nomor_kk: string }) => b.nomor_kk.trim()));
+    const toCreate = allKK.filter((kk) => !existing.has(kk.nomor_kk.trim()));
     if (toCreate.length === 0) {
       return {
         success: false,
-        error: `Seluruh (${allKK.length}) Kartu Keluarga sudah memiliki tagihan iuran untuk periode ${cleanPeriode}. Tidak ada tagihan baru yang perlu diterbitkan.`,
+        error: `Seluruh (${allKK.length}) Kartu Keluarga sudah memiliki tagihan iuran untuk periode ${cleanPeriode}.`,
       };
     }
 
-    // 6. Batch Insert New Bills
-    const rowsToInsert = toCreate.map((kk) => ({
-      nomor_kk: kk.nomor_kk.trim(),
-      nama_kepala_keluarga: kk.kepala_keluarga.trim(),
-      blok_rumah: kk.alamat ? kk.alamat.trim() : `RT ${kk.rt} / RW ${kk.rw}`,
-      periode: cleanPeriode,
-      nominal: numNominal,
-      status: "belum_lunas" as const,
-      metode_bayar: null,
-      tanggal_bayar: null,
-      petugas_id: user.id,
-    }));
-
-    const { data: insertedBills, error: insertError } = await admin
+    const { data: inserted, error: insertError } = await admin
       .from("iuran_warga")
-      .insert(rowsToInsert)
-      .select();
-
-    if (insertError) {
-      return { success: false, error: `Gagal menerbitkan tagihan iuran: ${insertError.message}` };
-    }
-
-    // 7. Security Audit Logging
-    try {
-      await admin.from("audit_logs").insert({
-        user_id: user.id,
-        role: profile.role,
-        action: "GENERATE_IURAN_BULANAN",
-        target_table: "iuran_warga",
-        details: {
+      .upsert(
+        toCreate.map((kk) => ({
+          nomor_kk: kk.nomor_kk.trim(),
+          nama_kepala_keluarga: kk.kepala_keluarga.trim(),
+          blok_rumah: kk.alamat ? kk.alamat.trim() : `RT ${kk.rt} / RW ${kk.rw}`,
           periode: cleanPeriode,
-          nominal: numNominal,
-          total_kk: allKK.length,
-          created_count: toCreate.length,
-          skipped_count: allKK.length - toCreate.length,
-        },
-      });
-    } catch (auditErr) {
-      console.warn("Gagal mencatat audit log tagihan iuran:", auditErr);
-    }
+          nominal_pokok: nominal,
+          denda: 0,
+          nominal,
+          status: "belum_lunas",
+          petugas_id: user.id,
+        })),
+        { onConflict: "nomor_kk,periode", ignoreDuplicates: true }
+      )
+      .select("id");
 
-    // 8. Revalidate Caches
-    revalidatePath("/kas");
-    revalidatePath("/beranda-warga");
-    revalidatePath("/");
+    if (insertError) return { success: false, error: `Gagal menerbitkan tagihan iuran: ${insertError.message}` };
 
-    const skipped = allKK.length - toCreate.length;
-    const msg =
-      skipped > 0
-        ? `Berhasil menerbitkan ${toCreate.length} tagihan iuran ${cleanPeriode} (${skipped} KK dilewati karena sudah memiliki tagihan).`
-        : `Berhasil menerbitkan ${toCreate.length} tagihan iuran ${cleanPeriode} untuk seluruh Kartu Keluarga.`;
+    const created = inserted?.length ?? 0;
+    const skipped = allKK.length - created;
 
+    await admin.from("audit_logs").insert({
+      user_id: user.id,
+      role: profile.role,
+      action: "GENERATE_IURAN_BULANAN",
+      target_table: "iuran_warga",
+      details: { periode: cleanPeriode, nominal, total_kk: allKK.length, created_count: created, skipped_count: skipped },
+    });
+
+    revalidateKeuangan();
     return {
       success: true,
-      message: msg,
-      data: { created: toCreate.length, skipped, bills: insertedBills || [] },
+      message:
+        skipped > 0
+          ? `Berhasil menerbitkan ${created} tagihan iuran ${cleanPeriode} (${skipped} KK dilewati karena sudah memiliki tagihan).`
+          : `Berhasil menerbitkan ${created} tagihan iuran ${cleanPeriode} untuk seluruh Kartu Keluarga.`,
+      data: { created, skipped },
     };
   } catch (err: unknown) {
-    await reportErrorToApmia(err, {
-      route: "/actions/iuran",
-      method: "POST",
-      source: "generateTagihanBulananAction",
-      severity: "SEV-1",
-    });
-    const errorMsg = err instanceof Error ? err.message : "Terjadi kesalahan saat membuat tagihan.";
-    return { success: false, error: errorMsg };
+    await reportErrorToApmia(err, { route: "/actions/iuran", method: "POST", source: "generateTagihanBulananAction", severity: "SEV-1" });
+    return { success: false, error: err instanceof Error ? err.message : "Terjadi kesalahan saat membuat tagihan." };
   }
 }
 
 /**
- * Server action when Bendahara records an "Iuran Bulanan" transaction from the General Kas modal.
- * Atomically:
- * 1. Inserts the transaction into kas_lingkungan (Pemasukan).
- * 2. Marks/upserts the target KK's iuran_warga record for that period as 'lunas'.
- * 3. Records audit log.
+ * Catat pembayaran tunai/manual: tagihan dilunasi dan kas dibukukan dalam SATU transaksi
+ * database (fungsi SQL record_iuran_manual). Otorisasi diperiksa di database.
  */
 export async function catatDanLunaskanIuranAction(payload: {
   nomor_kk: string;
@@ -190,447 +157,126 @@ export async function catatDanLunaskanIuranAction(payload: {
   kategori?: string;
 }): Promise<IuranActionResponse> {
   try {
-    const supabase = await createClient();
-
-    // 1. Verify Authentication & Role
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return { success: false, error: "Sesi autentikasi tidak valid. Silakan login kembali." };
-    }
-
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("id, role, rt, rw, status_verifikasi")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    const isAuthorized =
-      profile &&
-      ["bendahara", "ketua_rt", "ketua_rw", "admin"].includes(profile.role) &&
-      profile.status_verifikasi === "terverifikasi";
-
-    if (!isAuthorized) {
-      return {
-        success: false,
-        error: "Akses ditolak: Hanya Bendahara atau Ketua RT/RW terverifikasi yang berwenang mencatat dan melunasi iuran warga.",
-      };
-    }
-
     const cleanKK = payload.nomor_kk?.trim();
-    const cleanPeriode = payload.periode?.trim();
-    const numNominal = Number(payload.nominal);
-    const cleanMetode = payload.metode_bayar?.trim() || "Tunai";
-
-    if (!cleanKK) return { success: false, error: "Pilih Kartu Keluarga pembayar iuran." };
-    if (!cleanPeriode) return { success: false, error: "Periode iuran tidak boleh kosong." };
-    if (isNaN(numNominal) || numNominal <= 0) {
-      return { success: false, error: "Nominal iuran harus lebih besar dari Rp 0." };
+    const nominal = Number(payload.nominal);
+    if (!isDigitsOnly(cleanKK, 16, 16)) return { success: false, error: "Pilih Kartu Keluarga pembayar iuran." };
+    if (!payload.periode?.trim()) return { success: false, error: "Periode iuran tidak boleh kosong." };
+    if (!Number.isInteger(nominal) || nominal <= 0 || nominal > 100_000_000) {
+      return { success: false, error: "Nominal iuran harus bilangan bulat lebih besar dari Rp 0." };
+    }
+    if (payload.tanggal && !/^\d{4}-\d{2}-\d{2}$/.test(payload.tanggal)) {
+      return { success: false, error: "Format tanggal tidak valid." };
     }
 
-    const admin = createAdminClient();
-
-    // 2. Fetch KK details
-    const { data: kk, error: kkError } = await admin
-      .from("kartu_keluarga")
-      .select("nomor_kk, kepala_keluarga, alamat, rt, rw")
-      .eq("nomor_kk", cleanKK)
-      .maybeSingle();
-
-    if (kkError || !kk) {
-      return { success: false, error: "Data Kartu Keluarga tidak ditemukan di database." };
-    }
-
-    const nowIso = new Date().toISOString();
-    const tanggalKas = payload.tanggal || nowIso.split("T")[0];
-    const uraianKas =
-      payload.keterangan?.trim() ||
-      `Iuran Bulanan ${cleanPeriode} - KK ${cleanKK} (${kk.kepala_keluarga})`;
-
-    // 3. Atomically upsert iuran_warga to 'lunas'
-    const { data: existingIuran } = await admin
-      .from("iuran_warga")
-      .select("id, status")
-      .eq("nomor_kk", cleanKK)
-      .eq("periode", cleanPeriode)
-      .maybeSingle();
-
-    let iuranId = existingIuran?.id;
-
-    if (existingIuran) {
-      const { error: updErr } = await admin
-        .from("iuran_warga")
-        .update({
-          status: "lunas",
-          nominal: numNominal,
-          metode_bayar: cleanMetode,
-          tanggal_bayar: nowIso,
-          petugas_id: user.id,
-          updated_at: nowIso,
-        })
-        .eq("id", existingIuran.id);
-
-      if (updErr) {
-        return { success: false, error: `Gagal memperbarui status iuran: ${updErr.message}` };
-      }
-    } else {
-      const { data: newIuran, error: insErr } = await admin
-        .from("iuran_warga")
-        .insert({
-          nomor_kk: cleanKK,
-          nama_kepala_keluarga: kk.kepala_keluarga,
-          blok_rumah: kk.alamat || `RT ${kk.rt} / RW ${kk.rw}`,
-          periode: cleanPeriode,
-          nominal: numNominal,
-          status: "lunas",
-          metode_bayar: cleanMetode,
-          tanggal_bayar: nowIso,
-          petugas_id: user.id,
-        })
-        .select("id")
-        .single();
-
-      if (insErr) {
-        return { success: false, error: `Gagal membuat data iuran: ${insErr.message}` };
-      }
-      iuranId = newIuran?.id;
-    }
-
-    // 4. Insert into kas_lingkungan (Pemasukan)
-    const { error: kasErr } = await admin.from("kas_lingkungan").insert({
-      tanggal: tanggalKas,
-      kategori: payload.kategori || "Iuran Sampah",
-      tipe: "masuk",
-      nominal: numNominal,
-      keterangan: uraianKas,
-      rt: profile.rt || kk.rt || "006",
-      rw: profile.rw || kk.rw || "003",
-      created_by: user.id,
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("record_iuran_manual", {
+      p_nomor_kk: cleanKK,
+      p_periode: payload.periode.trim(),
+      p_nominal: nominal,
+      p_metode: payload.metode_bayar?.trim() || "Tunai",
+      p_tanggal: payload.tanggal || null,
+      p_keterangan: payload.keterangan?.trim() || null,
+      p_kategori: payload.kategori?.trim() || "Iuran Sampah",
     });
 
-    if (kasErr) {
-      // Rollback iuran status if kas insertion fails
-      if (existingIuran) {
-        await admin
-          .from("iuran_warga")
-          .update({ status: existingIuran.status, updated_at: nowIso })
-          .eq("id", existingIuran.id);
-      } else if (iuranId) {
-        await admin.from("iuran_warga").delete().eq("id", iuranId);
-      }
-      await reportErrorToApmia(new Error(`Kas insertion failed (rolled back): ${kasErr.message}`), {
-        route: "/actions/iuran",
-        method: "POST",
-        source: "catatDanLunaskanIuranAction",
-        severity: "SEV-1",
-      });
-      return { success: false, error: `Gagal membukukan ke kas: ${kasErr.message}` };
-    }
+    if (error) return { success: false, error: rpcMessage(error, "Gagal membukukan iuran ke kas.") };
 
-    // 5. Audit Log
-    try {
-      await admin.from("audit_logs").insert({
-        user_id: user.id,
-        role: profile.role,
-        action: "RECORD_IURAN_AND_KAS",
-        target_table: "kas_lingkungan",
-        target_id: iuranId,
-        details: {
-          nomor_kk: cleanKK,
-          kepala_keluarga: kk.kepala_keluarga,
-          periode: cleanPeriode,
-          nominal: numNominal,
-          metode_bayar: cleanMetode,
-        },
-      });
-    } catch (auditErr) {
-      console.warn("Gagal audit log:", auditErr);
-    }
-
-    // 6. Revalidate Caches
-    revalidatePath("/kas");
-    revalidatePath("/beranda-warga");
-    revalidatePath("/");
-
+    revalidateKeuangan();
     return {
       success: true,
-      message: `Pemasukan kas Rp ${numNominal.toLocaleString("id-ID")} berhasil dibukukan dan status iuran KK ${cleanKK} (${kk.kepala_keluarga}) periode ${cleanPeriode} otomatis LUNAS.`,
+      message: `Pemasukan kas Rp ${nominal.toLocaleString("id-ID")} berhasil dibukukan dan iuran KK ${cleanKK} (${data?.kepala_keluarga ?? ""}) periode ${data?.periode ?? payload.periode} otomatis LUNAS.`,
     };
   } catch (err: unknown) {
-    await reportErrorToApmia(err, {
-      route: "/actions/iuran",
-      method: "POST",
-      source: "catatDanLunaskanIuranAction",
-      severity: "SEV-1",
-    });
-    const errorMsg = err instanceof Error ? err.message : "Gagal memproses transaksi iuran.";
-    return { success: false, error: errorMsg };
+    await reportErrorToApmia(err, { route: "/actions/iuran", method: "POST", source: "catatDanLunaskanIuranAction", severity: "SEV-1" });
+    return { success: false, error: err instanceof Error ? err.message : "Gagal memproses transaksi iuran." };
   }
 }
 
-/**
- * Server action to confirm payment for a resident's bill.
- * Atomically:
- * 1. Updates iuran_warga to 'lunas' with payment method and timestamp.
- * 2. Inserts corresponding 'masuk' transaction into kas_lingkungan.
- * 3. Records audit log.
- */
+/** Konfirmasi pelunasan tagihan (tunai/transfer) oleh peran keuangan; atomik, anti-dobel. */
 export async function konfirmasiPembayaranIuranAction(payload: {
   iuran_id: string;
   metode_bayar: string;
 }): Promise<IuranActionResponse> {
   try {
-    const supabase = await createClient();
-
-    // 1. Verify Authentication & Role
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return { success: false, error: "Sesi autentikasi tidak valid. Silakan login kembali." };
-    }
-
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("id, role, rt, rw, status_verifikasi")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    const isAuthorized =
-      profile &&
-      ["bendahara", "ketua_rt", "ketua_rw", "admin"].includes(profile.role) &&
-      profile.status_verifikasi === "terverifikasi";
-
-    if (!isAuthorized) {
-      return {
-        success: false,
-        error: "Akses ditolak: Hanya Bendahara atau Ketua RT/RW terverifikasi yang berwenang mengonfirmasi pelunasan iuran.",
-      };
-    }
-
-    const cleanMetode = payload.metode_bayar?.trim();
-    if (!cleanMetode) {
+    if (!validIds([payload.iuran_id])) return { success: false, error: "Data tagihan iuran tidak valid." };
+    if (!payload.metode_bayar?.trim()) {
       return { success: false, error: "Pilih metode pembayaran (Tunai, Transfer, atau QRIS)." };
     }
 
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("settle_iuran", {
+      p_iuran_ids: [payload.iuran_id],
+      p_metode: payload.metode_bayar.trim().slice(0, 50),
+      p_keterangan: null,
+      p_from_proof: false,
+      p_kategori: "Iuran Bulanan",
+    });
+    if (error) return { success: false, error: rpcMessage(error, "Gagal memproses pelunasan.") };
+
+    revalidateKeuangan();
+    return {
+      success: true,
+      message: `Iuran KK ${data?.nomor_kk} (${data?.nama}) periode ${data?.periode} berhasil dilunasi via ${data?.metode}. Penerimaan kas otomatis dibukukan.`,
+    };
+  } catch (err: unknown) {
+    return { success: false, error: err instanceof Error ? err.message : "Terjadi kesalahan saat memproses pelunasan." };
+  }
+}
+
+/** Hapus tagihan yang belum dibayar. Tagihan lunas atau sedang diverifikasi tidak boleh dihapus. */
+export async function hapusTagihanIuranAction(payload: { iuran_id: string }): Promise<IuranActionResponse> {
+  try {
+    const guard = await requireRole(ROLES_KEUANGAN, DENIED_KEUANGAN);
+    if (!guard.ok) return { success: false, error: guard.error };
+    if (!validIds([payload.iuran_id])) return { success: false, error: "Tagihan tidak valid." };
+
     const admin = createAdminClient();
-
-    // 2. Fetch Target Iuran
-    const { data: iuran, error: fetchError } = await admin
+    const { data: deleted, error } = await admin
       .from("iuran_warga")
-      .select("*")
+      .delete()
       .eq("id", payload.iuran_id)
-      .maybeSingle();
+      .in("status", ["belum_lunas", "menunggak", "ditolak"])
+      .select("nomor_kk, periode");
 
-    if (fetchError || !iuran) {
-      return { success: false, error: "Data tagihan iuran tidak ditemukan." };
+    if (error) return { success: false, error: `Gagal menghapus tagihan: ${error.message}` };
+    if (!deleted || deleted.length === 0) {
+      return {
+        success: false,
+        error: "Tagihan tidak ditemukan, sudah LUNAS, atau sedang menunggu verifikasi sehingga tidak dapat dihapus.",
+      };
     }
 
-    if (iuran.status === "lunas") {
-      return { success: false, error: "Tagihan iuran ini sudah berstatus LUNAS sebelumnya." };
-    }
-
-    const nowIso = new Date().toISOString();
-    const todayDate = nowIso.split("T")[0];
-
-    // 3. Atomically Update iuran_warga
-    const { error: updateError } = await admin
-      .from("iuran_warga")
-      .update({
-        status: "lunas",
-        metode_bayar: cleanMetode,
-        tanggal_bayar: nowIso,
-        petugas_id: user.id,
-        updated_at: nowIso,
-      })
-      .eq("id", payload.iuran_id);
-
-    if (updateError) {
-      return { success: false, error: `Gagal memperbarui status tagihan: ${updateError.message}` };
-    }
-
-    // 4. Automatically insert transaction into Buku Kas Umum (kas_lingkungan)
-    const uraianKas = `Iuran Bulanan ${iuran.periode} - KK ${iuran.nomor_kk} (${iuran.nama_kepala_keluarga})`;
-
-    const { error: kasError } = await admin.from("kas_lingkungan").insert({
-      tanggal: todayDate,
-      kategori: "Iuran Bulanan",
-      tipe: "masuk",
-      nominal: Number(iuran.nominal),
-      keterangan: uraianKas,
-      rt: profile.rt || "006",
-      rw: profile.rw || "003",
-      created_by: user.id,
+    await admin.from("audit_logs").insert({
+      user_id: guard.user.id,
+      role: guard.profile.role,
+      action: "DELETE_UNPAID_IURAN",
+      target_table: "iuran_warga",
+      target_id: payload.iuran_id,
+      details: { nomor_kk: deleted[0].nomor_kk, periode: deleted[0].periode },
     });
 
-    if (kasError) {
-      // Rollback iuran status if kas insertion failed
-      await admin
-        .from("iuran_warga")
-        .update({
-          status: "belum_lunas",
-          metode_bayar: null,
-          tanggal_bayar: null,
-          updated_at: nowIso,
-        })
-        .eq("id", payload.iuran_id);
-
-      return {
-        success: false,
-        error: `Gagal sinkronisasi ke Buku Kas Umum: ${kasError.message}. Perubahan dibatalkan.`,
-      };
-    }
-
-    // 5. Security Audit Logging
-    try {
-      await admin.from("audit_logs").insert({
-        user_id: user.id,
-        role: profile.role,
-        action: "CONFIRM_IURAN_PAYMENT",
-        target_table: "iuran_warga",
-        target_id: payload.iuran_id,
-        details: {
-          nomor_kk: iuran.nomor_kk,
-          kepala_keluarga: iuran.nama_kepala_keluarga,
-          periode: iuran.periode,
-          nominal: iuran.nominal,
-          metode_bayar: cleanMetode,
-          tanggal_bayar: nowIso,
-        },
-      });
-    } catch (auditErr) {
-      console.warn("Gagal mencatat audit log pelunasan iuran:", auditErr);
-    }
-
-    // 6. Revalidate Caches
     revalidatePath("/kas");
     revalidatePath("/beranda-warga");
-    revalidatePath("/");
-
-    return {
-      success: true,
-      message: `Iuran KK ${iuran.nomor_kk} (${iuran.nama_kepala_keluarga}) periode ${iuran.periode} berhasil dilunasi via ${cleanMetode}. Penerimaan kas otomatis dibukukan.`,
-    };
+    return { success: true, message: `Tagihan periode ${deleted[0].periode} untuk KK ${deleted[0].nomor_kk} berhasil dihapus.` };
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : "Terjadi kesalahan saat memproses pelunasan.";
-    return { success: false, error: errorMsg };
-  }
-}
-
-/**
- * Server action to delete an unpaid bill (belum_lunas).
- * Useful if Bendahara generated a wrong period or amount.
- * Cannot delete a paid bill (lunas) to preserve ledger integrity.
- */
-export async function hapusTagihanIuranAction(payload: {
-  iuran_id: string;
-}): Promise<IuranActionResponse> {
-  try {
-    const supabase = await createClient();
-
-    // 1. Verify Authentication & Role
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return { success: false, error: "Sesi autentikasi tidak valid. Silakan login kembali." };
-    }
-
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("id, role, status_verifikasi")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    const isAuthorized =
-      profile &&
-      ["bendahara", "ketua_rt", "ketua_rw", "admin"].includes(profile.role) &&
-      profile.status_verifikasi === "terverifikasi";
-
-    if (!isAuthorized) {
-      return {
-        success: false,
-        error: "Akses ditolak: Hanya Bendahara atau Ketua RT/RW yang berwenang menghapus tagihan iuran.",
-      };
-    }
-
-    const admin = createAdminClient();
-
-    const { data: iuran, error: fetchError } = await admin
-      .from("iuran_warga")
-      .select("status, nomor_kk, periode")
-      .eq("id", payload.iuran_id)
-      .maybeSingle();
-
-    if (fetchError || !iuran) {
-      return { success: false, error: "Tagihan tidak ditemukan." };
-    }
-
-    if (iuran.status === "lunas") {
-      return {
-        success: false,
-        error: "Tagihan yang sudah LUNAS tidak dapat dihapus karena telah tercatat dalam pembukuan kas.",
-      };
-    }
-
-    const { error: delError } = await admin.from("iuran_warga").delete().eq("id", payload.iuran_id);
-
-    if (delError) {
-      return { success: false, error: `Gagal menghapus tagihan: ${delError.message}` };
-    }
-
-    try {
-      await admin.from("audit_logs").insert({
-        user_id: user.id,
-        role: profile.role,
-        action: "DELETE_UNPAID_IURAN",
-        target_table: "iuran_warga",
-        target_id: payload.iuran_id,
-        details: {
-          nomor_kk: iuran.nomor_kk,
-          periode: iuran.periode,
-        },
-      });
-    } catch {}
-
-    revalidatePath("/kas");
-    revalidatePath("/beranda-warga");
-
-    return {
-      success: true,
-      message: `Tagihan periode ${iuran.periode} untuk KK ${iuran.nomor_kk} berhasil dihapus.`,
-    };
-  } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : "Terjadi kesalahan saat menghapus tagihan.";
-    return { success: false, error: errorMsg };
+    return { success: false, error: err instanceof Error ? err.message : "Terjadi kesalahan saat menghapus tagihan." };
   }
 }
 
 // ============================================================================
-// IURAN SAMPAH OTOMATIS TANGGAL 8, DENDA & PAYMENT VERIFICATION ACTIONS
-// Engineered by Programmer: Ovada Dharma Yudha
+// IURAN SAMPAH OTOMATIS, DENDA & VERIFIKASI PEMBAYARAN
 // ============================================================================
+
+// ATURAN BISNIS LAMA yang masih di kode (belum ada di pengaturan_lingkungan): tarif iuran sampah,
+// denda per bulan, dan tanggal tagih. Dipertahankan agar tagihan warga tidak berubah diam-diam.
+// shortcut: pindahkan ke pengaturan_lingkungan setelah pengurus memutuskan aturan resminya.
+const IURAN_SAMPAH_POKOK = 20000;
+const DENDA_PER_BULAN = 1000;
+const TANGGAL_TAGIH = 8;
 
 const INDONESIAN_MONTHS: Record<string, number> = {
-  januari: 1,
-  februari: 2,
-  maret: 3,
-  april: 4,
-  mei: 5,
-  juni: 6,
-  juli: 7,
-  agustus: 8,
-  september: 9,
-  oktober: 10,
-  november: 11,
-  desember: 12,
+  januari: 1, februari: 2, maret: 3, april: 4, mei: 5, juni: 6,
+  juli: 7, agustus: 8, september: 9, oktober: 10, november: 11, desember: 12,
 };
 
 function parsePeriodDate(periode: string, periodeBulan?: string | null): { year: number; month: number } | null {
@@ -641,148 +287,102 @@ function parsePeriodDate(periode: string, periodeBulan?: string | null): { year:
   if (!periode) return null;
   const parts = periode.trim().toLowerCase().split(/\s+/);
   if (parts.length >= 2) {
-    const monthName = parts[0];
-    const yearStr = parts[1];
-    const month = INDONESIAN_MONTHS[monthName];
-    const year = parseInt(yearStr, 10);
-    if (month && !isNaN(year)) {
-      return { year, month };
-    }
+    const month = INDONESIAN_MONTHS[parts[0]];
+    const year = parseInt(parts[1], 10);
+    if (month && !isNaN(year)) return { year, month };
   }
   return null;
 }
 
 /**
- * Server action: Sync automatic "Iuran Sampah" bills on the 8th of each month,
- * apply Rp 1.000 / month overdue fines for prior unpaid months, and update status to 'menunggak'.
- * Executed on page load of /beranda-warga and /kas.
+ * Sinkronisasi tagihan iuran sampah & denda keterlambatan.
+ * Wajib login. Warga hanya menyinkronkan KK miliknya sendiri; pengurus boleh semua / satu KK.
  */
 export async function syncIuranSampahOtomatisAction(targetNomorKK?: string): Promise<IuranActionResponse> {
   try {
+    const { user, profile } = await getCurrentUser();
+    if (!user || !profile || profile.is_active === false || profile.status_verifikasi !== "terverifikasi") {
+      return { success: false, error: "Sesi tidak valid." };
+    }
+
+    const isPengurus = ROLES_PENGURUS.includes(profile.role);
+    const kkScope = isPengurus ? targetNomorKK?.trim() || undefined : profile.nomor_kk?.trim() || undefined;
+    if (!isPengurus && !kkScope) {
+      return { success: true, message: "Akun belum terhubung ke Kartu Keluarga.", data: { generatedCount: 0, updatedFinesCount: 0 } };
+    }
+    if (kkScope && !isDigitsOnly(kkScope, 16, 16)) return { success: false, error: "Nomor KK tidak valid." };
+
     const admin = createAdminClient();
     const now = new Date();
     const currentYear = now.getFullYear();
-    const currentMonth = now.getMonth() + 1; // 1-12
-    const currentDay = now.getDate(); // 1-31
-
+    const currentMonth = now.getMonth() + 1;
+    const currentDay = now.getDate();
     const currentPeriodName = new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" }).format(now);
     const currentPeriodBulan = `${currentYear}-${String(currentMonth).padStart(2, "0")}`;
 
     let generatedCount = 0;
 
-    // 1. If today is >= 8th of the month, auto-generate current month's "Iuran Sampah" (Rp 20.000) for active KKs
-    if (currentDay >= 8) {
-      let kkQuery = admin.from("kartu_keluarga").select("nomor_kk, kepala_keluarga, alamat, rt, rw");
-      if (targetNomorKK) {
-        kkQuery = kkQuery.eq("nomor_kk", targetNomorKK);
-      }
-      const { data: allKK } = await kkQuery;
+    if (currentDay >= TANGGAL_TAGIH) {
+      let kkQuery = admin
+        .from("kartu_keluarga")
+        .select("nomor_kk, kepala_keluarga, alamat, rt, rw")
+        .or("status_keaktifan.eq.aktif,status_keaktifan.is.null");
+      if (kkScope) kkQuery = kkQuery.eq("nomor_kk", kkScope);
+      const { data: allKK, error: kkErr } = await kkQuery;
+      if (kkErr) return { success: false, error: kkErr.message };
 
       if (allKK && allKK.length > 0) {
-        let existingQuery = admin
+        const { data: created, error: insErr } = await admin
           .from("iuran_warga")
-          .select("nomor_kk, periode")
-          .eq("periode", currentPeriodName);
-
-        if (targetNomorKK) {
-          existingQuery = existingQuery.eq("nomor_kk", targetNomorKK);
-        }
-        const { data: existingBills } = await existingQuery;
-        const existingSet = new Set((existingBills || []).map((b: { nomor_kk: string }) => b.nomor_kk.trim()));
-
-        const toCreate = allKK.filter((kk) => !existingSet.has(kk.nomor_kk.trim()));
-        for (const kk of toCreate) {
-          const rowData = {
-            nomor_kk: kk.nomor_kk.trim(),
-            nama_kepala_keluarga: kk.kepala_keluarga.trim(),
-            blok_rumah: kk.alamat ? kk.alamat.trim() : `RT ${kk.rt} / RW ${kk.rw}`,
-            periode: currentPeriodName,
-            periode_bulan: currentPeriodBulan,
-            jenis_iuran: "Iuran Sampah",
-            nominal_pokok: 20000,
-            denda: 0,
-            nominal: 20000,
-            status: "belum_lunas",
-            metode_bayar: null,
-            tanggal_bayar: null,
-          };
-
-          const { error: insErr } = await admin.from("iuran_warga").insert(rowData);
-          if (insErr && insErr.message.includes("column")) {
-            await admin.from("iuran_warga").insert({
-              nomor_kk: rowData.nomor_kk,
-              nama_kepala_keluarga: rowData.nama_kepala_keluarga,
-              blok_rumah: rowData.blok_rumah,
-              periode: rowData.periode,
-              nominal: 20000,
+          .upsert(
+            allKK.map((kk) => ({
+              nomor_kk: kk.nomor_kk.trim(),
+              nama_kepala_keluarga: kk.kepala_keluarga.trim(),
+              blok_rumah: kk.alamat ? kk.alamat.trim() : `RT ${kk.rt} / RW ${kk.rw}`,
+              periode: currentPeriodName,
+              periode_bulan: currentPeriodBulan,
+              jenis_iuran: "Iuran Sampah",
+              nominal_pokok: IURAN_SAMPAH_POKOK,
+              denda: 0,
+              nominal: IURAN_SAMPAH_POKOK,
               status: "belum_lunas",
-            });
-          }
-          generatedCount++;
-        }
+            })),
+            { onConflict: "nomor_kk,periode", ignoreDuplicates: true }
+          )
+          .select("id");
+        if (insErr) return { success: false, error: insErr.message };
+        generatedCount = created?.length ?? 0;
       }
     }
 
-    // 2. Scan all unpaid bills for overdue fines & status update
-    let unpaidQuery = admin
-      .from("iuran_warga")
-      .select("*")
-      .not("status", "in", '("lunas","Lunas")');
+    // Denda: hanya tagihan yang belum diajukan/dibayar. Tagihan "menunggu_verifikasi" tidak disentuh
+    // agar nominalnya tetap cocok dengan total transfer yang dikirim warga.
+    let unpaidQuery = admin.from("iuran_warga").select("*").in("status", ["belum_lunas", "menunggak", "ditolak"]);
+    if (kkScope) unpaidQuery = unpaidQuery.eq("nomor_kk", kkScope);
+    const { data: unpaidBills, error: unpaidErr } = await unpaidQuery;
+    if (unpaidErr) return { success: false, error: unpaidErr.message };
 
-    if (targetNomorKK) {
-      unpaidQuery = unpaidQuery.eq("nomor_kk", targetNomorKK);
-    }
-
-    const { data: unpaidBills } = await unpaidQuery;
     let updatedFinesCount = 0;
+    for (const bill of unpaidBills ?? []) {
+      const periodDate = parsePeriodDate(bill.periode, bill.periode_bulan);
+      if (!periodDate) continue;
 
-    if (unpaidBills && unpaidBills.length > 0) {
-      for (const bill of unpaidBills) {
-        const periodDate = parsePeriodDate(bill.periode, bill.periode_bulan);
-        if (!periodDate) continue;
+      const diffMonths = (currentYear - periodDate.year) * 12 + (currentMonth - periodDate.month);
+      const monthsLate = currentDay >= TANGGAL_TAGIH ? Math.max(0, diffMonths) : Math.max(0, diffMonths - 1);
+      if (monthsLate < 1) continue;
 
-        const diffMonths = (currentYear - periodDate.year) * 12 + (currentMonth - periodDate.month);
-        // Overdue rule: if diffMonths >= 1 and currentDay >= 8 -> diffMonths months late!
-        // if diffMonths >= 1 and currentDay < 8 -> (diffMonths - 1) months late!
-        const monthsLate = currentDay >= 8 ? Math.max(0, diffMonths) : Math.max(0, diffMonths - 1);
+      const expectedDenda = monthsLate * DENDA_PER_BULAN;
+      const pokok = bill.nominal_pokok || IURAN_SAMPAH_POKOK;
+      const newNominal = pokok + expectedDenda;
+      const newStatus = bill.status === "belum_lunas" ? "menunggak" : bill.status;
 
-        if (monthsLate >= 1) {
-          const expectedDenda = monthsLate * 1000;
-          const pokok = bill.nominal_pokok || 20000;
-          const newNominal = pokok + expectedDenda;
-          const newStatus = "menunggak";
-
-          const normalizedStatus = (bill.status || "").toLowerCase();
-          if (
-            normalizedStatus === "belum_lunas" ||
-            bill.denda !== expectedDenda ||
-            bill.nominal !== newNominal
-          ) {
-            const updatePayload = {
-              status: newStatus,
-              denda: expectedDenda,
-              nominal_pokok: pokok,
-              nominal: newNominal,
-              updated_at: new Date().toISOString(),
-            };
-            const { error: updErr } = await admin
-              .from("iuran_warga")
-              .update(updatePayload)
-              .eq("id", bill.id);
-
-            if (updErr && updErr.message.includes("column")) {
-              await admin
-                .from("iuran_warga")
-                .update({
-                  status: newStatus,
-                  nominal: newNominal,
-                  updated_at: new Date().toISOString(),
-                })
-                .eq("id", bill.id);
-            }
-            updatedFinesCount++;
-          }
-        }
+      if (bill.status !== newStatus || bill.denda !== expectedDenda || bill.nominal !== newNominal) {
+        const { error: updErr } = await admin
+          .from("iuran_warga")
+          .update({ status: newStatus, denda: expectedDenda, nominal_pokok: pokok, nominal: newNominal, updated_at: new Date().toISOString() })
+          .eq("id", bill.id)
+          .in("status", ["belum_lunas", "menunggak", "ditolak"]);
+        if (!updErr) updatedFinesCount++;
       }
     }
 
@@ -792,350 +392,133 @@ export async function syncIuranSampahOtomatisAction(targetNomorKK?: string): Pro
       data: { generatedCount, updatedFinesCount },
     };
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : "Gagal sinkronisasi iuran sampah otomatis.";
-    return { success: false, error: errorMsg };
+    return { success: false, error: err instanceof Error ? err.message : "Gagal sinkronisasi iuran sampah otomatis." };
   }
 }
 
 /**
- * Server action: Submit payment proof for one or multiple unpaid bills with unique 3-digit code.
+ * Warga mengirim bukti transfer untuk tagihan KK-nya sendiri. Semua pemeriksaan (kepemilikan KK,
+ * status tagihan, folder bukti milik sendiri, kode unik, total = jumlah tagihan + kode unik) dilakukan
+ * di fungsi SQL submit_iuran_proof; total_transfer dari klien diabaikan.
  */
 export async function kirimBuktiPembayaranAction(payload: {
-  nomor_kk: string;
   iuran_ids: string[];
   nama_pengirim: string;
   metode_bayar: string;
   kode_unik: number;
-  total_transfer: number;
   bukti_bayar_url: string;
+  nomor_kk?: string;
+  total_transfer?: number;
 }): Promise<IuranActionResponse> {
   try {
+    if (!validIds(payload.iuran_ids, 36)) return { success: false, error: "Tidak ada tagihan yang dipilih untuk dibayar." };
+    if (!payload.nama_pengirim?.trim()) return { success: false, error: "Nama pengirim / pemilik rekening harus diisi." };
+    if (!payload.bukti_bayar_url?.trim()) return { success: false, error: "Unggah foto bukti transfer sebelum mengirim." };
+
     const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return { success: false, error: "Sesi login tidak valid. Silakan login kembali." };
-    }
-
-    if (!payload.iuran_ids || payload.iuran_ids.length === 0) {
-      return { success: false, error: "Tidak ada tagihan yang dipilih untuk dibayar." };
-    }
-
-    if (!payload.nama_pengirim?.trim()) {
-      return { success: false, error: "Nama pengirim / pemilik rekening harus diisi." };
-    }
-
-    if (!payload.bukti_bayar_url?.trim()) {
-      return { success: false, error: "Unggah foto bukti transfer sebelum mengirim." };
-    }
-
-    const admin = createAdminClient();
-    const nowIso = new Date().toISOString();
-
-    const updateData = {
-      status: "menunggu_verifikasi",
-      kode_unik: payload.kode_unik,
-      total_transfer: payload.total_transfer,
-      nama_pengirim: payload.nama_pengirim.trim(),
-      metode_bayar: payload.metode_bayar || "Transfer Bank",
-      bukti_bayar_url: payload.bukti_bayar_url.trim(),
-      catatan_penolakan: null,
-      updated_at: nowIso,
-    };
-
-    const { error: updErr } = await admin
-      .from("iuran_warga")
-      .update(updateData)
-      .in("id", payload.iuran_ids);
-
-    if (updErr) {
-      if (updErr.message.includes("column")) {
-        await admin
-          .from("iuran_warga")
-          .update({
-            status: "menunggu_verifikasi",
-            metode_bayar: payload.metode_bayar || "Transfer Bank",
-            updated_at: nowIso,
-          })
-          .in("id", payload.iuran_ids);
-      } else {
-        return { success: false, error: `Gagal memperbarui status pembayaran: ${updErr.message}` };
-      }
-    }
-
-    try {
-      await admin.from("audit_logs").insert({
-        user_id: user.id,
-        action: "SUBMIT_IURAN_PAYMENT_PROOF",
-        target_table: "iuran_warga",
-        details: {
-          nomor_kk: payload.nomor_kk,
-          iuran_ids: payload.iuran_ids,
-          kode_unik: payload.kode_unik,
-          total_transfer: payload.total_transfer,
-          nama_pengirim: payload.nama_pengirim,
-          metode_bayar: payload.metode_bayar,
-        },
-      });
-    } catch {}
+    const { data, error } = await supabase.rpc("submit_iuran_proof", {
+      p_iuran_ids: payload.iuran_ids,
+      p_nama_pengirim: payload.nama_pengirim.trim(),
+      p_metode: payload.metode_bayar?.trim().slice(0, 50) || "Transfer Bank",
+      p_kode_unik: Number(payload.kode_unik),
+      p_bukti_path: payload.bukti_bayar_url.trim(),
+    });
+    if (error) return { success: false, error: rpcMessage(error, "Gagal mengirim bukti transfer.") };
 
     revalidatePath("/beranda-warga");
     revalidatePath("/kas");
-    revalidatePath("/");
-
     return {
       success: true,
-      message: `Bukti transfer sebesar Rp ${payload.total_transfer.toLocaleString("id-ID")} berhasil dikirim. Menunggu verifikasi dari Bendahara RT.`,
+      message: `Bukti transfer sebesar Rp ${Number(data?.total_transfer).toLocaleString("id-ID")} berhasil dikirim. Menunggu verifikasi dari Bendahara RT.`,
+      data: { total_transfer: data?.total_transfer },
     };
   } catch (err: unknown) {
-    await reportErrorToApmia(err, {
-      route: "/actions/iuran",
-      method: "POST",
-      source: "kirimBuktiPembayaranAction",
-      severity: "SEV-1",
-    });
-    const errorMsg = err instanceof Error ? err.message : "Terjadi kesalahan saat mengirim bukti transfer.";
-    return { success: false, error: errorMsg };
+    await reportErrorToApmia(err, { route: "/actions/iuran", method: "POST", source: "kirimBuktiPembayaranAction", severity: "SEV-1" });
+    return { success: false, error: err instanceof Error ? err.message : "Terjadi kesalahan saat mengirim bukti transfer." };
   }
 }
 
-/**
- * Server action: Bendahara / Ketua RT verifies and approves payment.
- * Automatically marks target bills as 'lunas' and inserts general cash flow into kas_lingkungan.
- */
+/** Bendahara/Ketua menyetujui bukti transfer: tagihan lunas + kas dibukukan, atomik dan anti-dobel. */
 export async function setujuiPembayaranIuranAction(payload: {
   iuran_ids: string[];
   keterangan?: string;
 }): Promise<IuranActionResponse> {
   try {
+    if (!validIds(payload.iuran_ids)) return { success: false, error: "Pilih transaksi iuran yang akan disetujui." };
+
     const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return { success: false, error: "Sesi login tidak valid." };
-    }
-
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("id, role, status_verifikasi, rt, rw")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    const isAuthorized =
-      profile &&
-      ["bendahara", "ketua_rt", "ketua_rw", "admin"].includes(profile.role) &&
-      profile.status_verifikasi === "terverifikasi";
-
-    if (!isAuthorized) {
-      return {
-        success: false,
-        error: "Akses ditolak: Hanya Bendahara atau Pengurus yang berwenang memverifikasi iuran.",
-      };
-    }
-
-    if (!payload.iuran_ids || payload.iuran_ids.length === 0) {
-      return { success: false, error: "Pilih transaksi iuran yang akan disetujui." };
-    }
-
-    const admin = createAdminClient();
-    const nowIso = new Date().toISOString();
-    const todayDate = nowIso.split("T")[0];
-
-    // Fetch the target bills
-    const { data: targetBills, error: fetchErr } = await admin
-      .from("iuran_warga")
-      .select("*")
-      .in("id", payload.iuran_ids);
-
-    if (fetchErr || !targetBills || targetBills.length === 0) {
-      return { success: false, error: "Data tagihan iuran tidak ditemukan." };
-    }
-
-    const sample = targetBills[0];
-    const nomorKK = sample.nomor_kk;
-    const namaKK = sample.nama_kepala_keluarga;
-    const periods = targetBills.map((b) => b.periode).join(", ");
-    const totalAmount =
-      sample.total_transfer ||
-      targetBills.reduce((acc, curr) => acc + (Number(curr.nominal) || 20000), 0);
-    const metode = sample.metode_bayar || "Transfer Bank";
-
-    // 1. Update bills to 'lunas'
-    const { error: updErr } = await admin
-      .from("iuran_warga")
-      .update({
-        status: "lunas",
-        tanggal_bayar: nowIso,
-        petugas_id: user.id,
-        updated_at: nowIso,
-      })
-      .in("id", payload.iuran_ids);
-
-    if (updErr) {
-      return { success: false, error: `Gagal memperbarui status iuran: ${updErr.message}` };
-    }
-
-    // 2. Insert into kas_lingkungan (Pemasukan RT)
-    const uraianKas =
-      payload.keterangan ||
-      `Penerimaan Iuran Sampah (${periods}) - KK ${nomorKK} (${namaKK}) via ${metode}`;
-
-    const { error: kasErr } = await admin.from("kas_lingkungan").insert({
-      tanggal: todayDate,
-      kategori: "Iuran Sampah",
-      tipe: "masuk",
-      nominal: Number(totalAmount),
-      keterangan: uraianKas,
-      rt: profile.rt || "006",
-      rw: profile.rw || "003",
-      created_by: user.id,
+    const { data, error } = await supabase.rpc("settle_iuran", {
+      p_iuran_ids: payload.iuran_ids,
+      p_metode: null,
+      p_keterangan: payload.keterangan?.trim() || null,
+      p_from_proof: true,
+      p_kategori: "Iuran Sampah",
     });
-
-    if (kasErr) {
-      console.warn("Gagal membukukan ke kas umum:", kasErr.message);
-      await reportErrorToApmia(new Error(`Kas insertion failed after iuran approval: ${kasErr.message}`), {
-        route: "/actions/iuran",
-        method: "POST",
-        source: "setujuiPembayaranIuranAction",
-        severity: "SEV-1",
+    if (error) {
+      await reportErrorToApmia(new Error(`settle_iuran gagal: ${error.message}`), {
+        route: "/actions/iuran", method: "POST", source: "setujuiPembayaranIuranAction", severity: "SEV-2",
       });
+      return { success: false, error: rpcMessage(error, "Gagal memverifikasi pembayaran.") };
     }
 
-    // 3. Security Audit Logging
-    try {
-      await admin.from("audit_logs").insert({
-        user_id: user.id,
-        role: profile.role,
-        action: "APPROVE_IURAN_PAYMENT",
-        target_table: "iuran_warga",
-        details: {
-          nomor_kk: nomorKK,
-          kepala_keluarga: namaKK,
-          iuran_ids: payload.iuran_ids,
-          total_transfer: totalAmount,
-          periode: periods,
-        },
-      });
-    } catch {}
-
-    revalidatePath("/kas");
-    revalidatePath("/beranda-warga");
-    revalidatePath("/");
-
+    revalidateKeuangan();
     return {
       success: true,
-      message: `Pembayaran iuran KK ${nomorKK} (${namaKK}) sebesar Rp ${Number(totalAmount).toLocaleString("id-ID")} berhasil disetujui & otomatis masuk ke kas RT.`,
+      message: `Pembayaran iuran KK ${data?.nomor_kk} (${data?.nama}) sebesar Rp ${Number(data?.nominal).toLocaleString("id-ID")} berhasil disetujui & otomatis masuk ke kas RT.`,
     };
   } catch (err: unknown) {
-    await reportErrorToApmia(err, {
-      route: "/actions/iuran",
-      method: "POST",
-      source: "setujuiPembayaranIuranAction",
-      severity: "SEV-1",
-    });
-    const errorMsg = err instanceof Error ? err.message : "Gagal memverifikasi pembayaran.";
-    return { success: false, error: errorMsg };
+    await reportErrorToApmia(err, { route: "/actions/iuran", method: "POST", source: "setujuiPembayaranIuranAction", severity: "SEV-1" });
+    return { success: false, error: err instanceof Error ? err.message : "Gagal memverifikasi pembayaran." };
   }
 }
 
-/**
- * Server action: Bendahara / Ketua RT rejects payment proof with a reason.
- */
+/** Tolak bukti transfer (hanya yang sedang menunggu verifikasi) dengan alasan. */
 export async function tolakPembayaranIuranAction(payload: {
   iuran_ids: string[];
   catatan_penolakan: string;
 }): Promise<IuranActionResponse> {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
+    const guard = await requireRole(ROLES_KEUANGAN, DENIED_KEUANGAN);
+    if (!guard.ok) return { success: false, error: guard.error };
+    if (!validIds(payload.iuran_ids)) return { success: false, error: "Pilih transaksi iuran yang akan ditolak." };
 
-    if (authError || !user) {
-      return { success: false, error: "Sesi login tidak valid." };
-    }
-
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("id, role, status_verifikasi")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    const isAuthorized =
-      profile &&
-      ["bendahara", "ketua_rt", "ketua_rw", "admin"].includes(profile.role) &&
-      profile.status_verifikasi === "terverifikasi";
-
-    if (!isAuthorized) {
-      return {
-        success: false,
-        error: "Akses ditolak: Hanya Bendahara atau Pengurus yang berwenang menolak bukti iuran.",
-      };
-    }
-
-    const alasan = payload.catatan_penolakan?.trim() || "Bukti transfer tidak sesuai atau tidak valid.";
-
+    const alasan = (payload.catatan_penolakan?.trim() || "Bukti transfer tidak sesuai atau tidak valid.").slice(0, 500);
     const admin = createAdminClient();
-    const nowIso = new Date().toISOString();
 
-    const { error: updErr } = await admin
+    const { data: rejected, error } = await admin
       .from("iuran_warga")
-      .update({
-        status: "ditolak",
-        catatan_penolakan: alasan,
-        updated_at: nowIso,
-      })
-      .in("id", payload.iuran_ids);
+      .update({ status: "ditolak", catatan_penolakan: alasan, updated_at: new Date().toISOString() })
+      .in("id", payload.iuran_ids)
+      .eq("status", "menunggu_verifikasi")
+      .select("id");
 
-    if (updErr) {
-      if (updErr.message.includes("column")) {
-        await admin
-          .from("iuran_warga")
-          .update({
-            status: "ditolak",
-            updated_at: nowIso,
-          })
-          .in("id", payload.iuran_ids);
-      } else {
-        return { success: false, error: `Gagal memperbarui status penolakan: ${updErr.message}` };
-      }
+    if (error) return { success: false, error: `Gagal memperbarui status penolakan: ${error.message}` };
+    if (!rejected || rejected.length === 0) {
+      return { success: false, error: "Tidak ada tagihan berstatus menunggu verifikasi yang dapat ditolak." };
     }
 
-    try {
-      await admin.from("audit_logs").insert({
-        user_id: user.id,
-        role: profile.role,
-        action: "REJECT_IURAN_PAYMENT",
-        target_table: "iuran_warga",
-        details: {
-          iuran_ids: payload.iuran_ids,
-          alasan: alasan,
-        },
-      });
-    } catch {}
+    await admin.from("audit_logs").insert({
+      user_id: guard.user.id,
+      role: guard.profile.role,
+      action: "REJECT_IURAN_PAYMENT",
+      target_table: "iuran_warga",
+      details: { iuran_ids: rejected.map((r: { id: string }) => r.id), alasan },
+    });
 
     revalidatePath("/kas");
     revalidatePath("/beranda-warga");
-
     return {
       success: true,
       message: `Bukti transfer berhasil ditolak dengan catatan: "${alasan}". Warga dapat mengunggah ulang bukti pembayaran.`,
     };
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : "Gagal menolak bukti transfer.";
-    return { success: false, error: errorMsg };
+    return { success: false, error: err instanceof Error ? err.message : "Gagal menolak bukti transfer." };
   }
 }
 
 /**
- * Server action: Get environment settings (rates, bank accounts, WhatsApp numbers).
+ * Pengaturan lingkungan (tarif, rekening, WhatsApp). Wajib login (RLS: hanya authenticated).
+ * Tidak ada nilai bawaan: bila belum diisi pengurus, dikembalikan sebagai belum tersedia.
  */
 export async function getPengaturanLingkunganAction(): Promise<{
   success: boolean;
@@ -1143,137 +526,104 @@ export async function getPengaturanLingkunganAction(): Promise<{
   error?: string;
 }> {
   try {
-    const admin = createAdminClient();
-    const { data, error } = await admin
+    const guard = await requireVerifiedUser("Silakan login dengan akun terverifikasi untuk melihat pengaturan lingkungan.");
+    if (!guard.ok) return { success: false, error: guard.error };
+
+    const supabase = await createClient();
+    const { data, error } = await supabase
       .from("pengaturan_lingkungan")
       .select("*")
-      .eq("id", "rt006_rw003")
+      .eq("id", ID_LINGKUNGAN)
       .maybeSingle();
 
-    if (error) {
-      return { success: false, error: error.message };
-    }
-
-    const defaultData: PengaturanLingkungan = {
-      id: "rt006_rw003",
-      nama_lingkungan: "RT 006 / RW 003, Desa Munjul",
-      rt: "006",
-      rw: "003",
-      desa: "Desa Munjul",
-      kecamatan: "Kecamatan Munjul",
-      iuran_pokok_nominal: 25000,
-      denda_keterlambatan_nominal: 5000,
-      tanggal_jatuh_tempo: 10,
-      nama_bank: "Bank Mandiri",
-      nomor_rekening: "1310019283741",
-      nama_pemilik_rekening: "Kas RT 006 / RW 003",
-      nama_bank_sekunder: "Bank BRI",
-      nomor_rekening_sekunder: "012301098765501",
-      nama_pemilik_rekening_sekunder: "Kas RT 006",
-      no_wa_bendahara: "6281234567890",
-      no_wa_ketua_rt: "6281234567891",
-      updated_at: new Date().toISOString(),
-    };
-
-    return {
-      success: true,
-      data: (data as PengaturanLingkungan) || defaultData,
-    };
+    if (error) return { success: false, error: error.message };
+    if (!data) return { success: false, error: "Pengaturan lingkungan belum diisi oleh Pengurus." };
+    return { success: true, data: data as PengaturanLingkungan };
   } catch (err: unknown) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : "Gagal memuat pengaturan lingkungan.",
-    };
+    return { success: false, error: err instanceof Error ? err.message : "Gagal memuat pengaturan lingkungan." };
   }
 }
 
-/**
- * Server action: Update environment settings (rates, bank accounts, WhatsApp contacts).
- * Strictly restricted to verified Bendahara, Ketua RT/RW, or Admin.
- */
+function cleanText(value: unknown, max: number): string {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+/** Ubah pengaturan lingkungan. Hanya peran keuangan; semua kolom wajib valid (tanpa nilai bawaan). */
 export async function simpanPengaturanLingkunganAction(
   payload: Partial<PengaturanLingkungan>
 ): Promise<IuranActionResponse> {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
+    const guard = await requireRole(ROLES_KEUANGAN, "Akses ditolak: Hanya Bendahara atau Pengurus yang berwenang mengubah pengaturan lingkungan.");
+    if (!guard.ok) return { success: false, error: guard.error };
 
-    if (authError || !user) {
-      return { success: false, error: "Sesi login tidak valid." };
-    }
-
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("id, role, status_verifikasi")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    const isAuthorized =
-      profile &&
-      ["bendahara", "ketua_rt", "ketua_rw", "admin"].includes(profile.role) &&
-      profile.status_verifikasi === "terverifikasi";
-
-    if (!isAuthorized) {
-      return {
-        success: false,
-        error: "Akses ditolak: Hanya Bendahara atau Pengurus yang berwenang mengubah pengaturan lingkungan.",
-      };
-    }
-
-    const admin = createAdminClient();
-    const updatePayload = {
-      nama_lingkungan: payload.nama_lingkungan?.trim() || "RT 006 / RW 003, Desa Munjul",
-      rt: payload.rt?.trim() || "006",
-      rw: payload.rw?.trim() || "003",
-      desa: payload.desa?.trim() || "Desa Munjul",
-      kecamatan: payload.kecamatan?.trim() || "Kecamatan Munjul",
-      iuran_pokok_nominal: Number(payload.iuran_pokok_nominal) || 25000,
-      denda_keterlambatan_nominal: Number(payload.denda_keterlambatan_nominal) || 5000,
-      tanggal_jatuh_tempo: Number(payload.tanggal_jatuh_tempo) || 10,
-      nama_bank: payload.nama_bank?.trim() || "Bank Mandiri",
-      nomor_rekening: payload.nomor_rekening?.trim() || "1310019283741",
-      nama_pemilik_rekening: payload.nama_pemilik_rekening?.trim() || "Kas RT 006 / RW 003",
-      nama_bank_sekunder: payload.nama_bank_sekunder?.trim() || "Bank BRI",
-      nomor_rekening_sekunder: payload.nomor_rekening_sekunder?.trim() || "012301098765501",
-      nama_pemilik_rekening_sekunder: payload.nama_pemilik_rekening_sekunder?.trim() || "Kas RT 006",
-      no_wa_bendahara: payload.no_wa_bendahara?.replace(/[^0-9]/g, "") || "6281234567890",
-      no_wa_ketua_rt: payload.no_wa_ketua_rt?.replace(/[^0-9]/g, "") || "6281234567891",
-      updated_at: new Date().toISOString(),
-      updated_by: user.id,
+    const v = {
+      nama_lingkungan: cleanText(payload.nama_lingkungan, 100),
+      rt: cleanText(payload.rt, 10),
+      rw: cleanText(payload.rw, 10),
+      desa: cleanText(payload.desa, 100),
+      kecamatan: cleanText(payload.kecamatan, 100),
+      nama_bank: cleanText(payload.nama_bank, 50),
+      nomor_rekening: cleanText(payload.nomor_rekening, 50).replace(/[\s-]/g, ""),
+      nama_pemilik_rekening: cleanText(payload.nama_pemilik_rekening, 100),
+      nama_bank_sekunder: cleanText(payload.nama_bank_sekunder, 50),
+      nomor_rekening_sekunder: cleanText(payload.nomor_rekening_sekunder, 50).replace(/[\s-]/g, ""),
+      nama_pemilik_rekening_sekunder: cleanText(payload.nama_pemilik_rekening_sekunder, 100),
     };
+    const iuran = Number(payload.iuran_pokok_nominal);
+    const denda = Number(payload.denda_keterlambatan_nominal);
+    const jatuhTempo = Number(payload.tanggal_jatuh_tempo);
+    const waBendahara = normalizeWaNumber(payload.no_wa_bendahara);
+    const waKetua = normalizeWaNumber(payload.no_wa_ketua_rt);
 
-    const { error: upsertErr } = await admin
-      .from("pengaturan_lingkungan")
-      .upsert({ id: "rt006_rw003", ...updatePayload });
-
-    if (upsertErr) {
-      return { success: false, error: `Gagal menyimpan pengaturan: ${upsertErr.message}` };
+    if (!v.nama_lingkungan || !v.rt || !v.rw || !v.desa || !v.kecamatan) {
+      return { success: false, error: "Nama lingkungan, RT, RW, desa, dan kecamatan wajib diisi." };
+    }
+    if (!Number.isInteger(iuran) || iuran <= 0 || iuran > 10_000_000) {
+      return { success: false, error: "Iuran pokok harus bilangan bulat lebih besar dari 0." };
+    }
+    if (!Number.isInteger(denda) || denda < 0 || denda > 10_000_000) {
+      return { success: false, error: "Denda keterlambatan harus bilangan bulat 0 atau lebih." };
+    }
+    if (!Number.isInteger(jatuhTempo) || jatuhTempo < 1 || jatuhTempo > 28) {
+      return { success: false, error: "Tanggal jatuh tempo harus antara 1 dan 28." };
+    }
+    if (!v.nama_bank || !v.nama_pemilik_rekening || !isDigitsOnly(v.nomor_rekening, 5, 30)) {
+      return { success: false, error: "Rekening utama wajib lengkap: nama bank, nomor rekening (angka), dan nama pemilik." };
+    }
+    const sekunderTerisi = [v.nama_bank_sekunder, v.nomor_rekening_sekunder, v.nama_pemilik_rekening_sekunder].filter(Boolean).length;
+    if (sekunderTerisi !== 0 && (sekunderTerisi !== 3 || !isDigitsOnly(v.nomor_rekening_sekunder, 5, 30))) {
+      return { success: false, error: "Rekening sekunder harus diisi lengkap (bank, nomor angka, pemilik) atau dikosongkan seluruhnya." };
+    }
+    if (!waBendahara || !waKetua) {
+      return { success: false, error: "Nomor WhatsApp Bendahara dan Ketua RT wajib diisi (contoh: 6281234567890)." };
     }
 
-    try {
-      await admin.from("audit_logs").insert({
-        user_id: user.id,
-        role: profile.role,
-        action: "UPDATE_PENGATURAN_LINGKUNGAN",
-        target_table: "pengaturan_lingkungan",
-        details: updatePayload,
-      });
-    } catch {}
+    // Lewat sesi pengguna: RLS (is_keuangan) menegakkan otorisasi dan trigger database mencatat audit.
+    const supabase = await createClient();
+    const { data: updated, error } = await supabase
+      .from("pengaturan_lingkungan")
+      .update({
+        ...v,
+        iuran_pokok_nominal: iuran,
+        denda_keterlambatan_nominal: denda,
+        tanggal_jatuh_tempo: jatuhTempo,
+        no_wa_bendahara: waBendahara,
+        no_wa_ketua_rt: waKetua,
+        updated_at: new Date().toISOString(),
+        updated_by: guard.user.id,
+      })
+      .eq("id", ID_LINGKUNGAN)
+      .select("id");
+
+    if (error) return { success: false, error: `Gagal menyimpan pengaturan: ${error.message}` };
+    if (!updated || updated.length === 0) {
+      return { success: false, error: "Baris pengaturan lingkungan belum ada di database. Hubungi admin sistem." };
+    }
 
     revalidatePath("/kas");
     revalidatePath("/beranda-warga");
-
-    return {
-      success: true,
-      message: "Pengaturan lingkungan RT 006 / RW 003 berhasil disimpan.",
-    };
+    return { success: true, message: `Pengaturan lingkungan ${v.nama_lingkungan} berhasil disimpan.` };
   } catch (err: unknown) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : "Gagal menyimpan pengaturan lingkungan.",
-    };
+    return { success: false, error: err instanceof Error ? err.message : "Gagal menyimpan pengaturan lingkungan." };
   }
 }
