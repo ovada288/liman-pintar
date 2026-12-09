@@ -7,6 +7,7 @@
  */
 
 import { reportErrorToApmia } from "@/lib/apmiaReporter";
+import { escapeHtml } from "@/lib/security";
 
 interface SendSecurityAlertParams {
   toEmail: string;
@@ -90,7 +91,7 @@ export async function sendSecurityAlertEmail({
       <p>Sistem Informasi & Pelayanan Lingkungan RT/RW</p>
     </div>
     <div class="content">
-      <p style="margin-top: 0;">Yth. <strong>${residentName}</strong>,</p>
+      <p style="margin-top: 0;">Yth. <strong>${escapeHtml(residentName)}</strong>,</p>
       
       <div class="alert-box">
         <div class="alert-title">Akun Anda Dikunci Otomatis Selama 5 Jam</div>
@@ -100,7 +101,7 @@ export async function sendSecurityAlertEmail({
       <table class="details-table">
         <tr>
           <td>Identitas Akun / Email</td>
-          <td>${toEmail}</td>
+          <td>${escapeHtml(toEmail)}</td>
         </tr>
         <tr>
           <td>Status Penguncian</td>

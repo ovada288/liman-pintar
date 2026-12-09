@@ -152,7 +152,6 @@ function LoginForm() {
       const res = await loginAction({
         identifier: cleanId,
         password: password,
-        role: role,
         redirectPath: redirectPath,
       });
 
