@@ -2,16 +2,8 @@ import { cache } from "react";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import type { Profile } from "@/types/database";
+import { getSupabaseEnv } from "@/lib/supabase/env";
 export { createAdminClient } from "./admin";
-
-function cleanSupabaseUrl(url?: string): string {
-  if (!url) return "https://placeholder-liman-pintar.supabase.co";
-  const cleaned = url.trim();
-  if (!cleaned.startsWith("http") || cleaned.includes("TEMPEL")) {
-    return "https://placeholder-liman-pintar.supabase.co";
-  }
-  return cleaned.replace(/\/rest\/v1\/?$/, "").replace(/\/+$/, "");
-}
 
 /**
  * Creates a server-side Supabase client with cookie management.
@@ -19,15 +11,9 @@ function cleanSupabaseUrl(url?: string): string {
  */
 export async function createClient() {
   const cookieStore = await cookies();
-  const supabaseUrl = cleanSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
-  const rawKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  const { url, anonKey } = getSupabaseEnv();
 
-  const supabaseKey =
-    rawKey && !rawKey.includes("TEMPEL")
-      ? rawKey
-      : "placeholder-anon-key-liman-pintar";
-
-  return createServerClient(supabaseUrl, supabaseKey, {
+  return createServerClient(url, anonKey, {
     cookies: {
       getAll() {
         return cookieStore.getAll();

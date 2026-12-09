@@ -1,30 +1,16 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { UserRole } from "@/types/database";
-
-function cleanSupabaseUrl(url?: string): string {
-  if (!url) return "https://placeholder-liman-pintar.supabase.co";
-  const cleaned = url.trim();
-  if (!cleaned.startsWith("http") || cleaned.includes("TEMPEL")) {
-    return "https://placeholder-liman-pintar.supabase.co";
-  }
-  return cleaned.replace(/\/rest\/v1\/?$/, "").replace(/\/+$/, "");
-}
+import { getSupabaseEnv } from "@/lib/supabase/env";
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
   });
 
-  const supabaseUrl = cleanSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
-  const rawKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  const { url, anonKey } = getSupabaseEnv();
 
-  const supabaseKey =
-    rawKey && !rawKey.includes("TEMPEL")
-      ? rawKey
-      : "placeholder-anon-key-liman-pintar";
-
-  const supabase = createServerClient(supabaseUrl, supabaseKey, {
+  const supabase = createServerClient(url, anonKey, {
     cookies: {
       getAll() {
         return request.cookies.getAll();
