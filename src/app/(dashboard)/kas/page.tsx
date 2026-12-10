@@ -870,7 +870,7 @@ export default function KasPage() {
             )}
           </div>
 
-          {isPengurus && (
+          {isBendaharaOrRT && (
             <button
               type="button"
               onClick={() => setIsModalOpen(true)}

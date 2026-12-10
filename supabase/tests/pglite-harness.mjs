@@ -1,5 +1,6 @@
 // Uji migrasi 005 di Postgres WASM (pglite) LOKAL — tidak menyentuh database mana pun.
 // Fase A = migrasi 001-004 (membuktikan serangan BERHASIL), Fase B = + 005 (serangan harus TERBLOKIR
+// kecuali uji peran R*), Fase C = + 006 (uji peran R* juga harus TERBLOKIR)
 // dan alur normal tetap jalan).
 //
 // Cara pakai (pglite sengaja TIDAK dijadikan dependensi proyek):
@@ -14,10 +15,11 @@ import { PGlite } from "@electric-sql/pglite";
 import fs from "node:fs";
 
 const MIG = (process.env.MIGRATIONS_DIR || "./supabase/migrations").replace(/[\\/]?$/, "/");
-const phase = process.argv[2]; // "A" (001-004) | "B" (001-005)
+const phase = process.argv[2]; // "A" (001-004) | "B" (001-005) | "C" (001-006)
 const files = ["001_liman_pintar_production.sql", "002_iuran_sampah_and_payment_proof.sql",
   "003_security_hardening_and_operational_refinements.sql", "004_performance_indexes.sql"];
-if (phase === "B") files.push("005_security_hardening_audit_fixes.sql");
+if (phase === "B" || phase === "C") files.push("005_security_hardening_audit_fixes.sql");
+if (phase === "C") files.push("006_role_matrix_enforcement.sql");
 // fase A: simulasikan kolom hasil perubahan manual di dashboard (drift) agar RPC verifikasi bisa jalan
 const DRIFT = `ALTER TABLE surat_pengantar ADD COLUMN IF NOT EXISTS kode_verifikasi varchar(64), ADD COLUMN IF NOT EXISTS rejection_reason text, ADD COLUMN IF NOT EXISTS qr_code_url text; ALTER TABLE iuran_warga ADD COLUMN IF NOT EXISTS kode_verifikasi varchar(64), ADD COLUMN IF NOT EXISTS verified_at timestamptz, ADD COLUMN IF NOT EXISTS verified_by uuid;`;
 
@@ -169,8 +171,33 @@ console.log(`\n=== FASE ${phase}: serangan ===`);
   check("T5b anon membaca rekening bank", r2.ok && r2.rows.length > 0, r2.ok ? `${r2.rows.length} baris` : r2.err);
 }
 
-if (phase === "B") {
-  console.log(`\n=== FASE B: alur normal (harus BERHASIL) ===`);
+// ---- R*: pemisahan peran antar pengurus (matriks /hak-akses) ----
+{
+  const mk = async (nama) => (await db.query(`INSERT INTO surat_pengantar (user_id,nama_pemohon,nik_pemohon,nomor_kk,jenis_surat,keperluan,status)
+    VALUES ('${U.w1}','${nama}','3201010101010011','${KKA}','Domisili','uji peran','menunggu_rt') RETURNING id`)).rows[0].id;
+  let r = await as("authenticated", U.bdh, `SELECT nik FROM warga`);
+  check("R1 bendahara membaca data warga perorangan (NIK)", r.ok && r.rows.length > 0, r.ok ? `${r.rows.length} baris` : r.err);
+  const s1 = await mk("Uji R2");
+  r = await as("authenticated", U.bdh, `UPDATE surat_pengantar SET status='disetujui_rt' WHERE id='${s1}'`);
+  let st = (await db.query(`SELECT status FROM surat_pengantar WHERE id='${s1}'`)).rows[0].status;
+  check("R2 bendahara mengesahkan surat", st === "disetujui_rt", r.ok ? `rows=${r.n}` : r.err);
+  const s2 = await mk("Uji R3");
+  r = await as("authenticated", U.sek, `UPDATE surat_pengantar SET status='disetujui_rt' WHERE id='${s2}'`);
+  st = (await db.query(`SELECT status FROM surat_pengantar WHERE id='${s2}'`)).rows[0].status;
+  check("R3 sekretaris mengesahkan surat", st === "disetujui_rt", r.ok ? `rows=${r.n}` : r.err);
+  r = await as("authenticated", U.bdh, `INSERT INTO surat_pengantar (user_id,nama_pemohon,nik_pemohon,nomor_kk,jenis_surat,keperluan,status)
+    VALUES ('${U.bdh}','Uji R4','3201010101010022','${KKB}','SKCK','palsu','disetujui_rt')`);
+  check("R4 bendahara INSERT surat langsung berstatus disetujui", r.ok, r.ok ? "" : r.err);
+  r = await as("authenticated", U.bdh, `SELECT nik_pemohon FROM surat_pengantar WHERE user_id <> '${U.bdh}'`);
+  check("R5 bendahara membaca surat milik warga lain", r.ok && r.rows.length > 0, r.ok ? `${r.rows.length} baris` : r.err);
+  r = await as("authenticated", U.bdh, `INSERT INTO pengumuman (judul,isi,kategori) VALUES ('Uji','uji','Umum')`);
+  check("R6 bendahara menerbitkan pengumuman", r.ok, r.ok ? "" : r.err);
+  r = await as("authenticated", U.bdh, `INSERT INTO kartu_keluarga (nomor_kk,kepala_keluarga,alamat,rt,rw) VALUES ('3201010101019999','Uji','Blok Z','006','003')`);
+  check("R7 bendahara menambah KK", r.ok, r.ok ? "" : r.err);
+}
+
+if (phase !== "A") {
+  console.log(`\n=== FASE ${phase}: alur normal (harus BERHASIL) ===`);
   const ok = (name, cond, d) => { console.log(`  [${cond ? "OK" : "!! GAGAL"}] ${name}${d ? "  — " + d : ""}`); if (!cond) results.push([name, true]); };
 
   // reset fixtures yang dirusak fase serangan (tidak ada yang berubah bila terblokir, tapi pastikan)
@@ -271,8 +298,31 @@ if (phase === "B") {
   ok("bendahara tetap bisa ubah pengaturan lingkungan", r.ok && r.n === 1, r.ok ? "" : r.err);
   r = await as("authenticated", U.w1, `SELECT count(*)::int n FROM pengaturan_lingkungan`);
   ok("pengguna login tetap bisa baca pengaturan lingkungan", r.ok && r.rows[0].n === 1, r.ok ? "" : r.err);
+
+  if (phase === "C") {
+    r = await as("authenticated", U.sek, `SELECT count(*)::int n FROM warga`);
+    ok("sekretaris tetap bisa membaca data warga", r.ok && r.rows[0].n >= 2, r.ok ? `${r.rows[0].n} baris` : r.err);
+    r = await as("authenticated", U.sek, `INSERT INTO pengumuman (judul,isi,kategori) VALUES ('Rapat','rapat warga','Rapat') RETURNING id`);
+    ok("sekretaris tetap bisa menerbitkan pengumuman", r.ok, r.ok ? "" : r.err);
+    r = await as("authenticated", U.bdh, `SELECT count(*)::int n FROM kartu_keluarga`);
+    ok("bendahara tetap bisa membaca daftar KK untuk tagihan", r.ok && r.rows[0].n >= 2, r.ok ? `${r.rows[0].n} KK` : r.err);
+    r = await as("authenticated", U.bdh, `SELECT count(*)::int n FROM iuran_warga`);
+    ok("bendahara tetap bisa membaca semua iuran", r.ok && r.rows[0].n >= 2, r.ok ? "" : r.err);
+    const sid = (await db.query(`INSERT INTO surat_pengantar (user_id,nama_pemohon,nik_pemohon,nomor_kk,jenis_surat,keperluan,status,rt,rw)
+      VALUES ('${U.w1}','Uji C','3201010101010011','${KKA}','Domisili','uji','menunggu_rt','006','003') RETURNING id`)).rows[0].id;
+    r = await as("authenticated", U.sek, `UPDATE surat_pengantar SET status='ditolak_rt', catatan_penolakan='berkas kurang' WHERE id='${sid}'`);
+    ok("sekretaris tetap bisa menolak surat (verifikasi berkas)", r.ok && r.n === 1, r.ok ? "" : r.err);
+    const sid2 = (await db.query(`INSERT INTO surat_pengantar (user_id,nama_pemohon,nik_pemohon,nomor_kk,jenis_surat,keperluan,status,rt,rw)
+      VALUES ('${U.w1}','Uji C2','3201010101010011','${KKA}','Domisili','uji','menunggu_rt','006','003') RETURNING id`)).rows[0].id;
+    r = await as("authenticated", U.rt, `UPDATE surat_pengantar SET status='disetujui_rt' WHERE id='${sid2}' RETURNING nomor_surat`);
+    ok("ketua RT tetap bisa mengesahkan surat", r.ok && r.rows[0]?.nomor_surat, r.ok ? r.rows[0]?.nomor_surat : r.err);
+    r = await as("authenticated", U.w1, `SELECT count(*)::int n FROM warga`);
+    ok("warga tetap bisa melihat anggota keluarganya sendiri", r.ok && r.rows[0].n === 1, r.ok ? `${r.rows[0].n} baris` : r.err);
+    r = await as("authenticated", U.w1, `SELECT count(*)::int n FROM surat_pengantar`);
+    ok("warga tetap bisa melihat suratnya sendiri", r.ok && r.rows[0].n >= 1, r.ok ? `${r.rows[0].n} surat` : r.err);
+  }
 }
 
 const bad = results.filter(([, v]) => v).length;
 console.log(`\nRingkasan fase ${phase}: ${phase === "A" ? bad + " eksploit berhasil dari " + results.length + " serangan" : bad + " masalah tersisa"}`);
-process.exit(phase === "B" && bad > 0 ? 2 : 0);
+process.exit(phase !== "A" && bad > 0 ? 2 : 0);

@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/icons";
 import { cn } from "@/components/ui/cn";
 import { useCurrentUser } from "@/lib/hooks/useCurrentUser";
+import { canSeeDataWarga, isDataWargaPath } from "@/lib/auth/roles";
 
 interface MobileBottomNavProps {
   onOpenDrawer?: () => void;
@@ -19,9 +20,9 @@ interface MobileBottomNavProps {
 
 export function MobileBottomNav({ onOpenDrawer }: MobileBottomNavProps) {
   const pathname = usePathname();
-  const { pendingLettersCount } = useCurrentUser();
+  const { pendingLettersCount, profile } = useCurrentUser();
 
-  const links = [
+  const allLinks = [
     {
       title: "Beranda",
       href: "/",
@@ -44,13 +45,16 @@ export function MobileBottomNav({ onOpenDrawer }: MobileBottomNavProps) {
       icon: Wallet,
     },
   ];
+  // Bendahara tidak melihat Warga & Surat (matriks hak akses).
+  const links = allLinks.filter((l) => !isDataWargaPath(l.href) || canSeeDataWarga(profile?.role));
+  const gridCols = links.length + 1 >= 5 ? "grid-cols-5" : links.length + 1 === 4 ? "grid-cols-4" : "grid-cols-3";
 
   return (
     <nav
       aria-label="Navigasi bawah seluler"
       className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-border-primary px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] select-none"
     >
-      <div className="grid grid-cols-5 gap-1 items-center max-w-md mx-auto">
+      <div className={`grid ${gridCols} gap-1 items-center max-w-md mx-auto`}>
         {links.map((link) => {
           const isActive =
             link.href === "/"

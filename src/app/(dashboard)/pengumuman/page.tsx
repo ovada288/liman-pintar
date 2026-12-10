@@ -19,6 +19,7 @@ import { compressImage } from "@/lib/imageCompression";
 import { useCurrentUser } from "@/lib/hooks/useCurrentUser";
 import { fetchWithMemoryCache, invalidateMemoryCache } from "@/lib/cache";
 import type { Pengumuman, PrioritasPengumuman } from "@/types/database";
+import { canPublishPengumuman } from "@/lib/auth/roles";
 
 export default function PengumumanPage() {
   const { user, profile } = useCurrentUser();
@@ -192,7 +193,7 @@ export default function PengumumanPage() {
             <ArrowsClockwise size={18} weight="bold" className={isLoading ? "animate-spin" : ""} />
           </button>
 
-          {profile?.role !== "warga" && (
+          {canPublishPengumuman(profile?.role) && (
             <button
               type="button"
               onClick={() => setIsModalOpen(true)}
