@@ -224,6 +224,7 @@ export default function AduanPage() {
           <button
             type="button"
             onClick={() => setIsFormOpen(!isFormOpen)}
+            aria-expanded={isFormOpen}
             className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-logo-sky font-label text-sm font-semibold transition-colors whitespace-nowrap"
           >
             <Plus size={18} weight="bold" className="shrink-0" />

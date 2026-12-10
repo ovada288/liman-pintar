@@ -343,7 +343,7 @@ export default function DashboardPage() {
             <Link
               href="/surat"
               prefetch={true}
-              className="inline-flex items-center gap-1 min-h-[44px] text-label text-primary hover:text-brand-blue-press"
+              className="inline-flex items-center gap-1 min-h-[44px] text-label text-brand-blue-press hover:text-brand-blue-press"
             >
               <span>Lihat Semua Arsip</span>
               <CaretRight size={16} weight="bold" />
@@ -452,7 +452,7 @@ export default function DashboardPage() {
                   Agenda & Kegiatan Warga
                 </h3>
               </div>
-              <Link href="/pengumuman" prefetch={true} className="inline-flex items-center min-h-[44px] px-1 text-label text-primary hover:underline">
+              <Link href="/pengumuman" prefetch={true} className="inline-flex items-center min-h-[44px] px-1 text-label text-brand-blue-press hover:underline">
                 Buka Papan
               </Link>
             </div>
@@ -502,7 +502,7 @@ export default function DashboardPage() {
                   Arus Kas Lingkungan
                 </h3>
               </div>
-              <Link href="/kas" prefetch={true} className="inline-flex items-center min-h-[44px] px-1 text-label text-primary hover:underline">
+              <Link href="/kas" prefetch={true} className="inline-flex items-center min-h-[44px] px-1 text-label text-brand-blue-press hover:underline">
                 Rincian
               </Link>
             </div>

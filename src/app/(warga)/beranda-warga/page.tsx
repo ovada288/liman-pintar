@@ -570,7 +570,7 @@ export default function BerandaWargaPage() {
                 <span className="flex w-full items-start justify-between gap-3">
                   <span
                     className={`flex h-11 w-11 items-center justify-center rounded-control ${
-                      isVerified ? "bg-brand-blue-tint text-brand-blue" : "bg-neutral-fill text-text-secondary"
+                      isVerified ? "bg-brand-blue-tint text-brand-blue-press" : "bg-neutral-fill text-text-secondary"
                     }`}
                   >
                     <Icon name="document-add" size={24} />
@@ -592,7 +592,7 @@ export default function BerandaWargaPage() {
                 prefetch={true}
                 className="flex min-h-[148px] flex-col justify-between gap-4 rounded-card border border-border-primary bg-white p-5 transition-colors duration-150 hover:border-brand-blue-border hover:bg-brand-blue-tint"
               >
-                <span className="flex h-11 w-11 items-center justify-center rounded-control bg-brand-blue-tint text-brand-blue">
+                <span className="flex h-11 w-11 items-center justify-center rounded-control bg-brand-blue-tint text-brand-blue-press">
                   <Icon name="wallet" size={24} />
                 </span>
                 <span>
@@ -630,7 +630,7 @@ export default function BerandaWargaPage() {
                 <Link
                   href="/pengumuman"
                   prefetch={true}
-                  className="inline-flex min-h-[44px] items-center gap-1 text-label text-brand-blue hover:text-brand-blue-press hover:underline"
+                  className="inline-flex min-h-[44px] items-center gap-1 text-label text-brand-blue-press hover:underline"
                 >
                   <span>Lihat Semua</span>
                   <Icon name="arrow-right" size={18} />
@@ -694,7 +694,7 @@ export default function BerandaWargaPage() {
                   onClick={fetchWargaData}
                   title="Segarkan riwayat surat"
                   aria-label="Segarkan riwayat surat"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-control text-text-secondary hover:bg-neutral-fill hover:text-ink"
+                  className="shrink-0 inline-flex h-11 w-11 items-center justify-center rounded-control text-text-secondary hover:bg-neutral-fill hover:text-ink"
                 >
                   <Icon name="refresh" size={20} className={isLoading ? "animate-spin" : ""} />
                 </button>

@@ -954,7 +954,7 @@ export default function KasPage() {
             </p>
           </div>
           <div>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-badge font-label text-xs font-semibold bg-primary-container text-primary">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-badge font-label text-xs font-semibold bg-primary-container text-brand-blue-press">
               Saldo Siap Pakai
             </span>
           </div>
@@ -1238,11 +1238,11 @@ export default function KasPage() {
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
                         <tr className="bg-surface-snow border-b border-border-hairline font-label text-on-surface-secondary font-semibold">
-                          <th className="py-3.5 px-4 whitespace-nowrap">Tanggal</th>
-                          <th className="py-3.5 px-4 whitespace-nowrap">Kategori</th>
-                          <th className="py-3.5 px-4">Uraian / Keterangan</th>
-                          <th className="py-3.5 px-4 whitespace-nowrap">Tipe</th>
-                          <th className="py-3.5 px-4 text-right whitespace-nowrap">Nominal</th>
+                          <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Tanggal</th>
+                          <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Kategori</th>
+                          <th scope="col" className="py-3.5 px-4">Uraian / Keterangan</th>
+                          <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Tipe</th>
+                          <th scope="col" className="py-3.5 px-4 text-right whitespace-nowrap">Nominal</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border-hairline">
@@ -1472,12 +1472,12 @@ export default function KasPage() {
                       <table className="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead>
                           <tr className="border-b border-border-primary bg-page-bg text-slate-600 font-label text-xs">
-                            <th className="py-3 px-4 font-semibold">Kepala Keluarga / KK</th>
-                            <th className="py-3 px-4 font-semibold">Periode Dibayar</th>
-                            <th className="py-3 px-4 font-semibold">Total Ditransfer & Kode</th>
-                            <th className="py-3 px-4 font-semibold">Nama Pengirim & Metode</th>
-                            <th className="py-3 px-4 font-semibold">Waktu Pengajuan</th>
-                            <th className="py-3 px-4 font-semibold text-right">Aksi</th>
+                            <th scope="col" className="py-3 px-4 font-semibold">Kepala Keluarga / KK</th>
+                            <th scope="col" className="py-3 px-4 font-semibold">Periode Dibayar</th>
+                            <th scope="col" className="py-3 px-4 font-semibold">Total Ditransfer & Kode</th>
+                            <th scope="col" className="py-3 px-4 font-semibold">Nama Pengirim & Metode</th>
+                            <th scope="col" className="py-3 px-4 font-semibold">Waktu Pengajuan</th>
+                            <th scope="col" className="py-3 px-4 font-semibold text-right">Aksi</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-border-primary font-body">
@@ -1672,12 +1672,12 @@ export default function KasPage() {
                       <table className="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead>
                           <tr className="border-b border-border-primary bg-page-bg text-slate-600 font-label text-xs">
-                            <th className="py-3 px-4 font-semibold">Kepala Keluarga / KK</th>
-                            <th className="py-3 px-4 font-semibold">Periode</th>
-                            <th className="py-3 px-4 font-semibold">Nominal & Kode</th>
-                            <th className="py-3 px-4 font-semibold">Status</th>
-                            <th className="py-3 px-4 font-semibold">Catatan / Detail</th>
-                            <th className="py-3 px-4 font-semibold text-right">Bukti</th>
+                            <th scope="col" className="py-3 px-4 font-semibold">Kepala Keluarga / KK</th>
+                            <th scope="col" className="py-3 px-4 font-semibold">Periode</th>
+                            <th scope="col" className="py-3 px-4 font-semibold">Nominal & Kode</th>
+                            <th scope="col" className="py-3 px-4 font-semibold">Status</th>
+                            <th scope="col" className="py-3 px-4 font-semibold">Catatan / Detail</th>
+                            <th scope="col" className="py-3 px-4 font-semibold text-right">Bukti</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-border-primary font-body">
@@ -1969,13 +1969,13 @@ export default function KasPage() {
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
                       <tr className="bg-page-bg border-b border-border-primary font-label text-slate-600 font-semibold">
-                        <th className="py-3.5 px-4 whitespace-nowrap">Periode</th>
-                        <th className="py-3.5 px-4 whitespace-nowrap">Nomor KK</th>
-                        <th className="py-3.5 px-4">Kepala Keluarga & Alamat</th>
-                        <th className="py-3.5 px-4 text-right whitespace-nowrap">Nominal</th>
-                        <th className="py-3.5 px-4 whitespace-nowrap">Metode Bayar</th>
-                        <th className="py-3.5 px-4 whitespace-nowrap">Status Tagihan</th>
-                        <th className="py-3.5 px-4 text-center whitespace-nowrap">Aksi Bendahara</th>
+                        <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Periode</th>
+                        <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Nomor KK</th>
+                        <th scope="col" className="py-3.5 px-4">Kepala Keluarga & Alamat</th>
+                        <th scope="col" className="py-3.5 px-4 text-right whitespace-nowrap">Nominal</th>
+                        <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Metode Bayar</th>
+                        <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Status Tagihan</th>
+                        <th scope="col" className="py-3.5 px-4 text-center whitespace-nowrap">Aksi Bendahara</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border-primary">

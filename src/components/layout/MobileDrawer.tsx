@@ -23,7 +23,7 @@ interface MobileDrawerProps {
 const itemClass =
   "min-h-[56px] px-3 py-2 rounded-card border border-border-primary hover:border-brand-blue-border hover:bg-brand-blue-tint flex items-center justify-between gap-3 transition-colors";
 const iconBox =
-  "inline-flex items-center justify-center w-10 h-10 rounded-control bg-brand-blue-tint text-brand-blue shrink-0";
+  "inline-flex items-center justify-center w-10 h-10 rounded-control bg-brand-blue-tint text-brand-blue-press shrink-0";
 
 export function MobileDrawer({ isOpen, onClose }: MobileDrawerProps) {
   const { profile, signOut } = useCurrentUser();

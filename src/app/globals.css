@@ -108,26 +108,35 @@
    Si Liman — gerak halus (Cara B). Hanya transform & opacity.
    ───────────────────────────────────────────────────────────── */
 @keyframes siliman-greet {
-  0% { transform: rotate(0deg); }
-  35% { transform: rotate(10deg); }
-  70% { transform: rotate(-6deg); }
-  100% { transform: rotate(0deg); }
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  15% { transform: rotate(9deg) translateY(-4px); }
+  30% { transform: rotate(-7deg) translateY(-6px); }
+  45% { transform: rotate(6deg) translateY(-3px); }
+  60% { transform: rotate(-3deg) translateY(0); }
+}
+/* Sapaan berulang: diam ~70% siklus, lalu melambai & melompat kecil. */
+@keyframes siliman-wave {
+  0%, 70%, 100% { transform: rotate(0deg) translateY(0); }
+  74% { transform: rotate(8deg) translateY(-6px); }
+  80% { transform: rotate(-7deg) translateY(-9px); }
+  86% { transform: rotate(6deg) translateY(-4px); }
+  92% { transform: rotate(-3deg) translateY(0); }
 }
 @keyframes siliman-float {
-  from { transform: translateY(0); }
-  to { transform: translateY(-8px); }
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-12px) scale(0.985, 1.015); }
 }
 @keyframes siliman-lean {
-  from { transform: rotate(-1.5deg); }
-  to { transform: rotate(1.5deg); }
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(3deg); }
 }
 @keyframes siliman-shadow {
-  from { transform: scaleX(1); opacity: 0.22; }
-  to { transform: scaleX(0.86); opacity: 0.12; }
+  0%, 100% { transform: scaleX(1); opacity: 0.24; }
+  50% { transform: scaleX(0.78); opacity: 0.1; }
 }
 @keyframes siliman-enter {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .siliman {
@@ -135,27 +144,30 @@
   display: inline-block;
   line-height: 0;
 }
-/* Lapisan 1: sapaan sekali saat muncul (dari bawah-tengah). */
+/* Lapisan 1: melambai berkala; varian --greet langsung menyapa saat muncul. */
 .siliman__greet {
   display: block;
   transform-origin: 50% 100%;
+  will-change: transform;
+  animation: siliman-wave 6s ease-in-out 1.5s infinite;
 }
 .siliman--greet .siliman__greet {
-  animation: siliman-greet 1.2s ease-in-out 0.2s 1 both;
+  animation: siliman-greet 1.4s ease-in-out 0.3s 1 both, siliman-wave 6s ease-in-out 3s infinite;
 }
 /* Lapisan 2: mengambang. */
 .siliman__float {
   display: block;
   will-change: transform;
-  animation: siliman-float 4s ease-in-out infinite alternate;
+  animation: siliman-float 3.2s ease-in-out infinite;
 }
 /* Lapisan 3: condong halus, durasi berbeda agar tak terasa berulang. */
 .siliman__lean {
   display: block;
   transform-origin: 50% 100%;
   will-change: transform;
-  animation: siliman-lean 5s ease-in-out infinite alternate;
+  animation: siliman-lean 4.6s ease-in-out infinite alternate;
 }
+.siliman--still .siliman__greet,
 .siliman--still .siliman__float,
 .siliman--still .siliman__lean {
   animation: none;
@@ -172,7 +184,7 @@
   opacity: 0.22;
   transform-origin: 50% 50%;
   will-change: transform, opacity;
-  animation: siliman-shadow 4s ease-in-out infinite alternate;
+  animation: siliman-shadow 3.2s ease-in-out infinite;
 }
 .siliman--still .siliman__shadow {
   animation: none;
