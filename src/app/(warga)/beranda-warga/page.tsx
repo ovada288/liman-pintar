@@ -2,29 +2,12 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
-import {
-  FilePlus,
-  Wallet,
-  ChatCircleDots,
-  CheckCircle,
-  Receipt,
-  Clock,
-  Printer,
-  UserCircle,
-  ShieldCheck,
-  ShieldWarning,
-  CaretRight,
-  ArrowRight,
-  SignOut,
-  ArrowsClockwise,
-  Check,
-  Megaphone,
-  CalendarBlank,
-  MapPin,
-  Key,
-} from "@phosphor-icons/react";
 import dynamic from "next/dynamic";
 import { LimanLogo } from "@/components/ui/LimanLogo";
+import { Icon } from "@/components/ui/Icon";
+import { SiLiman } from "@/components/ui/SiLiman";
+import { Badge } from "@/components/ui/Badge";
+import { buttonClasses } from "@/components/ui/Button";
 
 // Lazy-loaded heavy components for code-splitting (modals, QR, and PDF generator load on demand)
 const KuitansiModal = dynamic(
@@ -221,663 +204,565 @@ export default function BerandaWargaPage() {
 
   const totalTagihanMenumpuk = totalPokok + totalDenda;
 
+  const formatTanggal = (iso: string) =>
+    new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-[#F8FAFC] text-slate-800 font-body flex flex-col justify-between">
-      {/* Top Header */}
-      <header className="sticky top-0 z-30 min-h-[64px] w-full max-w-full bg-white border-b border-[#E2E8F0] px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-1.5 sm:gap-4">
-        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
-          <LimanLogo size={36} className="w-7 h-7 sm:w-9 sm:h-9 shrink-0" />
-          <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2 min-w-0">
-            <span className="font-headline text-sm sm:text-base lg:text-title-md font-bold text-slate-900 whitespace-nowrap">
-              LIMAN PINTAR
-            </span>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#059669] font-label text-[11px] sm:text-xs font-semibold border border-emerald-200 whitespace-nowrap w-fit">
-              Portal Warga
-            </span>
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-page-bg text-ink flex flex-col">
+      {/* Kepala halaman */}
+      <header className="sticky top-0 z-30 w-full bg-white border-b border-border-primary">
+        <div className="mx-auto flex h-16 w-full max-w-portal items-center justify-between gap-3 px-5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <LimanLogo size={36} className="h-9 w-9" />
+            <div className="flex min-w-0 flex-col sm:flex-row sm:items-center sm:gap-2">
+              <span className="text-body-strong text-ink whitespace-nowrap">LIMAN PINTAR</span>
+              <Badge variant="mint" dot={false} className="w-fit">Portal Warga</Badge>
+            </div>
           </div>
-        </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-          {isPengurus && (
-            <Link
-              href="/"
-              prefetch={true}
-              className="inline-flex items-center gap-1 sm:gap-1.5 min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#F0F9FF] text-[#0369A1] font-label text-xs font-semibold hover:border-[#0369A1] border border-sky-200 transition-colors whitespace-nowrap"
-              title="Mode Pengurus RT"
+          <div className="flex shrink-0 items-center gap-2">
+            {isPengurus && (
+              <Link
+                href="/"
+                prefetch={true}
+                title="Mode Pengurus RT"
+                className={buttonClasses("secondary", "sm", "px-3 text-brand-blue")}
+              >
+                <span className="hidden sm:inline">Mode Pengurus RT</span>
+                <span className="sm:hidden">Pengurus</span>
+                <Icon name="arrow-right" size={18} />
+              </Link>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setIsPasswordModalOpen(true)}
+              title="Ubah Kata Sandi"
+              aria-label="Ubah Sandi"
+              className={buttonClasses("secondary", "sm", "w-11 px-0 sm:w-auto sm:px-3")}
             >
-              <span className="hidden sm:inline">Mode Pengurus RT</span>
-              <span className="sm:hidden">Pengurus</span>
-              <ArrowRight size={14} weight="bold" />
-            </Link>
-          )}
+              <Icon name="lock" size={20} />
+              <span className="hidden sm:inline">Ubah Sandi</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setIsPasswordModalOpen(true)}
-            title="Ubah Kata Sandi"
-            className="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3.5 py-1.5 rounded-md bg-white border border-[#E2E8F0] text-slate-700 hover:text-[#0369A1] hover:border-[#0369A1] text-xs font-semibold transition-colors"
-          >
-            <Key size={16} weight="bold" />
-            <span className="hidden sm:inline">Ubah Sandi</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={signOut}
-            title="Keluar Akun"
-            className="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3.5 py-1.5 rounded-md bg-white border border-[#E2E8F0] text-slate-600 hover:text-rose-600 text-xs font-semibold transition-colors"
-          >
-            <SignOut size={16} weight="bold" />
-            <span className="hidden sm:inline">Keluar Akun</span>
-          </button>
+            <button
+              type="button"
+              onClick={signOut}
+              title="Keluar Akun"
+              aria-label="Keluar Akun"
+              className={buttonClasses("secondary", "sm", "w-11 px-0 sm:w-auto sm:px-3 hover:text-danger hover:bg-danger-tint")}
+            >
+              <Icon name="logout" size={20} />
+              <span className="hidden sm:inline">Keluar Akun</span>
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Main Container */}
-      <main className="flex-1 w-full max-w-[1280px] mx-auto p-4 sm:p-6 lg:p-8 pb-28 md:pb-8 flex flex-col gap-6 lg:gap-8 min-w-0">
-        {/* Anti-Fake Account Verification Alert Banner */}
+      <main className="mx-auto flex w-full max-w-portal min-w-0 flex-1 flex-col gap-6 px-5 py-6 lg:py-8">
+        {/* Peringatan akun belum diverifikasi */}
         {!isVerified && (
-          <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+          <div className="flex flex-col items-start justify-between gap-3 rounded-card border border-brand-amber bg-brand-amber-tint p-4 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3">
-              <span className="p-2 rounded-xl bg-amber-200/70 text-amber-900 shrink-0 mt-0.5">
-                <ShieldWarning size={22} weight="duotone" className="text-amber-700" />
-              </span>
+              <Icon name="shield-alert" size={24} className="mt-0.5 text-brand-amber-dark" />
               <div>
-                <h2 className="text-sm font-bold text-amber-900">
+                <h2 className="text-label text-ink">
                   Status Akun: Menunggu Verifikasi Pengurus RT 006 / RW 003, Desa Munjul
                 </h2>
-                <p className="text-xs text-amber-800 mt-0.5">
+                <p className="mt-1 text-body-sm text-ink">
                   Identitas kependudukan Anda sedang dalam tahap verifikasi oleh Pengurus RT/RW demi keamanan data warga. Pembuatan surat pengantar resmi akan aktif setelah NIK & KK diverifikasi.
                 </p>
               </div>
             </div>
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-amber-200/80 text-amber-900 text-xs font-semibold shrink-0">
-              Menunggu Verifikasi
-            </span>
+            <Badge variant="sunshine">Menunggu Verifikasi</Badge>
           </div>
         )}
 
-        {/* 1. Senior-Friendly Resident Hero Greeting */}
-        <section
-          aria-labelledby="resident-heading"
-          className="bg-white border border-[#E2E8F0] border-t-[3px] border-t-[#0284C7] rounded-xl p-6 sm:p-8 shadow-sm flex flex-col gap-6"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <span className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-[#059669] shrink-0">
-                <UserCircle size={36} weight="duotone" />
-              </span>
-              <div>
-                <span className="text-xs font-semibold text-[#059669] uppercase tracking-wider block">
-                  Selamat Datang Warga
-                </span>
-                <h1
-                  id="resident-heading"
-                  className="font-headline text-xl sm:text-2xl font-bold text-slate-900"
-                >
-                  {profile?.nama_lengkap || "Warga Mandiri"}
-                </h1>
-                <p className="font-body text-xs sm:text-sm text-slate-500 mt-0.5">
-                  {profile?.alamat_blok || "Lingkungan LIMAN"} • RT {profile?.rt || "006"} / RW {profile?.rw || "003"}, Desa Munjul
-                </p>
-              </div>
+        {/* Sapaan */}
+        <section aria-labelledby="resident-heading" className="flex items-center gap-4">
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1
+                id="resident-heading"
+                className="text-page-title-mobile lg:text-page-title text-ink"
+              >
+                Selamat Datang, {profile?.nama_lengkap || "Warga Mandiri"}
+              </h1>
+              {isVerified ? (
+                <Badge variant="mint">Terverifikasi</Badge>
+              ) : (
+                <Badge variant="sunshine">Menunggu Verifikasi</Badge>
+              )}
             </div>
-
-            <div className="flex items-center gap-3">
-              {/* Mascot Spot Illustration: Pak Liman RT Waving */}
-              <img
-                src="/mascot/pak-liman.png"
-                alt="Maskot Pak Liman RT"
-                className="h-[64px] sm:h-[88px] w-auto object-contain drop-shadow-sm select-none pointer-events-none animate-mascot shrink-0"
+            <p className="text-body-sm text-text-secondary">
+              {profile?.alamat_blok || "Lingkungan LIMAN"} · RT {profile?.rt || "006"} / RW {profile?.rw || "003"}, Desa Munjul
+            </p>
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-text-secondary">
+              <Icon
+                name={isVerified ? "shield-check" : "shield-alert"}
+                size={16}
+                className={isVerified ? "text-brand-green-dark" : "text-brand-amber-dark"}
               />
-              <div className="flex flex-col sm:items-end gap-1">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono font-medium text-slate-800">
-                  {isVerified ? (
-                    <ShieldCheck size={16} weight="duotone" className="text-[#059669]" />
-                  ) : (
-                    <ShieldWarning size={16} weight="duotone" className="text-[#D97706]" />
-                  )}
-                  NIK: {maskedNik}
-                </span>
-                <span className="text-[11px] text-slate-500">
-                  {isVerified
-                    ? `Data kependudukan terverifikasi aktif di RT ${profile?.rt || "006"}`
-                    : `Akun warga menunggu verifikasi pengurus RT ${profile?.rt || "006"}`}
-                </span>
-              </div>
-            </div>
+              <span className="font-bold text-ink tabular-nums">NIK: {maskedNik}</span>
+              <span>
+                {isVerified
+                  ? `Data kependudukan terverifikasi aktif di RT ${profile?.rt || "006"}`
+                  : `Akun warga menunggu verifikasi pengurus RT ${profile?.rt || "006"}`}
+              </span>
+            </p>
           </div>
-
-          {/* 2. Three Clean Architectural Touch Action Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-[#E2E8F0]">
-            {/* Action 1: Ajukan Surat */}
-            <button
-              type="button"
-              onClick={() => setIsModalOpen(true)}
-              className={`p-5 rounded-xl transition-all flex flex-col justify-between gap-4 text-left group shadow-sm active:scale-[0.99] ${
-                isVerified
-                  ? "bg-[#0369A1] text-white hover:bg-[#0284C7]"
-                  : "bg-slate-100 text-slate-500 border border-slate-200 hover:border-amber-300"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                  isVerified ? "bg-white/15 text-white" : "bg-slate-200 text-slate-500"
-                }`}>
-                  <FilePlus size={28} weight="duotone" />
-                </span>
-                <CaretRight size={20} weight="bold" className="opacity-70 group-hover:translate-x-1 transition-transform" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h2 className={`font-headline text-lg font-bold ${isVerified ? "text-white" : "text-slate-700"}`}>
-                    1. Ajukan Surat Pengantar
-                  </h2>
-                  {!isVerified && (
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold border border-amber-200">
-                      Menunggu RT
-                    </span>
-                  )}
-                </div>
-                <p className={`font-body text-xs mt-1 ${isVerified ? "text-white/80" : "text-slate-500"}`}>
-                  {isVerified
-                    ? "Surat KTP, SKCK, Domisili, SKU, dan Keterangan RT/RW resmi ber-QR Code"
-                    : "Layanan surat aktif otomatis setelah Pengurus RT memverifikasi NIK & KK Anda."}
-                </p>
-              </div>
-            </button>
-
-            {/* Action 2: Cek Kas RT */}
-            <Link
-              href="/kas"
-              prefetch={true}
-              className="p-5 rounded-xl bg-white border border-[#E2E8F0] hover:border-emerald-300 transition-all flex flex-col justify-between gap-4 group shadow-sm"
-            >
-              <div className="flex items-center justify-between">
-                <span className="w-12 h-12 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center text-[#059669]">
-                  <Wallet size={28} weight="duotone" />
-                </span>
-                <CaretRight size={20} weight="bold" className="text-slate-400 group-hover:translate-x-1 transition-transform" />
-              </div>
-              <div>
-                <h2 className="font-headline text-lg font-bold text-slate-900">
-                  2. Cek Kas & Iuran Warga
-                </h2>
-                <p className="font-body text-xs text-slate-500 mt-1">
-                  Transparansi buku kas umum RT dan status pembayaran iuran keluarga
-                </p>
-              </div>
-            </Link>
-
-            {/* Action 3: Lapor Masalah */}
-            <Link
-              href="/aduan"
-              prefetch={true}
-              className="p-5 rounded-xl bg-white border border-[#E2E8F0] hover:border-sky-300 transition-all flex flex-col justify-between gap-4 group shadow-sm"
-            >
-              <div className="flex items-center justify-between">
-                <span className="w-12 h-12 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center text-[#0369A1]">
-                  <ChatCircleDots size={28} weight="duotone" />
-                </span>
-                <CaretRight size={20} weight="bold" className="text-slate-400 group-hover:translate-x-1 transition-transform" />
-              </div>
-              <div>
-                <h2 className="font-headline text-lg font-bold text-slate-900">
-                  3. Lapor Masalah Lingkungan
-                </h2>
-                <p className="font-body text-xs text-slate-500 mt-1">
-                  Sampaikan laporan lampu jalan padam, saluran air mampet, atau sampah
-                </p>
-              </div>
-            </Link>
+          <div className="hidden shrink-0 min-[360px]:block sm:hidden">
+            <SiLiman pose="sapa" width={72} greet sizes="72px" />
+          </div>
+          <div className="hidden shrink-0 sm:block">
+            <SiLiman pose="sapa" width={96} greet sizes="96px" />
           </div>
         </section>
 
-        {/* 3. Status Iuran, Agenda & Personal Letters Split */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left Column: Status Iuran & Agenda Warga (4 cols) */}
-          <div className="lg:col-span-4 flex flex-col gap-6">
-            {/* 3.1 Status Iuran Keluarga Card */}
-            <section
-              aria-labelledby="dues-heading"
-              className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-sm flex flex-col gap-4"
-            >
-              <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
-                <div className="flex items-center gap-2">
-                  <h2 id="dues-heading" className="font-headline text-base font-bold text-slate-900">
-                    Status Iuran Keluarga
-                  </h2>
-                  <span className="text-[10px] text-slate-500 font-semibold px-2 py-0.5 rounded bg-slate-100">
-                    Iuran Sampah
-                  </span>
-                </div>
-
-                {!profile?.nomor_kk ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300">
-                    Belum Tertaut
-                  </span>
-                ) : unpaidBills.length === 0 ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#ECFDF5] text-[#059669] border border-emerald-200">
-                    Lunas
-                  </span>
-                ) : isWaitingVerification ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800 border border-sky-300">
-                    Menunggu Verifikasi
-                  </span>
-                ) : isRejected ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-300">
-                    Ditolak
-                  </span>
-                ) : isOverdue ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-300">
-                    Menunggak
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300">
-                    Belum Lunas
-                  </span>
-                )}
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          {/* Kolom kiri: status iuran */}
+          <section
+            aria-labelledby="dues-heading"
+            className="lg:col-span-5 flex flex-col gap-5 rounded-card border border-border-primary bg-white p-5"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 id="dues-heading" className="text-section text-ink">
+                  Status Iuran Keluarga
+                </h2>
+                <p className="mt-0.5 text-body-sm text-text-secondary">Iuran Sampah</p>
               </div>
 
               {!profile?.nomor_kk ? (
-                /* Unlinked KK Alert State */
-                <div className="flex flex-col gap-3">
-                  <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-3">
-                    <ShieldWarning size={24} weight="duotone" className="text-amber-700 shrink-0 mt-0.5" />
-                    <div className="flex flex-col gap-1">
-                      <span className="text-xs font-bold text-amber-950 leading-tight">
-                        Akun belum tertaut ke data KK, hubungi Pengurus RT
-                      </span>
-                      <p className="text-[11px] text-amber-800 leading-relaxed mt-0.5">
-                        Data akun Anda belum dihubungkan dengan nomor Kartu Keluarga resmi RT {profile?.rt || "006"}. Hubungi Ketua RT untuk sinkronisasi data KK Anda.
-                      </p>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    disabled
-                    className="min-h-[44px] px-4 py-2 rounded-md bg-slate-100 border border-[#E2E8F0] text-slate-400 text-xs font-semibold flex items-center justify-center gap-2 cursor-not-allowed select-none"
-                  >
-                    <Receipt size={16} weight="duotone" className="text-slate-400" />
-                    <span>Unduh Kuitansi PDF</span>
-                  </button>
-                </div>
-              ) : unpaidBills.length > 0 ? (
-                /* Unpaid / Overdue / Waiting Verification State */
-                <div className="flex flex-col gap-4">
-                  {/* Rejected Alert Banner */}
-                  {rejectedItem && (
-                    <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex flex-col gap-1">
-                      <div className="flex items-center gap-1.5 font-bold text-rose-800">
-                        <ShieldWarning size={16} weight="duotone" className="text-rose-600" />
-                        <span>Bukti Pembayaran Ditolak:</span>
-                      </div>
-                      <p className="text-[11px] text-rose-700 italic">
-                        "{rejectedItem.catatan_penolakan}"
-                      </p>
-                      <span className="text-[10px] text-rose-800 font-medium">
-                        Silakan klik tombol "Bayar Sekarang" di bawah untuk mengunggah ulang bukti transfer yang valid.
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Waiting Verification Status Box */}
-                  {isWaitingVerification && waitingItem ? (
-                    <div className="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-950 flex flex-col gap-2">
-                      <div className="flex items-center gap-2">
-                        <Clock size={18} weight="duotone" className="text-sky-700" />
-                        <span className="text-xs font-bold">Bukti Transfer Sedang Diverifikasi</span>
-                      </div>
-                      <p className="text-xs text-sky-800 leading-relaxed">
-                        Bukti pembayaran sebesar <strong>{formatRupiah(waitingItem.total_transfer || totalTagihanMenumpuk)}</strong>{" "}
-                        (Kode: <strong className="font-mono">{waitingItem.kode_unik || "—"}</strong>) telah dikirim. Menunggu persetujuan Bendahara RT.
-                      </p>
-                    </div>
-                  ) : null}
-
-                  {/* Total Tagihan Menumpuk & Breakdown */}
-                  <div className="flex flex-col gap-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-slate-500">
-                        Total Tagihan Menumpuk:
-                      </span>
-                      <span className="text-[11px] text-slate-400 font-mono">
-                        KK: {profile.nomor_kk}
-                      </span>
-                    </div>
-                    <p className="font-headline text-2xl font-bold text-slate-900 tabular-nums">
-                      {formatRupiah(totalTagihanMenumpuk)}
-                    </p>
-                  </div>
-
-                  {/* Breakdown List */}
-                  <div className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-slate-600 flex flex-col gap-2">
-                    <span className="font-bold text-slate-800 text-[11px] uppercase tracking-wider">
-                      Rincian Bulan & Denda:
-                    </span>
-                    <div className="flex flex-col gap-1.5 max-h-36 overflow-y-auto pr-1">
-                      {unpaidBills.map((b) => {
-                        const pokok = b.nominal_pokok !== undefined ? b.nominal_pokok : 20000;
-                        const denda = b.denda !== undefined ? b.denda : 0;
-                        const subtotal = pokok + denda;
-                        const isLate = denda > 0 || (b.status || "").toLowerCase() === "menunggak";
-
-                        return (
-                          <div key={b.id} className="flex items-center justify-between text-xs py-1 border-b border-slate-200/60 last:border-0">
-                            <div>
-                              <span className="font-semibold text-slate-800">{b.periode}</span>
-                              <span className="text-[10px] text-slate-500 block">
-                                Pokok: {formatRupiah(pokok)}
-                                {denda > 0 && ` + Denda: ${formatRupiah(denda)}`}
-                              </span>
-                            </div>
-                            <div className="text-right">
-                              <span className="font-bold text-slate-900 tabular-nums block">
-                                {formatRupiah(subtotal)}
-                              </span>
-                              {isLate ? (
-                                <span className="text-[10px] font-bold text-rose-600">Menunggak</span>
-                              ) : (
-                                <span className="text-[10px] text-amber-600 font-medium">Belum Lunas</span>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Action Buttons: Bayar Sekarang or Waiting State */}
-                  {isWaitingVerification ? (
-                    <div className="flex flex-col gap-1.5">
-                      <button
-                        type="button"
-                        disabled
-                        className="min-h-[44px] px-4 py-2 rounded-md bg-slate-100 border border-[#E2E8F0] text-slate-400 text-xs font-semibold flex items-center justify-center gap-2 cursor-not-allowed select-none"
-                      >
-                        <Receipt size={16} weight="duotone" className="text-slate-400" />
-                        <span>Kuitansi Aktif Setelah Diverifikasi Bendahara</span>
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="flex flex-col gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setIsPayModalOpen(true)}
-                        className="min-h-[44px] px-4 py-2 rounded-md bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-colors active:scale-[0.99]"
-                      >
-                        <Wallet size={16} weight="bold" />
-                        <span>Bayar Sekarang ({formatRupiah(totalTagihanMenumpuk)})</span>
-                      </button>
-                      <span className="text-[10px] text-slate-500 text-center">
-                        Transfer bank / QRIS dengan kode unik 3 digit untuk verifikasi instan.
-                      </span>
-                    </div>
-                  )}
-
-                  {paidBills.length > 0 && (
-                    <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between">
-                      <span className="text-[11px] text-slate-500 font-medium">
-                        Riwayat Kuitansi Lunas:
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedIuranForReceipt(paidBills[0]);
-                          setIsReceiptModalOpen(true);
-                        }}
-                        className="text-xs font-semibold text-[#0369A1] hover:underline inline-flex items-center gap-1"
-                      >
-                        <Receipt size={14} weight="bold" />
-                        <span>Kuitansi {paidBills[0].periode}</span>
-                      </button>
-                    </div>
-                  )}
-                </div>
+                <Badge variant="sunshine">Belum Tertaut</Badge>
+              ) : unpaidBills.length === 0 ? (
+                <Badge variant="mint">Lunas</Badge>
+              ) : isWaitingVerification ? (
+                <Badge variant="brand">Menunggu Verifikasi</Badge>
+              ) : isRejected ? (
+                <Badge variant="danger">Ditolak</Badge>
+              ) : isOverdue ? (
+                <Badge variant="danger">Menunggak</Badge>
               ) : (
-                /* All Bills Paid (Lunas) State */
-                <>
+                <Badge variant="sunshine">Belum Lunas</Badge>
+              )}
+            </div>
+
+            {!profile?.nomor_kk ? (
+              /* KK belum tertaut */
+              <div className="flex flex-col gap-4">
+                <div className="flex items-start gap-3 rounded-control border border-brand-amber-border bg-brand-amber-tint p-4">
+                  <Icon name="shield-alert" size={22} className="mt-0.5 text-brand-amber-dark" />
                   <div className="flex flex-col gap-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-slate-500">
-                        Periode: {latestPaid?.periode || currentPeriodName}
-                      </span>
-                      <span className="text-[11px] text-slate-400 font-mono">
-                        KK: {profile.nomor_kk}
-                      </span>
-                    </div>
-                    <p className="font-headline text-2xl font-bold text-emerald-700 tabular-nums">
-                      {formatRupiah(latestPaid?.nominal || 20000)}
+                    <span className="text-label text-ink">
+                      Akun belum tertaut ke data KK, hubungi Pengurus RT
+                    </span>
+                    <p className="text-body-sm text-ink">
+                      Data akun Anda belum dihubungkan dengan nomor Kartu Keluarga resmi RT {profile?.rt || "006"}. Hubungi Ketua RT untuk sinkronisasi data KK Anda.
                     </p>
                   </div>
-
-                  <div className="p-3.5 rounded-lg bg-[#ECFDF5] border border-emerald-200 text-xs text-slate-700 flex flex-col gap-2">
-                    <div className="flex items-center justify-between">
-                      <span>Status Iuran:</span>
-                      <strong className="text-emerald-800">Lunas Semua Periode</strong>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span>Metode Pembayaran:</span>
-                      <strong className="text-slate-800">
-                        {latestPaid?.metode_bayar || "Transfer Bank"}
-                      </strong>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span>Tanggal Pelunasan:</span>
-                      <strong className="text-slate-800">
-                        {latestPaid?.tanggal_bayar
-                          ? new Date(latestPaid.tanggal_bayar).toLocaleDateString("id-ID", {
-                              day: "numeric",
-                              month: "short",
-                              year: "numeric",
-                            })
-                          : "Tercatat di Sistem"}
-                      </strong>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const itemToOpen =
-                        latestPaid ||
-                        (paidBills.length > 0 ? paidBills[0] : null) ||
-                        (duesList.length > 0 ? duesList[0] : null) || {
-                          id: "KWT-" + (profile.nomor_kk || "KK"),
-                          nomor_kk: profile.nomor_kk || "3201010000000001",
-                          nama_kepala_keluarga: profile.nama_lengkap || "Warga Lingkungan",
-                          blok_rumah: profile.alamat_blok || `RT ${profile.rt || "006"}`,
-                          periode: currentPeriodName,
-                          jenis_iuran: "Iuran Kebersihan & Sampah Bulanan",
-                          nominal_pokok: 20000,
-                          denda: 0,
-                          nominal: 20000,
-                          total_bayar: 20000,
-                          status: "lunas",
-                          metode_bayar: "Transfer Bank",
-                          tanggal_bayar: new Date().toISOString(),
-                          created_at: new Date().toISOString(),
-                          updated_at: new Date().toISOString(),
-                        };
-                      setSelectedIuranForReceipt(itemToOpen);
-                      setIsReceiptModalOpen(true);
-                    }}
-                    className="min-h-[44px] px-4 py-2 rounded-md bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer active:scale-[0.99]"
-                  >
-                    <Receipt size={16} weight="bold" />
-                    <span>Unduh Kuitansi PDF (QR Code)</span>
-                  </button>
-                </>
-              )}
-            </section>
-
-            {/* 3.2 Agenda & Kegiatan Warga (Read-Only) */}
-            <section
-              aria-labelledby="agenda-heading"
-              className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-sm flex flex-col gap-4"
-            >
-              <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
-                <div className="flex items-center gap-2">
-                  <Megaphone size={20} weight="duotone" className="text-[#0369A1]" />
-                  <h2 id="agenda-heading" className="font-headline text-base font-bold text-slate-900">
-                    Agenda & Kegiatan Warga
-                  </h2>
                 </div>
+
+                <button type="button" disabled className={buttonClasses("secondary", "md", "w-full")}>
+                  <Icon name="receipt" size={20} />
+                  <span>Unduh Kuitansi PDF</span>
+                </button>
+              </div>
+            ) : unpaidBills.length > 0 ? (
+              /* Belum lunas / menunggak / menunggu verifikasi / ditolak */
+              <div className="flex flex-col gap-5">
+                {rejectedItem && (
+                  <div role="alert" className="flex flex-col gap-1.5 rounded-control border border-danger bg-danger-tint p-4">
+                    <div className="flex items-center gap-2 text-label text-danger">
+                      <Icon name="error" size={20} />
+                      <span>Bukti Pembayaran Ditolak:</span>
+                    </div>
+                    <p className="text-body-sm text-ink">&ldquo;{rejectedItem.catatan_penolakan}&rdquo;</p>
+                    <span className="text-caption text-danger">
+                      Silakan klik tombol &ldquo;Bayar Sekarang&rdquo; di bawah untuk mengunggah ulang bukti transfer yang valid.
+                    </span>
+                  </div>
+                )}
+
+                {isWaitingVerification && waitingItem ? (
+                  <div role="status" className="flex flex-col gap-1.5 rounded-control border border-brand-blue-border bg-brand-blue-tint p-4">
+                    <div className="flex items-center gap-2 text-label text-brand-blue-press">
+                      <Icon name="clock" size={20} />
+                      <span>Bukti Transfer Sedang Diverifikasi</span>
+                    </div>
+                    <p className="text-body-sm text-ink">
+                      Bukti pembayaran sebesar <strong className="font-bold tabular-nums">{formatRupiah(waitingItem.total_transfer || totalTagihanMenumpuk)}</strong>{" "}
+                      (Kode: <strong className="font-bold tabular-nums">{waitingItem.kode_unik || "—"}</strong>) telah dikirim. Menunggu persetujuan Bendahara RT.
+                    </p>
+                  </div>
+                ) : null}
+
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
+                    <span className="text-caption text-text-secondary">Total Tagihan Menumpuk:</span>
+                    <span className="text-caption text-text-secondary tabular-nums">KK: {profile.nomor_kk}</span>
+                  </div>
+                  <p className="mt-1 text-display text-ink tabular-nums">
+                    {formatRupiah(totalTagihanMenumpuk)}
+                  </p>
+                </div>
+
+                <div>
+                  <h3 className="text-label text-text-secondary">Rincian Bulan & Denda:</h3>
+                  <ul className="mt-2 max-h-60 overflow-y-auto border-t border-border-primary divide-y divide-border-primary">
+                    {unpaidBills.map((b) => {
+                      const pokok = b.nominal_pokok !== undefined ? b.nominal_pokok : 20000;
+                      const denda = b.denda !== undefined ? b.denda : 0;
+                      const subtotal = pokok + denda;
+                      const isLate = denda > 0 || (b.status || "").toLowerCase() === "menunggak";
+
+                      return (
+                        <li key={b.id} className="flex items-center justify-between gap-3 py-3">
+                          <div className="min-w-0">
+                            <span className="block text-body text-ink">{b.periode}</span>
+                            <span className="block text-caption text-text-secondary tabular-nums">
+                              Pokok: {formatRupiah(pokok)}
+                              {denda > 0 && ` + Denda: ${formatRupiah(denda)}`}
+                            </span>
+                          </div>
+                          <div className="flex shrink-0 flex-col items-end gap-1">
+                            <span className="text-body-strong text-ink tabular-nums">
+                              {formatRupiah(subtotal)}
+                            </span>
+                            {isLate ? (
+                              <Badge variant="danger">Menunggak</Badge>
+                            ) : (
+                              <Badge variant="sunshine">Belum Lunas</Badge>
+                            )}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+
+                {isWaitingVerification ? (
+                  <button type="button" disabled className={buttonClasses("secondary", "md", "w-full")}>
+                    <Icon name="receipt" size={20} />
+                    <span>Kuitansi Aktif Setelah Diverifikasi Bendahara</span>
+                  </button>
+                ) : (
+                  <div className="flex flex-col gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsPayModalOpen(true)}
+                      className={buttonClasses("primary", "md", "w-full")}
+                    >
+                      <Icon name="wallet" size={20} />
+                      <span>
+                        Bayar Sekarang (<span className="tabular-nums">{formatRupiah(totalTagihanMenumpuk)}</span>)
+                      </span>
+                    </button>
+                    <span className="text-center text-caption text-text-secondary">
+                      Transfer bank / QRIS dengan kode unik 3 digit untuk verifikasi instan.
+                    </span>
+                  </div>
+                )}
+
+                {paidBills.length > 0 && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-primary pt-3">
+                    <span className="text-caption text-text-secondary">Riwayat Kuitansi Lunas:</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedIuranForReceipt(paidBills[0]);
+                        setIsReceiptModalOpen(true);
+                      }}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 text-label text-brand-blue hover:text-brand-blue-press hover:underline"
+                    >
+                      <Icon name="receipt" size={18} />
+                      <span>Kuitansi {paidBills[0].periode}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              /* Lunas */
+              <>
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-caption text-text-secondary">
+                      Periode: {latestPaid?.periode || currentPeriodName}
+                    </span>
+                    <span className="text-caption text-text-secondary tabular-nums">KK: {profile.nomor_kk}</span>
+                  </div>
+                  <p className="mt-1 text-display text-brand-green-dark tabular-nums">
+                    {formatRupiah(latestPaid?.nominal || 20000)}
+                  </p>
+                </div>
+
+                <dl className="border-t border-border-primary divide-y divide-border-primary text-body-sm">
+                  <div className="flex items-center justify-between gap-3 py-3">
+                    <dt className="text-text-secondary">Status Iuran:</dt>
+                    <dd><Badge variant="mint">Lunas Semua Periode</Badge></dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 py-3">
+                    <dt className="text-text-secondary">Metode Pembayaran:</dt>
+                    <dd className="font-bold text-ink">{latestPaid?.metode_bayar || "Transfer Bank"}</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 py-3">
+                    <dt className="text-text-secondary">Tanggal Pelunasan:</dt>
+                    <dd className="font-bold text-ink">
+                      {latestPaid?.tanggal_bayar
+                        ? new Date(latestPaid.tanggal_bayar).toLocaleDateString("id-ID", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          })
+                        : "Tercatat di Sistem"}
+                    </dd>
+                  </div>
+                </dl>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const itemToOpen =
+                      latestPaid ||
+                      (paidBills.length > 0 ? paidBills[0] : null) ||
+                      (duesList.length > 0 ? duesList[0] : null) || {
+                        id: "KWT-" + (profile.nomor_kk || "KK"),
+                        nomor_kk: profile.nomor_kk || "3201010000000001",
+                        nama_kepala_keluarga: profile.nama_lengkap || "Warga Lingkungan",
+                        blok_rumah: profile.alamat_blok || `RT ${profile.rt || "006"}`,
+                        periode: currentPeriodName,
+                        jenis_iuran: "Iuran Kebersihan & Sampah Bulanan",
+                        nominal_pokok: 20000,
+                        denda: 0,
+                        nominal: 20000,
+                        total_bayar: 20000,
+                        status: "lunas",
+                        metode_bayar: "Transfer Bank",
+                        tanggal_bayar: new Date().toISOString(),
+                        created_at: new Date().toISOString(),
+                        updated_at: new Date().toISOString(),
+                      };
+                    setSelectedIuranForReceipt(itemToOpen);
+                    setIsReceiptModalOpen(true);
+                  }}
+                  className={buttonClasses("primary", "md", "w-full")}
+                >
+                  <Icon name="download" size={20} />
+                  <span>Unduh Kuitansi PDF (QR Code)</span>
+                </button>
+              </>
+            )}
+          </section>
+
+          {/* Kolom kanan */}
+          <div className="lg:col-span-7 flex flex-col gap-6">
+            {/* Layanan */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(true)}
+                className={`flex min-h-[148px] flex-col justify-between gap-4 rounded-card border p-5 text-left transition-colors duration-150 ${
+                  isVerified
+                    ? "border-border-primary bg-white hover:border-brand-blue-border hover:bg-brand-blue-tint"
+                    : "border-border-primary bg-page-bg hover:border-brand-amber-border"
+                }`}
+              >
+                <span className="flex w-full items-start justify-between gap-3">
+                  <span
+                    className={`flex h-11 w-11 items-center justify-center rounded-control ${
+                      isVerified ? "bg-brand-blue-tint text-brand-blue" : "bg-neutral-fill text-text-secondary"
+                    }`}
+                  >
+                    <Icon name="document-add" size={24} />
+                  </span>
+                  {!isVerified && <Badge variant="sunshine">Menunggu RT</Badge>}
+                </span>
+                <span>
+                  <span className="block text-body-strong text-ink">Ajukan Surat Pengantar</span>
+                  <span className="mt-1 block text-body-sm text-text-secondary">
+                    {isVerified
+                      ? "Surat KTP, SKCK, Domisili, SKU, dan Keterangan RT/RW resmi ber-QR Code"
+                      : "Layanan surat aktif otomatis setelah Pengurus RT memverifikasi NIK & KK Anda."}
+                  </span>
+                </span>
+              </button>
+
+              <Link
+                href="/kas"
+                prefetch={true}
+                className="flex min-h-[148px] flex-col justify-between gap-4 rounded-card border border-border-primary bg-white p-5 transition-colors duration-150 hover:border-brand-blue-border hover:bg-brand-blue-tint"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-control bg-brand-blue-tint text-brand-blue">
+                  <Icon name="wallet" size={24} />
+                </span>
+                <span>
+                  <span className="block text-body-strong text-ink">Cek Kas & Iuran Warga</span>
+                  <span className="mt-1 block text-body-sm text-text-secondary">
+                    Transparansi buku kas umum RT dan status pembayaran iuran keluarga
+                  </span>
+                </span>
+              </Link>
+            </div>
+
+            <Link
+              href="/aduan"
+              prefetch={true}
+              className="flex min-h-[72px] items-center justify-between gap-4 rounded-card border border-border-primary bg-white px-5 py-4 transition-colors duration-150 hover:border-brand-blue-border hover:bg-brand-blue-tint"
+            >
+              <span className="flex min-w-0 items-center gap-3.5">
+                <Icon name="announcement" size={24} className="text-brand-blue" />
+                <span className="min-w-0">
+                  <span className="block text-label text-ink">Lapor Masalah Lingkungan</span>
+                  <span className="block text-caption text-text-secondary">
+                    Sampaikan laporan lampu jalan padam, saluran air mampet, atau sampah
+                  </span>
+                </span>
+              </span>
+              <Icon name="chevron-right" size={22} className="text-text-secondary" />
+            </Link>
+
+            {/* Agenda */}
+            <section aria-labelledby="agenda-heading" className="flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-3">
+                <h2 id="agenda-heading" className="text-section text-ink">
+                  Agenda & Kegiatan Warga
+                </h2>
                 <Link
                   href="/pengumuman"
                   prefetch={true}
-                  className="text-xs font-semibold text-[#0369A1] hover:underline flex items-center gap-1"
+                  className="inline-flex min-h-[44px] items-center gap-1 text-label text-brand-blue hover:text-brand-blue-press hover:underline"
                 >
                   <span>Lihat Semua</span>
-                  <ArrowRight size={12} weight="bold" />
+                  <Icon name="arrow-right" size={18} />
                 </Link>
               </div>
 
               {agendaList.length === 0 ? (
-                <div className="py-6 text-center text-slate-500 flex flex-col items-center justify-center gap-2">
-                  <CalendarBlank size={32} weight="duotone" className="text-slate-300" />
-                  <p className="text-xs font-medium text-slate-600">
-                    Belum ada agenda kegiatan warga terbaru.
-                  </p>
+                <div className="flex flex-col items-center gap-2 rounded-card border border-border-primary bg-white px-5 py-8 text-center">
+                  <Icon name="calendar" size={28} className="text-text-secondary" />
+                  <p className="text-body-sm text-text-secondary">Belum ada agenda kegiatan warga terbaru.</p>
                 </div>
               ) : (
-                <div className="flex flex-col divide-y divide-slate-100">
-                  {agendaList.map((item) => (
-                    <article key={item.id} className="py-3 first:pt-0 last:pb-0 flex flex-col gap-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-[#F0F9FF] text-[#0369A1] border border-sky-200">
-                          {item.kategori}
-                        </span>
-                        {item.tanggal_kegiatan && (
-                          <span className="text-[11px] text-slate-500 flex items-center gap-1">
-                            <CalendarBlank size={12} weight="bold" className="text-slate-400" />
-                            <span>
-                              {new Date(item.tanggal_kegiatan).toLocaleDateString("id-ID", {
-                                day: "numeric",
-                                month: "short",
-                              })}
-                            </span>
-                          </span>
-                        )}
-                      </div>
-
-                      <h3 className="font-headline text-sm font-bold text-slate-900 leading-snug">
-                        {item.judul}
-                      </h3>
-
-                      {item.lokasi_kegiatan && (
-                        <div className="flex items-center gap-1 text-[11px] text-slate-500">
-                          <MapPin size={12} weight="fill" className="text-rose-500 shrink-0" />
-                          <span className="truncate">{item.lokasi_kegiatan}</span>
+                <div className="flex flex-col rounded-card border border-border-primary bg-white divide-y divide-border-primary">
+                  {agendaList.map((item) => {
+                    const tanggal = item.tanggal_kegiatan ? new Date(item.tanggal_kegiatan) : null;
+                    return (
+                      <article key={item.id} className="flex items-start gap-4 p-5">
+                        <div
+                          className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-control border border-brand-amber-dark bg-brand-amber-tint text-brand-amber-dark"
+                          aria-hidden={tanggal ? undefined : true}
+                        >
+                          {tanggal ? (
+                            <>
+                              <span className="text-title-lg leading-none tabular-nums">
+                                {tanggal.toLocaleDateString("id-ID", { day: "numeric" })}
+                              </span>
+                              <span className="mt-1 text-caption-sm font-bold">
+                                {tanggal.toLocaleDateString("id-ID", { month: "short" })}
+                              </span>
+                            </>
+                          ) : (
+                            <Icon name="event" size={24} />
+                          )}
                         </div>
-                      )}
-
-                      <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                        {item.isi}
-                      </p>
-                    </article>
-                  ))}
+                        <div className="flex min-w-0 flex-col gap-1.5">
+                          <Badge variant="brand" dot={false} className="w-fit">{item.kategori}</Badge>
+                          <h3 className="text-body-strong text-ink">{item.judul}</h3>
+                          {item.lokasi_kegiatan && (
+                            <span className="flex items-center gap-1.5 text-body-sm text-text-secondary">
+                              <Icon name="location" size={18} />
+                              <span className="truncate">{item.lokasi_kegiatan}</span>
+                            </span>
+                          )}
+                          <p className="line-clamp-2 text-body-sm text-text-secondary">{item.isi}</p>
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
               )}
             </section>
-          </div>
 
-          {/* Right Column: My Letters Queue (8 cols) */}
-          <section
-            aria-labelledby="letters-heading"
-            className="lg:col-span-8 bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-sm flex flex-col gap-4"
-          >
-            <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
-              <div className="flex items-center gap-2">
-                <Clock size={20} weight="duotone" className="text-[#0369A1]" />
-                <h2 id="letters-heading" className="font-headline text-base font-bold text-slate-900">
-                  Lacak Permohonan Surat Anda ({mySuratList.length})
+            {/* Riwayat surat */}
+            <section aria-labelledby="letters-heading" className="flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-3">
+                <h2 id="letters-heading" className="text-section text-ink">
+                  Lacak Permohonan Surat Anda (<span className="tabular-nums">{mySuratList.length}</span>)
                 </h2>
+                <button
+                  type="button"
+                  onClick={fetchWargaData}
+                  title="Segarkan riwayat surat"
+                  aria-label="Segarkan riwayat surat"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-control text-text-secondary hover:bg-neutral-fill hover:text-ink"
+                >
+                  <Icon name="refresh" size={20} className={isLoading ? "animate-spin" : ""} />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={fetchWargaData}
-                title="Segarkan riwayat surat"
-                className="text-slate-400 hover:text-[#0369A1] p-1 transition-colors"
-              >
-                <ArrowsClockwise size={18} weight="bold" className={isLoading ? "animate-spin" : ""} />
-              </button>
-            </div>
 
-            {isLoading ? (
-              <div className="py-8 text-center text-slate-400 text-xs">
-                Memuat riwayat permohonan surat...
-              </div>
-            ) : mySuratList.length === 0 ? (
-              <div className="py-8 text-center flex flex-col items-center justify-center gap-2">
-                <Clock size={36} weight="duotone" className="text-slate-300" />
-                <p className="font-semibold text-sm text-slate-800">
-                  Belum Ada Permohonan Surat
-                </p>
-                <p className="text-xs text-slate-500 max-w-sm">
-                  Anda belum pernah mengajukan surat pengantar. Klik tombol "Ajukan Surat Pengantar" di atas jika membutuhkan surat pengantar resmi.
-                </p>
-              </div>
-            ) : (
-              <div className="flex flex-col gap-3">
-                {mySuratList.map((item) => (
-                  <article
-                    key={item.id}
-                    className="p-4 rounded-xl border border-[#E2E8F0] hover:border-sky-300 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white"
-                  >
-                    <div className="flex flex-col gap-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono text-xs font-bold text-slate-500">
-                          {item.nomor_surat || "DRAFT PERMOHONAN"}
-                        </span>
-                        <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                            item.status === "disetujui_rt" || item.status === "selesai"
-                              ? "bg-[#ECFDF5] text-[#059669] border border-emerald-200"
-                              : "bg-amber-100 text-amber-800 border border-amber-300"
-                          }`}
-                        >
-                          {item.status === "disetujui_rt" || item.status === "selesai"
-                            ? "Selesai & Sah Ber-QR"
-                            : "Menunggu TTD RT"}
-                        </span>
-                        <span className="text-xs text-slate-400">
-                          {new Date(item.created_at).toLocaleDateString("id-ID")}
-                        </span>
-                      </div>
-
-                      <h3 className="font-headline font-semibold text-sm text-slate-900 mt-0.5">
-                        {item.jenis_surat}
-                      </h3>
-                      <p className="font-body text-xs text-slate-500">
-                        Keperluan: {item.keperluan}
-                      </p>
+              {isLoading ? (
+                <div role="status" className="flex flex-col rounded-card border border-border-primary bg-white divide-y divide-border-primary">
+                  <span className="sr-only">Memuat riwayat permohonan surat...</span>
+                  {[0, 1].map((i) => (
+                    <div key={i} aria-hidden="true" className="flex flex-col gap-2 p-5">
+                      <span className="skeleton h-5 w-2/5" />
+                      <span className="skeleton h-4 w-3/5" />
                     </div>
-
-                    <div className="self-end sm:self-center shrink-0">
-                      <Link
-                        href={`/surat/${item.id}/cetak`}
-                        prefetch={true}
-                        className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-md bg-white border border-[#E2E8F0] text-[#0369A1] hover:bg-[#F0F9FF] text-xs font-semibold transition-colors"
-                      >
-                        <Printer size={16} weight="bold" />
-                        <span>Lihat & Cetak PDF</span>
-                      </Link>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-          </section>
+                  ))}
+                </div>
+              ) : mySuratList.length === 0 ? (
+                <div className="flex flex-col items-center gap-3 rounded-card border border-border-primary bg-white px-5 py-8 text-center">
+                  <SiLiman
+                    pose="melayani"
+                    width={112}
+                    sizes="112px"
+                    alt="Si Liman siap membantu Anda mengajukan surat pengantar pertama"
+                  />
+                  <p className="text-body-strong text-ink">Belum Ada Permohonan Surat</p>
+                  <p className="max-w-sm text-body-sm text-text-secondary">
+                    Anda belum pernah mengajukan surat pengantar. Klik tombol &ldquo;Ajukan Surat Pengantar&rdquo; di atas jika membutuhkan surat pengantar resmi.
+                  </p>
+                </div>
+              ) : (
+                <ul className="flex flex-col rounded-card border border-border-primary bg-white divide-y divide-border-primary">
+                  {mySuratList.map((item) => {
+                    const selesai = item.status === "disetujui_rt" || item.status === "selesai";
+                    return (
+                      <li key={item.id} className="flex flex-col gap-3 p-5 xl:flex-row xl:items-center xl:justify-between">
+                        <div className="flex min-w-0 flex-1 flex-col gap-1">
+                          <h3 className="text-body-strong text-ink">{item.jenis_surat}</h3>
+                          <p className="text-body-sm text-text-secondary">Keperluan: {item.keperluan}</p>
+                          <p className="text-caption text-text-secondary tabular-nums">
+                            {item.nomor_surat || "DRAFT PERMOHONAN"} · Diajukan {formatTanggal(item.created_at)}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 flex-wrap items-center gap-3">
+                          <Badge variant={selesai ? "mint" : "sunshine"}>
+                            {selesai ? "Selesai & Sah Ber-QR" : "Menunggu TTD RT"}
+                          </Badge>
+                          <Link
+                            href={`/surat/${item.id}/cetak`}
+                            prefetch={true}
+                            className={buttonClasses("secondary", "sm", "text-brand-blue")}
+                          >
+                            <Icon name="print" size={18} />
+                            <span>Lihat & Cetak PDF</span>
+                          </Link>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          </div>
         </div>
       </main>
 
-      {/* Grounded Footer */}
-      <footer className="w-full bg-white border-t border-[#E2E8F0] py-4 px-4 text-center text-xs text-slate-500 select-none">
+      <footer className="w-full border-t border-border-primary bg-white px-5 py-4 text-center text-caption text-text-secondary">
         <p>
           © 2026 Lingkungan LIMAN PINTAR — Dikembangkan & Dirancang oleh Programmer:{" "}
-          <strong className="text-slate-800 font-semibold">Ovada Dharma Yudha</strong>
+          <strong className="font-bold text-ink">Ovada Dharma Yudha</strong>
         </p>
       </footer>
 

@@ -27,9 +27,10 @@ const RATIO = 800 / 640;
 
 /**
  * Maskot 3D Si Liman. Gerak hanya `transform` dan `opacity`, berhenti total di
- * `prefers-reduced-motion`. Berkas sudah dioptimasi (AVIF/WebP 320 & 640 px,
- * PNG 320 px sebagai cadangan) sehingga tidak bergantung pada optimizer server
- * dan tetap tampil saat PWA luring.
+ * `prefers-reduced-motion`. Berkas sudah dioptimasi (WebP 320 & 640 px, PNG
+ * 320 px sebagai cadangan) sehingga tidak bergantung pada optimizer server dan
+ * tetap tampil saat PWA luring. AVIF tidak dipakai: matcher middleware tidak
+ * mengecualikan .avif, jadi berkasnya ikut tersaring auth.
  */
 export function SiLiman({
   pose,
@@ -70,11 +71,6 @@ export function SiLiman({
           <span className="siliman__lean">
             <span className="siliman__greet">
               <picture>
-                <source
-                  type="image/avif"
-                  srcSet={`${base}-320.avif 320w, ${base}-640.avif 640w`}
-                  sizes={resolvedSizes}
-                />
                 <source
                   type="image/webp"
                   srcSet={`${base}-320.webp 320w, ${base}-640.webp 640w`}

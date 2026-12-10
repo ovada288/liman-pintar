@@ -1,5 +1,5 @@
 import React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/components/ui/cn";
 
 /** Pembungkus tabel: kartu bergaris 1px, gulir horizontal di layar sempit. */
 export function Table({
