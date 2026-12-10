@@ -9,7 +9,7 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
 
 /** Kelas kolom isian, dipakai juga oleh <select>/<textarea> di halaman. */
 export const inputClasses =
-  "w-full min-h-[52px] px-4 rounded-control bg-white border-[1.5px] border-border-interactive text-ink text-base placeholder:text-text-secondary transition-colors duration-150 focus:border-brand-amber focus:outline-none focus-visible:outline-none focus:ring-[3px] focus:ring-brand-amber disabled:bg-page-bg disabled:text-text-secondary disabled:cursor-not-allowed";
+  "w-full min-h-[52px] px-4 rounded-control bg-white border-[1.5px] border-border-interactive text-ink text-base placeholder:text-text-secondary transition-colors duration-150 focus:border-brand-amber focus:outline-none focus-visible:outline-none focus:ring-[3px] focus:ring-brand-amber disabled:bg-white disabled:text-text-secondary disabled:cursor-not-allowed";
 
 export const inputErrorClasses = "border-danger";
 

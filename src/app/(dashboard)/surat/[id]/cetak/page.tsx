@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Printer, ShieldCheck, WarningCircle, CheckCircle } from "@phosphor-icons/react";
+import { ArrowLeft, Printer, ShieldCheck, WarningCircle, CheckCircle } from "@/components/ui/icons";
 import { QRCodeSVG } from "qrcode.react";
 import { LimanLogo } from "@/components/ui/LimanLogo";
 import { createClient } from "@/lib/supabase/client";
@@ -66,12 +66,12 @@ export default function CetakSuratPage() {
   return (
     <div className="flex flex-col gap-6 w-full max-w-full">
       {/* Action Bar (Hidden during print) */}
-      <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-white rounded-xl border border-[#E2E8F0]">
+      <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-white rounded-xl border border-border-primary">
         <div className="flex items-center gap-3 min-w-0">
           <Link
             href="/surat"
             prefetch={true}
-            className="inline-flex items-center justify-center w-11 h-11 rounded-md bg-white border border-[#E2E8F0] text-on-surface-secondary hover:text-primary min-h-[44px] min-w-[44px] shrink-0"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-md bg-white border border-border-primary text-on-surface-secondary hover:text-primary min-h-[44px] min-w-[44px] shrink-0"
             aria-label="Kembali ke layanan surat"
           >
             <ArrowLeft size={18} weight="bold" />
@@ -100,11 +100,11 @@ export default function CetakSuratPage() {
       </div>
 
       {isLoading ? (
-        <div className="p-12 text-center text-on-surface-secondary text-sm bg-white rounded-xl border border-[#E2E8F0]">
+        <div className="p-12 text-center text-on-surface-secondary text-sm bg-white rounded-xl border border-border-primary">
           Menyiapkan lembar pratinjau surat...
         </div>
       ) : !surat ? (
-        <div className="p-8 sm:p-12 text-center flex flex-col items-center justify-center gap-3 bg-white rounded-xl border border-[#E2E8F0]">
+        <div className="p-8 sm:p-12 text-center flex flex-col items-center justify-center gap-3 bg-white rounded-xl border border-border-primary">
           <WarningCircle size={48} weight="duotone" className="text-expense-text/60" />
           <h2 className="font-headline font-bold text-lg text-on-surface">
             Surat Pengantar Tidak Ditemukan
@@ -115,7 +115,7 @@ export default function CetakSuratPage() {
           <Link
             href="/surat"
             prefetch={true}
-            className="mt-2 min-h-[40px] px-4 py-2 rounded bg-primary text-on-primary text-xs font-semibold"
+            className="mt-2 min-h-[44px] px-4 py-2 rounded bg-primary text-on-primary text-xs font-semibold"
           >
             Kembali ke Daftar Surat
           </Link>
@@ -133,10 +133,10 @@ export default function CetakSuratPage() {
               <h3 className="font-headline text-xs sm:text-base font-bold uppercase text-slate-800 break-words">
                 {desaDisplay.toUpperCase()}, {kecamatanDisplay.toUpperCase()}
               </h3>
-              <p className="font-body text-[11px] sm:text-sm font-semibold text-slate-700 mt-0.5 break-words">
+              <p className="font-body text-xs sm:text-sm font-semibold text-slate-700 mt-0.5 break-words">
                 KABUPATEN PANDEGLANG, PROVINSI BANTEN
               </p>
-              <p className="font-body text-[10px] sm:text-xs text-slate-500 break-words mt-0.5">
+              <p className="font-body text-xs sm:text-xs text-slate-500 break-words mt-0.5">
                 Portal Digital LIMAN PINTAR • Layanan Administrasi & Transparansi Lingkungan Warga
               </p>
             </div>
@@ -209,7 +209,7 @@ export default function CetakSuratPage() {
                   <ShieldCheck size={16} weight="duotone" className="text-emerald-600 shrink-0" />
                   Keaslian Terverifikasi
                 </span>
-                <span className="text-[10px] leading-tight block mt-1 text-slate-500 break-words">
+                <span className="text-xs leading-tight block mt-1 text-slate-500 break-words">
                   Pindai QR Code untuk memeriksa validitas dan rekam jejak surat ini secara online di portal LIMAN PINTAR.
                 </span>
               </div>
@@ -228,12 +228,12 @@ export default function CetakSuratPage() {
                 Ketua RT {rtDisplay} / RW {rwDisplay}
               </p>
 
-              <div className="my-2.5 py-1.5 px-3 rounded border border-dashed border-emerald-400 bg-emerald-50 text-emerald-800 text-[11px] font-bold text-center inline-flex flex-col items-center">
+              <div className="my-2.5 py-1.5 px-3 rounded border border-dashed border-emerald-400 bg-emerald-50 text-emerald-800 text-xs font-bold text-center inline-flex flex-col items-center">
                 <span className="flex items-center gap-1">
                   <CheckCircle size={14} weight="bold" className="text-emerald-700" />
                   DITANDATANGANI SECARA DIGITAL
                 </span>
-                <span className="block text-[9px] font-normal text-emerald-700">
+                <span className="block text-xs font-normal text-emerald-700">
                   Token: {surat.qr_code_token ? surat.qr_code_token.slice(0, 12) + "..." : "TERCATAT SAH"}
                 </span>
               </div>

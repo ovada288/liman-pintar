@@ -103,7 +103,7 @@ import {
  */
 
 /** Logo WhatsApp: set garis (Lucide) tidak memuat ikon merek. */
-const WhatsApp = React.forwardRef<SVGSVGElement, React.SVGProps<SVGSVGElement> & { size?: number | string; strokeWidth?: number | string; absoluteStrokeWidth?: boolean }>(
+export const WhatsApp = React.forwardRef<SVGSVGElement, React.SVGProps<SVGSVGElement> & { size?: number | string; strokeWidth?: number | string; absoluteStrokeWidth?: boolean }>(
   ({ size = 24, strokeWidth: _sw, absoluteStrokeWidth: _asw, ...props }, ref) => (
     <svg
       ref={ref}

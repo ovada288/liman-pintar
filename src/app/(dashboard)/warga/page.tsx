@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   CaretRight,
   ArrowsClockwise,
-} from "@phosphor-icons/react";
+} from "@/components/ui/icons";
 import dynamic from "next/dynamic";
 
 // Lazy-loaded heavy modal for code-splitting
@@ -77,11 +77,11 @@ export default function WargaPage() {
       {/* 1. Page Header & Primary Actions */}
       <section
         aria-labelledby="page-heading"
-        className="bg-white border border-[#E2E8F0] border-t-[3px] border-t-logo-sky rounded-xl p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+        className="bg-white border border-border-primary border-t-[3px] border-t-logo-sky rounded-xl p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
       >
         <div className="flex flex-col gap-1 max-w-2xl">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-xs font-semibold">
+            <span className="inline-flex items-center px-3 py-1 rounded-badge bg-primary-container text-on-primary-container font-label text-xs font-semibold">
               Kependudukan Lingkungan
             </span>
             <span className="font-label text-xs font-medium text-on-surface-secondary">
@@ -105,7 +105,7 @@ export default function WargaPage() {
             type="button"
             onClick={fetchKkData}
             title="Muat ulang data"
-            className="inline-flex items-center justify-center w-11 h-11 rounded-md bg-white border border-[#E2E8F0] text-on-surface-secondary hover:text-primary transition-colors shrink-0"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-md bg-white border border-border-primary text-on-surface-secondary hover:text-primary transition-colors shrink-0"
           >
             <ArrowsClockwise size={18} weight="bold" className={isLoading ? "animate-spin" : ""} />
           </button>
@@ -122,7 +122,7 @@ export default function WargaPage() {
       </section>
 
       {/* 2. Search & Filter Bar */}
-      <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div className="bg-white border border-border-primary rounded-xl p-4 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="relative flex-1 lg:max-w-md w-full">
           <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-on-surface-secondary">
             <MagnifyingGlass size={16} weight="bold" />
@@ -132,7 +132,7 @@ export default function WargaPage() {
             placeholder="Cari nama KK atau nomor..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full min-h-[44px] pl-10 pr-4 rounded-md bg-surface-snow border border-border-input font-body text-sm text-on-surface placeholder:text-on-surface-secondary focus:bg-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="w-full min-h-[52px] pl-10 pr-4 rounded-md bg-white border border-border-input font-body text-base text-on-surface placeholder:text-on-surface-secondary focus:border-brand-amber focus:outline-none focus:ring-[3px] focus:ring-brand-amber"
           />
         </div>
 
@@ -147,7 +147,7 @@ export default function WargaPage() {
                 key={t}
                 type="button"
                 onClick={() => setFilterType(t)}
-                className={`shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-full font-label text-xs font-semibold transition-all capitalize whitespace-nowrap ${
+                className={`shrink-0 min-h-[44px] px-3.5 py-1.5 rounded-badge font-label text-xs font-semibold transition-all capitalize whitespace-nowrap ${
                   filterType === t
                     ? "bg-primary text-on-primary"
                     : "bg-surface-snow text-on-surface-secondary hover:text-on-surface border border-border-hairline"
@@ -167,11 +167,11 @@ export default function WargaPage() {
         </h2>
 
         {isLoading ? (
-          <div className="p-12 text-center text-on-surface-secondary text-sm bg-white rounded-xl border border-[#E2E8F0]">
+          <div className="p-12 text-center text-on-surface-secondary text-sm bg-white rounded-xl border border-border-primary">
             Memuat data kependudukan Kartu Keluarga...
           </div>
         ) : filtered.length === 0 ? (
-          <div className="p-12 text-center flex flex-col items-center justify-center gap-3 bg-white rounded-xl border border-[#E2E8F0]">
+          <div className="p-12 text-center flex flex-col items-center justify-center gap-3 bg-white rounded-xl border border-border-primary">
             <UsersThree size={48} weight="duotone" className="text-on-surface-secondary/40" />
             <h3 className="font-headline font-bold text-lg text-on-surface">
               Belum Ada Data Kartu Keluarga
@@ -187,16 +187,16 @@ export default function WargaPage() {
             {filtered.map((kk) => (
               <article
                 key={kk.nomor_kk}
-                className="bg-white border border-[#E2E8F0] rounded-xl p-5 hover:border-primary-highlight transition-all flex flex-col justify-between gap-4"
+                className="bg-white border border-border-primary rounded-xl p-5 hover:border-primary-highlight transition-all flex flex-col justify-between gap-4"
               >
                 <div className="flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-full font-mono text-xs font-bold bg-primary-container text-primary">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-badge font-mono text-xs font-bold bg-primary-container text-primary">
                       {kk.nomor_kk}
                     </span>
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full font-label text-[11px] font-bold uppercase ${
+                        className={`inline-flex items-center px-2 py-0.5 rounded-badge font-label text-xs font-bold ${
                           (kk.status_keaktifan || "aktif") === "aktif"
                             ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
                             : (kk.status_keaktifan || "aktif") === "pindah"
@@ -207,7 +207,7 @@ export default function WargaPage() {
                         {kk.status_keaktifan || "aktif"}
                       </span>
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full font-label text-[11px] font-semibold capitalize ${
+                        className={`inline-flex items-center px-2 py-0.5 rounded-badge font-label text-xs font-semibold capitalize ${
                           kk.status_hunian.toLowerCase() === "tetap"
                             ? "bg-mint-container text-mint-text border border-logo-mint/20"
                             : "bg-sunshine-container text-sunshine-text border border-sunshine-accent/20"
@@ -227,15 +227,15 @@ export default function WargaPage() {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 p-2.5 rounded-md bg-surface-snow border border-[#E2E8F0] text-xs">
+                  <div className="grid grid-cols-2 gap-2 p-2.5 rounded-md bg-surface-snow border border-border-primary text-xs">
                     <div>
-                      <span className="text-on-surface-secondary block text-[11px]">Anggota</span>
+                      <span className="text-on-surface-secondary block text-xs">Anggota</span>
                       <strong className="text-on-surface font-semibold">
                         {kk.jumlah_anggota ?? 0} Jiwa
                       </strong>
                     </div>
                     <div>
-                      <span className="text-on-surface-secondary block text-[11px]">Wilayah</span>
+                      <span className="text-on-surface-secondary block text-xs">Wilayah</span>
                       <strong className="text-on-surface font-semibold">
                         RT {kk.rt} / RW {kk.rw}
                       </strong>
@@ -243,7 +243,7 @@ export default function WargaPage() {
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#E2E8F0] flex items-center justify-between">
+                <div className="pt-3 border-t border-border-primary flex items-center justify-between">
                   <span className="font-label text-xs text-on-surface-secondary flex items-center gap-1">
                     <ShieldCheck size={16} weight="duotone" className="text-logo-mint" />
                     Terverifikasi
@@ -252,7 +252,7 @@ export default function WargaPage() {
                   <Link
                     href={`/warga/${kk.nomor_kk}`}
                     prefetch={true}
-                    className="inline-flex items-center gap-1 font-label text-xs font-semibold text-primary hover:text-logo-sky"
+                    className="inline-flex items-center gap-1 min-h-[44px] text-label text-primary hover:text-brand-blue-press"
                   >
                     <span>Detail Anggota</span>
                     <CaretRight size={16} weight="bold" />

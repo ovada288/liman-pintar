@@ -2,7 +2,7 @@
 
 import React, { useEffect, useId, useRef } from "react";
 import { cn } from "@/components/ui/cn";
-import { Icon } from "@/components/ui/Icon";
+import { X } from "lucide-react";
 
 export interface ModalProps {
   open: boolean;
@@ -29,21 +29,16 @@ const FOCUSABLE =
  * dalam, Esc menutup, dan fokus kembali ke elemen pemicu saat ditutup.
  * Seluler: lembar dari bawah; desktop: di tengah, lebar 420–600px.
  */
-export function Modal({
-  open,
-  onClose,
-  title,
-  description,
-  children,
-  footer,
-  size = "md",
-  closeLabel = "Tutup",
-  dismissible = true,
-  className,
-}: ModalProps) {
-  const titleId = useId();
-  const descId = useId();
-  const panelRef = useRef<HTMLDivElement>(null);
+/**
+ * Fokus dialog: pindah ke elemen pertama, Tab terkurung, Esc menutup,
+ * gulir halaman dikunci, fokus kembali ke pembuka saat ditutup.
+ */
+export function useDialogFocus(
+  open: boolean,
+  panelRef: React.RefObject<HTMLElement | null>,
+  onClose: () => void,
+  dismissible = true
+) {
   const openerRef = useRef<Element | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -54,6 +49,14 @@ export function Modal({
     if (!open) return;
     openerRef.current = document.activeElement;
     const panel = panelRef.current;
+    // Dialog tanpa nama aksesibel: pakai judul pertama di dalamnya.
+    if (panel && !panel.getAttribute("aria-label") && !panel.getAttribute("aria-labelledby")) {
+      const heading = panel.querySelector<HTMLElement>("h1, h2, h3");
+      if (heading) {
+        heading.id ||= `dlg-${Math.random().toString(36).slice(2, 8)}`;
+        panel.setAttribute("aria-labelledby", heading.id);
+      }
+    }
     const first = panel?.querySelector<HTMLElement>(FOCUSABLE);
     (first ?? panel)?.focus();
 
@@ -95,6 +98,24 @@ export function Modal({
       }
     };
   }, [open]);
+}
+
+export function Modal({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  footer,
+  size = "md",
+  closeLabel = "Tutup",
+  dismissible = true,
+  className,
+}: ModalProps) {
+  const titleId = useId();
+  const descId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(open, panelRef, onClose, dismissible);
 
   if (!open) return null;
 
@@ -138,7 +159,7 @@ export function Modal({
             disabled={!dismissible}
             className="-mr-2 -mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-text-secondary hover:bg-neutral-fill hover:text-ink disabled:opacity-40"
           >
-            <Icon name="close" size={22} />
+            <X size={22} aria-hidden="true" className="shrink-0" />
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>

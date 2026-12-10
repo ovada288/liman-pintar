@@ -1,5 +1,6 @@
 "use client";
 
+import { useDialogFocus } from "@/components/ui/Modal";
 import React, { useState, useRef } from "react";
 import {
   X,
@@ -8,7 +9,7 @@ import {
   CheckCircle,
   DownloadSimple,
   CircleNotch,
-} from "@phosphor-icons/react";
+} from "@/components/ui/icons";
 import { QRCodeSVG } from "qrcode.react";
 import { LimanLogo } from "@/components/ui/LimanLogo";
 import { formatRupiah, terbilangRupiah, maskNik, getVerificationUrl } from "@/lib/utils";
@@ -45,6 +46,9 @@ export function KuitansiModal({
       setSelectedIuranState(iuran);
     }
   }, [iuran]);
+
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(isOpen, dialogRef, onClose);
 
   if (!isOpen) return null;
 
@@ -483,17 +487,16 @@ export function KuitansiModal({
   };
 
   return (
-    <div
-      role="dialog"
+    <div ref={dialogRef} tabIndex={-1}       role="dialog"
       aria-modal="true"
       aria-labelledby="receipt-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-ink/50 animate-in fade-in duration-200"
     >
-      <div className="bg-white border border-[#E2E8F0] w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
+      <div className="bg-white border border-border-primary w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
         {/* Modal Top Control Bar (Hidden on browser print) */}
-        <header className="no-print flex items-center justify-between px-3 sm:px-6 py-3 border-b border-[#E2E8F0] bg-[#F8FAFC] gap-2 shrink-0">
+        <header className="no-print flex items-center justify-between px-3 sm:px-6 py-3 border-b border-border-primary bg-page-bg gap-2 shrink-0">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <span className="p-1 sm:p-1.5 rounded-md bg-[#F0F9FF] text-[#0369A1] shrink-0">
+            <span className="p-1 sm:p-1.5 rounded-md bg-brand-blue-tint text-brand-blue-press shrink-0">
               <ShieldCheck size={18} weight="duotone" />
             </span>
             <div className="flex flex-col min-w-0">
@@ -501,7 +504,7 @@ export function KuitansiModal({
                 <span className="sm:hidden">Kuitansi Digital</span>
                 <span className="hidden sm:inline">Pratinjau Kuitansi Digital</span>
               </h3>
-              <span className="text-[11px] text-slate-500 font-medium hidden sm:inline">
+              <span className="text-xs text-slate-500 font-medium hidden sm:inline">
                 Dokumen resmi ber-QR Code validasi sistem LIMAN PINTAR
               </span>
             </div>
@@ -521,7 +524,7 @@ export function KuitansiModal({
                     const found = availableIuranList.find((item) => item.id === e.target.value);
                     if (found) setSelectedIuranState(found);
                   }}
-                  className="text-xs font-semibold text-slate-800 bg-white border border-[#CBD5E1] rounded-md px-2.5 py-1.5 focus:border-[#0369A1] focus:outline-none shadow-2xs"
+                  className="text-base font-semibold text-slate-800 bg-white border border-border-interactive rounded-md px-2.5 py-1.5 focus:border-brand-amber focus:outline-none shadow-2xs"
                 >
                   {availableIuranList.map((item) => (
                     <option key={item.id} value={item.id}>
@@ -537,7 +540,7 @@ export function KuitansiModal({
               type="button"
               onClick={handleDownloadPDF}
               disabled={isDownloading}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:px-3.5 sm:py-2 sm:text-sm rounded-md bg-[#0369A1] hover:bg-[#0284C7] text-white font-label font-semibold shadow-sm transition-all active:scale-[0.99] disabled:opacity-60 cursor-pointer shrink-0 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:px-3.5 sm:py-2 sm:text-sm rounded-md bg-brand-blue hover:bg-brand-blue text-white font-label font-semibold shadow-sm transition-all active:scale-[0.99] disabled:opacity-60 cursor-pointer shrink-0 whitespace-nowrap"
             >
               {isDownloading ? (
                 <>
@@ -559,7 +562,7 @@ export function KuitansiModal({
               type="button"
               onClick={handlePrint}
               aria-label="Cetak kuitansi"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:px-3.5 sm:py-2 sm:text-sm rounded-md bg-white border border-[#E2E8F0] hover:bg-slate-50 text-slate-700 font-label font-semibold shadow-sm transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:px-3.5 sm:py-2 sm:text-sm rounded-md bg-white border border-border-primary hover:bg-slate-50 text-slate-700 font-label font-semibold shadow-sm transition-colors cursor-pointer shrink-0"
             >
               <Printer size={15} weight="bold" className="shrink-0" />
               <span className="hidden sm:inline">Cetak / Print</span>
@@ -579,7 +582,7 @@ export function KuitansiModal({
 
         {/* Compact Mobile Period Selector Bar when multiple receipts exist */}
         {availableIuranList && availableIuranList.length > 1 && (
-          <div className="no-print sm:hidden flex items-center justify-between gap-2 px-3 py-2 bg-white border-b border-[#E2E8F0] shrink-0">
+          <div className="no-print sm:hidden flex items-center justify-between gap-2 px-3 py-2 bg-white border-b border-border-primary shrink-0">
             <label htmlFor="select-kuitansi-periode-mobile" className="text-xs text-slate-600 font-medium shrink-0">
               Pilih Periode Kuitansi:
             </label>
@@ -590,7 +593,7 @@ export function KuitansiModal({
                 const found = availableIuranList.find((item) => item.id === e.target.value);
                 if (found) setSelectedIuranState(found);
               }}
-              className="text-xs font-semibold text-slate-800 bg-[#F8FAFC] border border-[#CBD5E1] rounded-md px-2.5 py-1 focus:border-[#0369A1] focus:outline-none max-w-[170px]"
+              className="text-base font-semibold text-slate-800 bg-white border border-border-interactive rounded-md px-2.5 py-1 focus:border-brand-amber focus:outline-none max-w-[170px]"
             >
               {availableIuranList.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -606,7 +609,7 @@ export function KuitansiModal({
           {/* A5 Landscape / A4 Proportional Document Canvas */}
           <div
             ref={receiptRef}
-            className="w-full max-w-[700px] mx-auto bg-white border border-[#E2E8F0] rounded-xl shadow-sm p-4 sm:p-8 flex flex-col gap-4 sm:gap-5 text-slate-800 font-body select-none"
+            className="w-full max-w-[700px] mx-auto bg-white border border-border-primary rounded-xl shadow-sm p-4 sm:p-8 flex flex-col gap-4 sm:gap-5 text-slate-800 font-body select-none"
           >
             {/* =========================================================================
                 BAGIAN 1 — KOP & IDENTITAS DOKUMEN
@@ -622,14 +625,14 @@ export function KuitansiModal({
                     <span className="font-headline text-base sm:text-xl font-bold tracking-tight text-slate-900">
                       LIMAN PINTAR
                     </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 text-[#0369A1] uppercase tracking-wider shrink-0">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded bg-sky-100 text-brand-blue-press shrink-0">
                       Resmi RT/RW
                     </span>
                   </div>
                   <p className="font-headline text-xs sm:text-sm font-semibold text-slate-700 break-words">
                     Sistem Informasi & Pelayanan Lingkungan • RT {rt} / RW {rw}
                   </p>
-                  <p className="text-[11px] text-slate-500 leading-tight mt-0.5 break-words">
+                  <p className="text-xs text-slate-500 leading-tight mt-0.5 break-words">
                     Sekretariat RT {rt} / RW {rw} • Desa Munjul • Kec. Munjul
                   </p>
                 </div>
@@ -644,8 +647,8 @@ export function KuitansiModal({
                   No: {receiptNumber}
                 </span>
                 <div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] text-[11px] sm:text-xs font-bold tracking-wide">
-                    <CheckCircle size={14} weight="fill" className="text-[#059669] shrink-0" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-badge bg-brand-green-tint text-brand-green-dark border border-brand-green-border text-xs sm:text-xs font-bold">
+                    <CheckCircle size={14} weight="fill" className="text-brand-green-dark shrink-0" />
                     <span>LUNAS & TERVERIFIKASI</span>
                   </span>
                 </div>
@@ -655,9 +658,9 @@ export function KuitansiModal({
             {/* =========================================================================
                 BAGIAN 2 — INFORMASI WAJIB IURAN (Grid 2 Kolom dalam Kotak #F8FAFC)
                ========================================================================= */}
-            <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div className="bg-page-bg border border-border-primary rounded-[10px] p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
               {/* Kolom Kiri */}
-              <div className="flex flex-col gap-2 sm:pr-4 sm:border-r border-[#E2E8F0] min-w-0">
+              <div className="flex flex-col gap-2 sm:pr-4 sm:border-r border-border-primary min-w-0">
                 <div className="flex items-start justify-between gap-3">
                   <span className="text-slate-500 font-medium shrink-0">Nama Pembayar / KK</span>
                   <strong className="text-slate-900 text-right break-words min-w-0">
@@ -679,7 +682,7 @@ export function KuitansiModal({
               </div>
 
               {/* Kolom Kanan */}
-              <div className="flex flex-col gap-2 sm:pl-2 min-w-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E2E8F0]">
+              <div className="flex flex-col gap-2 sm:pl-2 min-w-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border-primary">
                 <div className="flex items-start justify-between gap-3">
                   <span className="text-slate-500 font-medium shrink-0">Periode Tagihan</span>
                   <strong className="text-slate-900 text-right break-words min-w-0">
@@ -704,10 +707,10 @@ export function KuitansiModal({
             {/* =========================================================================
                 BAGIAN 3 — RINCIAN PEMBAYARAN (Mobile Card Rows + Desktop/Print Table)
                ========================================================================= */}
-            <div className="border border-[#E2E8F0] rounded-lg overflow-hidden text-xs sm:text-sm">
+            <div className="border border-border-primary rounded-lg overflow-hidden text-xs sm:text-sm">
               {/* Mobile Flexible Rows (< 640px, hidden on print) */}
-              <div className="sm:hidden print:hidden divide-y divide-[#E2E8F0] bg-white">
-                <div className="bg-[#F8FAFC] px-3.5 py-2 text-[11px] font-semibold text-slate-600 uppercase tracking-wider flex justify-between">
+              <div className="sm:hidden print:hidden divide-y divide-border-primary bg-white">
+                <div className="bg-page-bg px-3.5 py-2 text-xs font-semibold text-slate-600 flex justify-between">
                   <span>Rincian Pembayaran</span>
                   <span>Nominal</span>
                 </div>
@@ -718,7 +721,7 @@ export function KuitansiModal({
                     <p className="font-medium text-slate-900 break-words leading-snug">
                       {activeIuran.jenis_iuran || "Iuran Kebersihan & Sampah Bulanan"}
                     </p>
-                    <span className="text-[11px] text-slate-500 block mt-0.5 break-words">
+                    <span className="text-xs text-slate-500 block mt-0.5 break-words">
                       Periode {activeIuran.periode || "-"}
                     </span>
                   </div>
@@ -734,7 +737,7 @@ export function KuitansiModal({
                       <p className="font-medium text-rose-800 break-words leading-snug">
                         Denda Keterlambatan Pembayaran
                       </p>
-                      <span className="text-[11px] text-rose-700 block mt-0.5 break-words">
+                      <span className="text-xs text-rose-700 block mt-0.5 break-words">
                         Akumulasi Tunggakan Bulanan
                       </span>
                     </div>
@@ -751,7 +754,7 @@ export function KuitansiModal({
                       <p className="font-medium text-slate-800 break-words leading-snug">
                         Kode Unik Transfer
                       </p>
-                      <span className="text-[11px] text-slate-500 block mt-0.5">
+                      <span className="text-xs text-slate-500 block mt-0.5">
                         Verifikasi Otomatis Sistem
                       </span>
                     </div>
@@ -766,14 +769,14 @@ export function KuitansiModal({
               <div className="hidden sm:block print:block">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-slate-600 font-semibold text-xs">
+                    <tr className="bg-page-bg border-b border-border-primary text-slate-600 font-semibold text-xs">
                       <th scope="col" className="py-2.5 px-3 text-center w-12">No</th>
                       <th scope="col" className="py-2.5 px-3">Uraian Pembayaran</th>
                       <th scope="col" className="py-2.5 px-3">Keterangan</th>
                       <th scope="col" className="py-2.5 px-3 text-right">Nominal</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2E8F0]">
+                  <tbody className="divide-y divide-border-primary">
                     {/* Baris Pokok Iuran */}
                     <tr>
                       <td className="py-2 px-3 text-center text-slate-500 font-medium">1</td>
@@ -826,19 +829,19 @@ export function KuitansiModal({
               </div>
 
               {/* Baris Total Diterima (Responsif & Terjamin Utuh di Mobile & Desktop) */}
-              <div className="bg-[#F0F9FF] border-t-2 border-[#BAE6FD] px-3.5 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+              <div className="bg-brand-blue-tint border-t-2 border-brand-blue-border px-3.5 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
                 <span className="font-headline font-bold text-slate-900 text-xs sm:text-base">
                   Total Pembayaran Diterima
                 </span>
-                <span className="font-headline text-base sm:text-xl font-bold text-[#0369A1] whitespace-nowrap tabular-nums">
+                <span className="font-headline text-base sm:text-xl font-bold text-brand-blue-press whitespace-nowrap tabular-nums">
                   {formatRupiah(totalNominal)}
                 </span>
               </div>
 
               {/* Sub-baris Terbilang */}
-              <div className="bg-[#F0F9FF]/60 px-3.5 py-2 border-t border-[#BAE6FD]/80 text-xs text-slate-700 flex flex-wrap items-center gap-1.5">
+              <div className="bg-brand-blue-tint/60 px-3.5 py-2 border-t border-brand-blue-border/80 text-xs text-slate-700 flex flex-wrap items-center gap-1.5">
                 <span className="font-semibold text-slate-600">Terbilang:</span>
-                <span className="italic font-medium text-[#0369A1] break-words">
+                <span className="italic font-medium text-brand-blue-press break-words">
                   &ldquo;{terbilangText}&rdquo;
                 </span>
               </div>
@@ -849,7 +852,7 @@ export function KuitansiModal({
                ========================================================================= */}
             <div className="pt-1 grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-4 items-center">
               {/* Kiri: QR Code Asli & Instruksi Pemindaian */}
-              <div className="sm:col-span-7 flex items-center gap-3 p-3 rounded-lg border border-[#E2E8F0] bg-white">
+              <div className="sm:col-span-7 flex items-center gap-3 p-3 rounded-lg border border-border-primary bg-white">
                 <div className="shrink-0 p-1.5 bg-white border border-slate-200 rounded-md shadow-sm">
                   <QRCodeSVG value={qrPayload} size={74} level="M" />
                 </div>
@@ -857,24 +860,24 @@ export function KuitansiModal({
                   <span className="font-headline text-xs font-bold text-slate-900">
                     Otentikasi Kuitansi Digital
                   </span>
-                  <p className="text-[11px] text-slate-500 leading-relaxed break-words">
+                  <p className="text-xs text-slate-500 leading-relaxed break-words">
                     Pindai QR Code ini untuk memverifikasi keaslian kuitansi digital langsung ke database LIMAN PINTAR.
                   </p>
-                  <span className="font-mono text-[10px] text-emerald-700 font-semibold mt-0.5">
+                  <span className="font-mono text-xs text-emerald-700 font-semibold mt-0.5">
                     STATUS: LUNAS & TERSINKRONISASI
                   </span>
                 </div>
               </div>
 
               {/* Kanan: Blok Pengesahan Digital Bendahara */}
-              <div className="sm:col-span-5 flex flex-col items-center sm:items-end text-center sm:text-right p-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]">
-                <span className="text-[11px] text-slate-500 font-medium">
+              <div className="sm:col-span-5 flex flex-col items-center sm:items-end text-center sm:text-right p-3 rounded-lg border border-border-primary bg-page-bg">
+                <span className="text-xs text-slate-500 font-medium">
                   Disahkan secara elektronik oleh,
                 </span>
                 <strong className="font-headline text-xs sm:text-sm text-slate-900 mt-0.5 break-words">
                   Bendahara RT {rt} / RW {rw}, Desa Munjul
                 </strong>
-                <div className="my-1.5 px-3 py-1 rounded bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] font-mono text-[10px] font-bold tracking-wider">
+                <div className="my-1.5 px-3 py-1 rounded bg-brand-green-tint border border-brand-green-border text-brand-green-dark font-mono text-xs font-bold">
                   TERVERIFIKASI SISTEM
                 </div>
                 <span className="text-xs font-semibold text-slate-800 underline decoration-slate-300">
@@ -886,7 +889,7 @@ export function KuitansiModal({
             {/* =========================================================================
                 BAGIAN 5 — FOOTER KUITANSI
                ========================================================================= */}
-            <footer className="pt-3 border-t border-[#E2E8F0] text-center text-[10px] sm:text-[11px] text-slate-500 font-medium leading-relaxed break-words">
+            <footer className="pt-3 border-t border-border-primary text-center text-xs sm:text-xs text-slate-500 font-medium leading-relaxed break-words">
               Dokumen ini sah sebagai bukti pembayaran resmi tanpa memerlukan tanda tangan basah • LIMAN PINTAR — Programmer: Ovada Dharma Yudha
             </footer>
           </div>

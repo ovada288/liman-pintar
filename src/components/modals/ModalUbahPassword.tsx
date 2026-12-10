@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import { useDialogFocus } from "@/components/ui/Modal";
+import React, { useState, useRef } from "react";
 import {
   X,
   Key,
@@ -10,7 +11,7 @@ import {
   Check,
   WarningCircle,
   ArrowsClockwise,
-} from "@phosphor-icons/react";
+} from "@/components/ui/icons";
 import { createClient } from "@/lib/supabase/client";
 
 interface ModalUbahPasswordProps {
@@ -25,6 +26,9 @@ export function ModalUbahPassword({ isOpen, onClose }: ModalUbahPasswordProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(isOpen, dialogRef, () => handleResetAndClose());
 
   if (!isOpen) return null;
 
@@ -81,19 +85,19 @@ export function ModalUbahPassword({ isOpen, onClose }: ModalUbahPasswordProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white border border-[#E2E8F0] w-full max-w-md rounded-2xl shadow-xl overflow-hidden flex flex-col">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 animate-in fade-in duration-200">
+      <div className="bg-white border border-border-primary w-full max-w-md rounded-2xl shadow-xl overflow-hidden flex flex-col">
         {/* Header */}
-        <header className="flex items-center justify-between p-4 sm:p-5 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+        <header className="flex items-center justify-between p-4 sm:p-5 border-b border-border-primary bg-page-bg">
           <div className="flex items-center gap-3">
-            <span className="w-9 h-9 rounded-xl bg-sky-100 text-[#0369A1] flex items-center justify-center">
+            <span className="w-9 h-9 rounded-xl bg-sky-100 text-brand-blue-press flex items-center justify-center">
               <Key size={20} weight="duotone" />
             </span>
             <div>
               <h2 className="font-headline text-base font-bold text-slate-900">
                 Ubah Kata Sandi
               </h2>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-xs text-slate-500">
                 Perbarui kata sandi akun Anda untuk keamanan
               </p>
             </div>
@@ -102,7 +106,8 @@ export function ModalUbahPassword({ isOpen, onClose }: ModalUbahPasswordProps) {
           <button
             type="button"
             onClick={handleResetAndClose}
-            className="w-8 h-8 rounded-lg border border-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition-colors"
+            aria-label="Tutup jendela"
+            className="shrink-0 w-11 h-11 rounded-lg border border-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition-colors"
           >
             <X size={16} weight="bold" />
           </button>
@@ -140,7 +145,7 @@ export function ModalUbahPassword({ isOpen, onClose }: ModalUbahPasswordProps) {
                 value={passwordBaru}
                 onChange={(e) => setPasswordBaru(e.target.value)}
                 placeholder="Minimal 6 karakter"
-                className="w-full pl-9 pr-10 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-xs sm:text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none"
+                className="w-full pl-9 pr-10 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-base sm:text-base focus:ring-[3px] focus:ring-brand-amber focus:border-brand-amber outline-none"
               />
               <button
                 type="button"
@@ -168,12 +173,12 @@ export function ModalUbahPassword({ isOpen, onClose }: ModalUbahPasswordProps) {
                 value={konfirmasiPassword}
                 onChange={(e) => setKonfirmasiPassword(e.target.value)}
                 placeholder="Ulangi kata sandi baru"
-                className="w-full pl-9 pr-10 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-xs sm:text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none"
+                className="w-full pl-9 pr-10 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-base sm:text-base focus:ring-[3px] focus:ring-brand-amber focus:border-brand-amber outline-none"
               />
             </div>
           </div>
 
-          <p className="text-[11px] text-slate-500 leading-relaxed">
+          <p className="text-xs text-slate-500 leading-relaxed">
             Tips: Gunakan kombinasi huruf dan angka agar akun Anda tetap aman.
           </p>
 
@@ -193,7 +198,7 @@ export function ModalUbahPassword({ isOpen, onClose }: ModalUbahPasswordProps) {
               className={`px-5 py-2.5 rounded-lg text-white text-xs font-bold flex items-center gap-2 shadow-sm transition-all ${
                 isLoading || !passwordBaru || !konfirmasiPassword
                   ? "bg-slate-300 text-slate-500 cursor-not-allowed"
-                  : "bg-[#0369A1] hover:bg-[#0284C7] active:scale-[0.99]"
+                  : "bg-brand-blue hover:bg-brand-blue active:scale-[0.99]"
               }`}
             >
               {isLoading ? (

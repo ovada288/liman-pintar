@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import { SiLiman } from "@/components/ui/SiLiman";
 import Link from "next/link";
 import {
   FileText,
@@ -11,7 +12,7 @@ import {
   Check,
   ArrowsClockwise,
   WhatsappLogo,
-} from "@phosphor-icons/react";
+} from "@/components/ui/icons";
 import dynamic from "next/dynamic";
 import { formatWhatsAppUrl } from "@/lib/utils";
 
@@ -109,17 +110,13 @@ export default function SuratPage() {
       {/* 1. Page Header & Primary Action */}
       <section
         aria-labelledby="page-heading"
-        className="bg-white border border-[#E2E8F0] border-t-[3px] border-t-logo-sky rounded-xl p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+        className="bg-white border border-border-primary border-t-[3px] border-t-logo-sky rounded-xl p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
       >
         <div className="flex items-center gap-4">
-          <img
-            src="/mascot/mbak-sari.png"
-            alt="Maskot Mbak Sari - Layanan Surat"
-            className="hidden sm:block h-[72px] lg:h-[92px] w-auto object-contain drop-shadow-sm select-none pointer-events-none animate-mascot shrink-0"
-          />
+          <span className="hidden sm:block shrink-0"><SiLiman pose="melayani" width={88} /></span>
           <div className="flex flex-col gap-1 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-xs font-semibold">
+              <span className="inline-flex items-center px-3 py-1 rounded-badge bg-primary-container text-on-primary-container font-label text-xs font-semibold">
                 Layanan Administrasi Digital
               </span>
               <span className="font-label text-xs font-medium text-on-surface-secondary">
@@ -144,7 +141,7 @@ export default function SuratPage() {
             type="button"
             onClick={fetchSuratData}
             title="Muat ulang data"
-            className="inline-flex items-center justify-center w-11 h-11 rounded-md bg-white border border-[#E2E8F0] text-on-surface-secondary hover:text-primary transition-colors shrink-0"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-md bg-white border border-border-primary text-on-surface-secondary hover:text-primary transition-colors shrink-0"
           >
             <ArrowsClockwise size={18} weight="bold" className={isLoading ? "animate-spin" : ""} />
           </button>
@@ -161,7 +158,7 @@ export default function SuratPage() {
       </section>
 
       {/* 2. Search & Filter Bar */}
-      <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div className="bg-white border border-border-primary rounded-xl p-4 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="relative flex-1 lg:max-w-md w-full">
           <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-on-surface-secondary">
             <MagnifyingGlass size={16} weight="bold" />
@@ -171,7 +168,7 @@ export default function SuratPage() {
             placeholder="Cari pemohon atau jenis surat..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full min-h-[44px] pl-10 pr-4 rounded-md bg-surface-snow border border-border-input font-body text-sm text-on-surface placeholder:text-on-surface-secondary focus:bg-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="w-full min-h-[52px] pl-10 pr-4 rounded-md bg-white border border-border-input font-body text-base text-on-surface placeholder:text-on-surface-secondary focus:border-brand-amber focus:outline-none focus:ring-[3px] focus:ring-brand-amber"
           />
         </div>
 
@@ -191,7 +188,7 @@ export default function SuratPage() {
                 key={s.id}
                 type="button"
                 onClick={() => setFilterStatus(s.id)}
-                className={`shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-full font-label text-xs font-semibold transition-all whitespace-nowrap ${
+                className={`shrink-0 min-h-[44px] px-3.5 py-1.5 rounded-badge font-label text-xs font-semibold transition-all whitespace-nowrap ${
                   filterStatus === s.id
                     ? "bg-primary text-on-primary"
                     : "bg-surface-snow text-on-surface-secondary hover:text-on-surface border border-border-hairline"
@@ -211,16 +208,12 @@ export default function SuratPage() {
         </h2>
 
         {isLoading ? (
-          <div className="p-12 text-center text-on-surface-secondary text-sm bg-white rounded-xl border border-[#E2E8F0]">
+          <div className="p-12 text-center text-on-surface-secondary text-sm bg-white rounded-xl border border-border-primary">
             Memuat permohonan surat pengantar...
           </div>
         ) : filteredSurat.length === 0 ? (
-          <div className="p-10 sm:p-12 text-center flex flex-col items-center justify-center gap-3 bg-white rounded-xl border border-[#E2E8F0]">
-            <img
-              src="/mascot/mbak-sari.png"
-              alt="Maskot Mbak Sari - Layanan Surat Pengantar"
-              className="h-[80px] sm:h-[104px] w-auto object-contain drop-shadow-sm select-none pointer-events-none animate-mascot"
-            />
+          <div className="p-10 sm:p-12 text-center flex flex-col items-center justify-center gap-3 bg-white rounded-xl border border-border-primary">
+            <SiLiman pose="melayani" width={104} className="shrink-0" />
             <h3 className="font-headline font-bold text-lg text-on-surface">
               Belum Ada Permohonan Surat
             </h3>
@@ -231,7 +224,7 @@ export default function SuratPage() {
             </p>
           </div>
         ) : (
-          <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden divide-y divide-[#E2E8F0]">
+          <div className="bg-white border border-border-primary rounded-xl overflow-hidden divide-y divide-border-primary">
             {filteredSurat.map((surat) => (
               <article
                 key={surat.id}
@@ -254,7 +247,7 @@ export default function SuratPage() {
                         {surat.nomor_surat || "DRAFT PERMOHONAN"}
                       </span>
                       <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-badge text-xs font-semibold ${
                           surat.status === "menunggu_rt"
                             ? "bg-sunshine-container text-sunshine-text border border-sunshine-accent/20"
                             : "bg-mint-container text-mint-text border border-logo-mint/20"
@@ -277,7 +270,7 @@ export default function SuratPage() {
                     <p className="font-body text-xs text-on-surface-secondary">
                       Pemohon: <strong className="text-on-surface">{surat.nama_pemohon}</strong> (NIK: {surat.nik_pemohon})
                     </p>
-                    <p className="font-body text-xs text-on-surface-secondary bg-surface-snow p-2 rounded border border-[#E2E8F0] mt-1">
+                    <p className="font-body text-xs text-on-surface-secondary bg-surface-snow p-2 rounded border border-border-primary mt-1">
                       Keperluan: {surat.keperluan}
                     </p>
                   </div>
@@ -287,7 +280,7 @@ export default function SuratPage() {
                   <Link
                     href={`/surat/${surat.id}/cetak`}
                     prefetch={true}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-md bg-white border border-[#E2E8F0] text-on-surface hover:border-primary-highlight font-label text-xs font-semibold transition-colors"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-md bg-white border border-border-primary text-on-surface hover:border-primary-highlight font-label text-xs font-semibold transition-colors"
                   >
                     <Printer size={16} weight="bold" className="text-on-surface-secondary" />
                     <span>Cetak Kop A4</span>
@@ -301,7 +294,7 @@ export default function SuratPage() {
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-md bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#059669] border border-emerald-200 font-label text-xs font-semibold transition-colors shadow-sm"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-md bg-brand-green-tint hover:bg-brand-green-tint text-brand-green-dark border border-emerald-200 font-label text-xs font-semibold transition-colors shadow-sm"
                       title="Kabari Warga via WhatsApp"
                     >
                       <WhatsappLogo size={16} weight="fill" />
