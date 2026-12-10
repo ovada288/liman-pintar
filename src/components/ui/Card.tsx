@@ -3,20 +3,27 @@ import { cn } from "@/lib/utils";
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   hoverEffect?: boolean;
+  /** Garis atas 4px untuk kartu verifikasi dokumen. */
+  accent?: "valid" | "invalid";
 }
+
+export const cardClasses =
+  "bg-white rounded-card border border-border-primary p-5 sm:p-6";
 
 export function Card({
   className,
   hoverEffect = false,
+  accent,
   children,
   ...props
 }: CardProps) {
   return (
     <div
       className={cn(
-        "bg-white rounded-2xl border border-slate-200/80 p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)]",
-        hoverEffect &&
-          "transition-all duration-200 hover:shadow-[0_8px_24px_rgba(3,105,161,0.08)] hover:border-brand-200",
+        cardClasses,
+        hoverEffect && "transition-colors duration-150 hover:border-brand-blue-border",
+        accent === "valid" && "border-t-4 border-t-brand-green",
+        accent === "invalid" && "border-t-4 border-t-danger",
         className
       )}
       {...props}
@@ -33,7 +40,10 @@ export function CardHeader({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("flex items-center justify-between pb-4 border-b border-slate-100 mb-4", className)}
+      className={cn(
+        "flex items-center justify-between gap-3 pb-4 mb-4 border-b border-border-primary",
+        className
+      )}
       {...props}
     >
       {children}
@@ -47,10 +57,7 @@ export function CardTitle({
   ...props
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <h3
-      className={cn("font-heading font-semibold text-lg text-slate-800 tracking-tight", className)}
-      {...props}
-    >
+    <h3 className={cn("text-section text-ink", className)} {...props}>
       {children}
     </h3>
   );
@@ -62,7 +69,7 @@ export function CardDescription({
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={cn("text-sm text-slate-500 mt-0.5", className)} {...props}>
+    <p className={cn("text-body-sm text-text-secondary mt-1", className)} {...props}>
       {children}
     </p>
   );
