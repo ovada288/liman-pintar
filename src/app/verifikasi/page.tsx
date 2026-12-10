@@ -11,7 +11,7 @@ import {
   House,
   ArrowLeft,
   CheckCircle,
-} from "@phosphor-icons/react";
+} from "@/components/ui/icons";
 import { LimanLogo } from "@/components/ui/LimanLogo";
 
 function VerifikasiSearchContent() {
@@ -45,7 +45,7 @@ function VerifikasiSearchContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 font-body flex flex-col justify-between items-center p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen bg-page-bg text-slate-800 font-body flex flex-col justify-between items-center p-4 sm:p-6 lg:p-8">
       {/* Top Header */}
       <header className="w-full max-w-xl mx-auto flex items-center justify-between pb-6 pt-2">
         <div className="flex items-center gap-3">
@@ -55,7 +55,7 @@ function VerifikasiSearchContent() {
               <span className="font-headline text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                 LIMAN PINTAR
               </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 text-[#0369A1] uppercase tracking-wider">
+              <span className="text-xs font-bold px-2 py-0.5 rounded bg-sky-100 text-brand-blue-press">
                 Verifikasi Resmi
               </span>
             </div>
@@ -67,7 +67,7 @@ function VerifikasiSearchContent() {
 
         <Link
           href="/login"
-          className="text-xs font-semibold text-[#0369A1] hover:underline flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] hover:bg-slate-50 transition-colors"
+          className="text-xs font-semibold text-brand-blue-press hover:underline flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-border-primary hover:bg-slate-50 transition-colors"
         >
           <ArrowLeft size={14} weight="bold" />
           <span>Masuk Portal</span>
@@ -76,19 +76,19 @@ function VerifikasiSearchContent() {
 
       {/* Main Search Card */}
       <main className="w-full max-w-xl mx-auto my-auto flex flex-col gap-5">
-        <div className="w-full bg-white border border-[#E2E8F0] rounded-2xl shadow-sm overflow-hidden flex flex-col">
+        <div className="w-full bg-white border border-border-primary rounded-2xl shadow-sm overflow-hidden flex flex-col">
           {/* Top Emerald Accent Strip */}
-          <div className="h-1.5 w-full bg-[#10B981]" />
+          <div className="h-1.5 w-full bg-brand-green" />
 
           <div className="p-6 sm:p-8 flex flex-col gap-6">
             <div className="flex flex-col items-center text-center gap-3">
-              <div className="w-16 h-16 rounded-2xl bg-[#F0F9FF] border-2 border-[#BAE6FD] text-[#0369A1] flex items-center justify-center shadow-sm">
+              <div className="w-16 h-16 rounded-2xl bg-brand-blue-tint border-2 border-brand-blue-border text-brand-blue-press flex items-center justify-center shadow-sm">
                 <QrCode size={38} weight="duotone" />
               </div>
 
               <div className="flex flex-col items-center gap-1.5">
-                <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] text-xs font-bold tracking-wide">
-                  <ShieldCheck size={15} weight="fill" className="text-[#059669]" />
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-badge bg-brand-green-tint text-brand-green-dark border border-brand-green-border text-xs font-bold">
+                  <ShieldCheck size={15} weight="fill" className="text-brand-green-dark" />
                   <span>SISTEM VERIFIKASI DOKUMEN DIGITAL RESMI</span>
                 </span>
                 <h1 className="font-headline text-xl sm:text-2xl font-bold text-slate-900 mt-1">
@@ -116,7 +116,7 @@ function VerifikasiSearchContent() {
                       if (errorMsg) setErrorMsg("");
                     }}
                     placeholder="Contoh: KWT-9A447A atau token surat..."
-                    className="w-full min-h-[46px] px-3.5 pl-10 rounded-lg border border-[#CBD5E1] text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0369A1] focus:ring-2 focus:ring-sky-100 font-mono transition-all"
+                    className="w-full min-h-[52px] px-3.5 pl-10 rounded-lg border border-border-interactive text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-brand-amber focus:ring-[3px] focus:ring-brand-amber font-mono transition-all bg-white"
                   />
                   <MagnifyingGlass size={18} weight="bold" className="absolute left-3 text-slate-400 pointer-events-none" />
                 </div>
@@ -129,7 +129,7 @@ function VerifikasiSearchContent() {
 
               <button
                 type="submit"
-                className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0369A1] hover:bg-[#0284C7] text-white font-label text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors active:scale-[0.99] cursor-pointer mt-1"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-brand-blue hover:bg-brand-blue text-white font-label text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors active:scale-[0.99] cursor-pointer mt-1"
               >
                 <MagnifyingGlass size={16} weight="bold" />
                 <span>Periksa Keabsahan Dokumen</span>
@@ -137,9 +137,9 @@ function VerifikasiSearchContent() {
             </form>
 
             {/* Panduan Pindai QR Code HP */}
-            <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 flex flex-col gap-2 text-xs text-slate-600">
-              <span className="font-bold text-slate-800 text-[11px] uppercase tracking-wider flex items-center gap-1.5">
-                <QrCode size={16} weight="bold" className="text-[#0369A1]" />
+            <div className="bg-page-bg border border-border-primary rounded-xl p-4 flex flex-col gap-2 text-xs text-slate-600">
+              <span className="font-bold text-slate-800 text-xs flex items-center gap-1.5">
+                <QrCode size={16} weight="bold" className="text-brand-blue-press" />
                 <span>Cara Memindai via Kamera HP:</span>
               </span>
               <ul className="list-disc list-inside space-y-1 text-slate-600 leading-relaxed">
@@ -153,7 +153,7 @@ function VerifikasiSearchContent() {
       </main>
 
       {/* Footer */}
-      <footer className="w-full max-w-xl mx-auto pt-6 pb-2 text-center flex flex-col gap-1 text-[11px] text-slate-500 font-medium">
+      <footer className="w-full max-w-xl mx-auto pt-6 pb-2 text-center flex flex-col gap-1 text-xs text-slate-500 font-medium">
         <p>
           Dokumen ini diverifikasi secara real-time melalui sistem kriptografi basis data LIMAN PINTAR • RT 006 / RW 003, Desa Munjul
         </p>
@@ -167,7 +167,7 @@ function VerifikasiSearchContent() {
 
 export default function VerifikasiPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F8FAFC]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-page-bg" />}>
       <VerifikasiSearchContent />
     </Suspense>
   );

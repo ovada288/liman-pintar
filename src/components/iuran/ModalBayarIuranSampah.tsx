@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import { useDialogFocus } from "@/components/ui/Modal";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
   X,
   Copy,
@@ -12,7 +13,7 @@ import {
   WarningCircle,
   ArrowsClockwise,
   WhatsappLogo,
-} from "@phosphor-icons/react";
+} from "@/components/ui/icons";
 import { formatRupiah, formatWhatsAppUrl } from "@/lib/utils";
 import { uploadBuktiPembayaran } from "@/lib/supabase/storage";
 import { compressImage } from "@/lib/imageCompression";
@@ -245,13 +246,16 @@ export function ModalBayarIuranSampah({
     }
   };
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(isOpen, dialogRef, onClose);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-ink/50 overflow-y-auto">
       <div className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col my-auto max-h-[92vh]">
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-gradient-to-r from-[#0369A1] to-[#0284C7] text-white flex items-center justify-between shrink-0">
+        <div className="p-4 sm:p-5 bg-brand-blue text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
             <span className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-white shrink-0">
               <Bank size={24} weight="duotone" />
@@ -269,7 +273,7 @@ export function ModalBayarIuranSampah({
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-colors shrink-0"
+            className="w-11 h-11 rounded-control bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-colors shrink-0"
           >
             <X size={18} weight="bold" />
           </button>
@@ -278,7 +282,7 @@ export function ModalBayarIuranSampah({
         {/* Success Confirmation View (Item 9) */}
         {isSuccess && submittedInfo ? (
           <div className="p-5 sm:p-8 flex flex-col items-center text-center gap-4 overflow-y-auto">
-            <div className="w-16 h-16 rounded-full bg-emerald-100 text-[#059669] flex items-center justify-center shadow-inner">
+            <div className="w-16 h-16 rounded-control bg-emerald-100 text-brand-green-dark flex items-center justify-center shadow-inner">
               <Check size={36} weight="bold" />
             </div>
 
@@ -310,7 +314,7 @@ export function ModalBayarIuranSampah({
               </div>
               <div className="flex justify-between pt-1 font-bold">
                 <span className="text-slate-700">Total Ditransfer:</span>
-                <span className="text-[#0369A1] font-headline text-sm sm:text-base">
+                <span className="text-brand-blue-press font-headline text-sm sm:text-base">
                   {formatRupiah(submittedInfo.total)}
                 </span>
               </div>
@@ -324,7 +328,7 @@ export function ModalBayarIuranSampah({
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold shadow-sm transition-all"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-green-dark hover:bg-brand-green-dark text-white text-xs font-bold shadow-sm transition-all"
               >
                 <WhatsappLogo size={18} weight="fill" />
                 <span>Konfirmasi via WhatsApp Bendahara</span>
@@ -350,16 +354,16 @@ export function ModalBayarIuranSampah({
             )}
 
             {/* 1. Rincian Tagihan & Tunggakan dengan Pilihan Multi-Bulan */}
-            <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 flex flex-col gap-2.5">
+            <div className="rounded-xl border border-slate-200 bg-page-bg p-4 flex flex-col gap-2.5">
               <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-                <span className="font-bold text-slate-900 text-xs uppercase tracking-wider">
+                <span className="font-bold text-slate-900 text-xs">
                   Pilih Periode Tagihan ({selectedBillIds.length} dari {unpaidBills.length} dipilih)
                 </span>
                 {unpaidBills.length > 1 && (
                   <button
                     type="button"
                     onClick={handleSelectAllBills}
-                    className="text-[11px] font-semibold text-sky-700 hover:text-sky-800 underline"
+                    className="text-xs font-semibold text-sky-700 hover:text-sky-800 underline"
                   >
                     {selectedBillIds.length === unpaidBills.length ? "Pilih 1 Saja" : "Pilih Semua"}
                   </button>
@@ -388,13 +392,13 @@ export function ModalBayarIuranSampah({
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => handleToggleBill(bill.id)}
-                          className="w-4 h-4 rounded text-[#0369A1] focus:ring-sky-500 border-slate-300"
+                          className="w-4 h-4 rounded text-brand-blue-press focus:ring-brand-amber border-slate-300"
                         />
                         <div className="flex flex-col">
                           <span className="font-semibold text-slate-900">
                             {bill.periode}
                           </span>
-                          <span className="text-[10px] text-slate-500">
+                          <span className="text-xs text-slate-500">
                             Pokok: {formatRupiah(pokok)}
                             {denda > 0 && ` + Denda: ${formatRupiah(denda)}`}
                           </span>
@@ -403,7 +407,7 @@ export function ModalBayarIuranSampah({
 
                       <div className="flex items-center gap-2">
                         {isOverdue && (
-                          <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-rose-100 text-rose-700 border border-rose-200">
+                          <span className="px-1.5 py-0.5 text-xs font-bold rounded bg-rose-100 text-rose-700 border border-rose-200">
                             Menunggak
                           </span>
                         )}
@@ -423,13 +427,13 @@ export function ModalBayarIuranSampah({
             </div>
 
             {/* 2. Total Wajib Transfer + Kode Unik Otomatis */}
-            <div className="rounded-xl border-2 border-sky-400 bg-gradient-to-br from-sky-50 to-blue-50 p-4 sm:p-5 flex flex-col gap-3">
+            <div className="rounded-xl border-2 border-sky-400 bg-brand-blue-tint p-4 sm:p-5 flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] font-bold text-sky-900 uppercase tracking-wider block">
+                  <span className="text-xs font-bold text-sky-900 block">
                     Total Wajib Transfer (+ Kode Unik)
                   </span>
-                  <p className="text-[11px] text-sky-700">
+                  <p className="text-xs text-sky-700">
                     Termasuk 3 digit verifikasi otomatis: <strong className="font-mono text-sky-900 font-bold">{uniqueCode}</strong>
                   </p>
                 </div>
@@ -454,15 +458,15 @@ export function ModalBayarIuranSampah({
               </div>
 
               <div className="flex items-baseline justify-between pt-1 border-t border-sky-200/70">
-                <span className="font-headline text-2xl sm:text-3xl font-extrabold text-[#0369A1] tabular-nums tracking-tight">
+                <span className="font-headline text-2xl sm:text-3xl font-extrabold text-brand-blue-press tabular-nums tracking-tight">
                   {formatRupiah(totalWajibTransfer)}
                 </span>
-                <span className="text-[11px] font-mono text-sky-800 bg-sky-200/70 px-2 py-0.5 rounded font-bold">
+                <span className="text-xs font-mono text-sky-800 bg-sky-200/70 px-2 py-0.5 rounded font-bold">
                   Kode: {uniqueCode}
                 </span>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-[11px] leading-relaxed flex items-start gap-2">
+              <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs leading-relaxed flex items-start gap-2">
                 <WarningCircle size={16} weight="duotone" className="text-amber-700 shrink-0 mt-0.5" />
                 <span>
                   <strong>PENTING:</strong> Mohon transfer <strong>tepat hingga 3 digit terakhir</strong> ({formatRupiah(totalWajibTransfer)}) agar Bendahara RT dapat mengenali dan menyetujui transaksi Anda seketika.
@@ -472,24 +476,24 @@ export function ModalBayarIuranSampah({
 
             {/* 3. Rekening Tujuan Kas RT & Opsi QRIS */}
             <div className="rounded-xl border border-slate-200 p-4 flex flex-col gap-3">
-              <span className="font-bold text-slate-900 text-xs uppercase tracking-wider">
+              <span className="font-bold text-slate-900 text-xs">
                 Tujuan Pembayaran Resmi Kas RT
               </span>
 
               {/* Rekening Utama */}
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="w-10 h-10 rounded-lg bg-blue-100 text-[#0369A1] flex items-center justify-center shrink-0">
+                  <span className="w-10 h-10 rounded-lg bg-blue-100 text-brand-blue-press flex items-center justify-center shrink-0">
                     <CreditCard size={22} weight="duotone" />
                   </span>
                   <div>
-                    <span className="text-[11px] text-slate-500 font-medium block">
+                    <span className="text-xs text-slate-500 font-medium block">
                       {namaBankTarget} - Kas RT 006 / RW 003
                     </span>
-                    <strong className="font-mono text-base font-bold text-slate-900 tracking-wider">
+                    <strong className="font-mono text-base font-bold text-slate-900">
                       {nomorRekeningTarget}
                     </strong>
-                    <span className="text-[10px] text-slate-500 block">
+                    <span className="text-xs text-slate-500 block">
                       a.n. {pemilikRekeningTarget}
                     </span>
                   </div>
@@ -535,8 +539,8 @@ export function ModalBayarIuranSampah({
                   </div>
                   <div className="flex flex-col">
                     <span className="font-bold text-slate-900 text-xs">QRIS Kas RT 006 LIMAN PINTAR</span>
-                    <span className="text-[10px] text-slate-500">NMID: ID1029384756102</span>
-                    <span className="text-[10px] text-emerald-700 font-semibold mt-0.5">
+                    <span className="text-xs text-slate-500">NMID: ID1029384756102</span>
+                    <span className="text-xs text-emerald-700 font-semibold mt-0.5">
                       Mendukung BCA, Mandiri, BRI, BNI, GoPay, OVO, Dana, ShopeePay
                     </span>
                   </div>
@@ -546,7 +550,7 @@ export function ModalBayarIuranSampah({
 
             {/* 4. Form Bukti Transfer */}
             <div className="rounded-xl border border-slate-200 p-4 flex flex-col gap-3.5">
-              <span className="font-bold text-slate-900 text-xs uppercase tracking-wider">
+              <span className="font-bold text-slate-900 text-xs">
                 Unggah Bukti Transfer
               </span>
 
@@ -562,7 +566,7 @@ export function ModalBayarIuranSampah({
                   value={namaPengirim}
                   onChange={(e) => setNamaPengirim(e.target.value)}
                   placeholder="Contoh: Budi Santoso"
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-xs sm:text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-base sm:text-base focus:ring-[3px] focus:ring-brand-amber focus:border-brand-amber outline-none"
                 />
               </div>
 
@@ -611,7 +615,7 @@ export function ModalBayarIuranSampah({
                   <span className="text-xs font-semibold text-sky-800">
                     {selectedFile ? "Ganti foto bukti transfer" : "Klik untuk memilih foto struk / tangkapan layar"}
                   </span>
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-xs text-slate-400">
                     {selectedFile ? `${selectedFile.name} (${(selectedFile.size / 1024).toFixed(0)} KB)` : "Format JPG, PNG, WEBP (maks 5MB)"}
                   </span>
                 </label>
@@ -619,7 +623,7 @@ export function ModalBayarIuranSampah({
                 {/* Image Preview */}
                 {previewUrl && (
                   <div className="relative mt-2 p-2 rounded-xl border border-slate-200 bg-white flex flex-col items-center">
-                    <span className="text-[10px] font-semibold text-slate-500 self-start mb-1">
+                    <span className="text-xs font-semibold text-slate-500 self-start mb-1">
                       Pratinjau Bukti Transfer:
                     </span>
                     <img
@@ -649,7 +653,7 @@ export function ModalBayarIuranSampah({
                 className={`px-5 py-2.5 rounded-lg text-white text-xs font-bold flex items-center gap-2 shadow-sm transition-all ${
                   isSubmitting || !selectedFile || selectedBillIds.length === 0
                     ? "bg-slate-300 text-slate-500 cursor-not-allowed"
-                    : "bg-[#0369A1] hover:bg-[#0284C7] active:scale-[0.99]"
+                    : "bg-brand-blue hover:bg-brand-blue active:scale-[0.99]"
                 }`}
               >
                 {isSubmitting ? (

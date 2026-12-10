@@ -14,7 +14,7 @@ import {
   WarningCircle,
   Key,
   Copy,
-} from "@phosphor-icons/react";
+} from "@/components/ui/icons";
 import { createClient } from "@/lib/supabase/client";
 import { useCurrentUser } from "@/lib/hooks/useCurrentUser";
 import { adminUnlockAccountAction, adminResetResidentPasswordAction } from "@/app/actions/auth";
@@ -245,11 +245,11 @@ export default function HakAksesPage() {
       {/* 1. Page Header */}
       <section
         aria-labelledby="page-heading"
-        className="bg-white border border-[#E2E8F0] border-t-[3px] border-t-logo-sky rounded-xl p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+        className="bg-white border border-border-primary border-t-[3px] border-t-logo-sky rounded-xl p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
       >
         <div className="flex flex-col gap-1 max-w-2xl">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-xs font-semibold">
+            <span className="inline-flex items-center px-3 py-1 rounded-badge bg-primary-container text-on-primary-container font-label text-xs font-semibold">
               Keamanan & Tata Kelola Lingkungan
             </span>
             <span className="font-label text-xs font-medium text-on-surface-secondary">
@@ -273,7 +273,7 @@ export default function HakAksesPage() {
             type="button"
             onClick={fetchProfiles}
             title="Muat ulang data"
-            className="inline-flex items-center justify-center w-11 h-11 rounded-md bg-white border border-[#E2E8F0] text-on-surface-secondary hover:text-primary transition-colors"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-md bg-white border border-border-primary text-on-surface-secondary hover:text-primary transition-colors"
           >
             <ArrowsClockwise size={18} weight="bold" className={isLoading ? "animate-spin" : ""} />
           </button>
@@ -291,24 +291,24 @@ export default function HakAksesPage() {
             const Icon = r.icon;
             const iconColor =
               r.badgeType === "primary"
-                ? "text-[#0369A1]"
+                ? "text-brand-blue-press"
                 : r.badgeType === "mint"
-                ? "text-[#059669]"
+                ? "text-brand-green-dark"
                 : r.badgeType === "sunshine"
-                ? "text-[#D97706]"
+                ? "text-brand-amber-dark"
                 : "text-slate-600";
 
             return (
               <article
                 key={idx}
-                className="bg-white border border-[#E2E8F0] rounded-xl p-5 hover:border-primary-highlight transition-colors flex flex-col justify-between gap-4"
+                className="bg-white border border-border-primary rounded-xl p-5 hover:border-primary-highlight transition-colors flex flex-col justify-between gap-4"
               >
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center justify-center bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-2.5">
+                    <span className="inline-flex items-center justify-center bg-page-bg border border-border-primary rounded-xl p-2.5">
                       <Icon size={24} weight="duotone" className={iconColor} />
                     </span>
-                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-surface-snow text-on-surface-secondary">
+                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-badge bg-surface-snow text-on-surface-secondary">
                       {isLoading ? "..." : r.count}
                     </span>
                   </div>
@@ -323,7 +323,7 @@ export default function HakAksesPage() {
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#E2E8F0] text-xs font-semibold text-primary">
+                <div className="pt-3 border-t border-border-primary text-xs font-semibold text-primary">
                   {r.authority}
                 </div>
               </article>
@@ -333,8 +333,8 @@ export default function HakAksesPage() {
       </section>
 
       {/* 3. Interactive RBAC Matrix Table */}
-      <section aria-labelledby="matrix-heading" className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden flex flex-col">
-        <header className="p-5 border-b border-[#E2E8F0]">
+      <section aria-labelledby="matrix-heading" className="bg-white border border-border-primary rounded-xl overflow-hidden flex flex-col">
+        <header className="p-5 border-b border-border-primary">
           <h2 id="matrix-heading" className="font-headline text-base font-bold text-on-surface">
             Matriks Izin Modul Sistem (RBAC Enforced)
           </h2>
@@ -346,7 +346,7 @@ export default function HakAksesPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-surface-snow border-b border-[#E2E8F0] font-label text-on-surface-secondary font-semibold">
+              <tr className="bg-surface-snow border-b border-border-primary font-label text-on-surface-secondary font-semibold">
                 <th className="py-3 px-4 min-w-[240px]">Modul Layanan</th>
                 <th className="py-3 px-4 text-center">Ketua RT / RW</th>
                 <th className="py-3 px-4 text-center">Sekretaris</th>
@@ -355,7 +355,7 @@ export default function HakAksesPage() {
                 <th className="py-3 px-4">Keterangan Privasi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
+            <tbody className="divide-y divide-border-primary">
               {rbacMatrix.map((item, idx) => (
                 <tr key={idx} className="hover:bg-surface-snow/50 transition-colors">
                   <td className="py-3.5 px-4 font-semibold text-on-surface">
@@ -363,28 +363,28 @@ export default function HakAksesPage() {
                   </td>
                   <td className="py-3.5 px-4 text-center">
                     {item.ketua ? (
-                      <Check size={16} weight="bold" className="text-[#059669] mx-auto" />
+                      <Check size={16} weight="bold" className="text-brand-green-dark mx-auto" />
                     ) : (
                       <X size={16} weight="bold" className="text-on-surface-secondary/40 mx-auto" />
                     )}
                   </td>
                   <td className="py-3.5 px-4 text-center">
                     {item.sekretaris ? (
-                      <Check size={16} weight="bold" className="text-[#059669] mx-auto" />
+                      <Check size={16} weight="bold" className="text-brand-green-dark mx-auto" />
                     ) : (
                       <X size={16} weight="bold" className="text-on-surface-secondary/40 mx-auto" />
                     )}
                   </td>
                   <td className="py-3.5 px-4 text-center">
                     {item.bendahara ? (
-                      <Check size={16} weight="bold" className="text-[#059669] mx-auto" />
+                      <Check size={16} weight="bold" className="text-brand-green-dark mx-auto" />
                     ) : (
                       <X size={16} weight="bold" className="text-on-surface-secondary/40 mx-auto" />
                     )}
                   </td>
                   <td className="py-3.5 px-4 text-center">
                     {item.warga ? (
-                      <Check size={16} weight="bold" className="text-[#059669] mx-auto" />
+                      <Check size={16} weight="bold" className="text-brand-green-dark mx-auto" />
                     ) : (
                       <X size={16} weight="bold" className="text-on-surface-secondary/40 mx-auto" />
                     )}
@@ -454,7 +454,7 @@ export default function HakAksesPage() {
               <p className="text-xs">{resetFeedback.message}</p>
               {resetFeedback.password && (
                 <div className="flex items-center gap-2 mt-2">
-                  <span className="text-[11px] font-semibold text-slate-600">Sandi Sementara:</span>
+                  <span className="text-xs font-semibold text-slate-600">Sandi Sementara:</span>
                   <code className="px-2.5 py-1 rounded bg-white border border-emerald-300 font-mono text-sm font-bold text-emerald-800 select-all">
                     {resetFeedback.password}
                   </code>
@@ -483,7 +483,7 @@ export default function HakAksesPage() {
           </div>
         )}
 
-        <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
+        <div className="bg-white border border-border-primary rounded-xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
@@ -520,14 +520,14 @@ export default function HakAksesPage() {
                           <div>
                             <span>{p.nama_lengkap}</span>
                             {p.nik && (
-                              <span className="block font-mono text-[11px] text-on-surface-secondary font-normal">
+                              <span className="block font-mono text-xs text-on-surface-secondary font-normal">
                                 NIK: {p.nik}
                               </span>
                             )}
                           </div>
                         </td>
                         <td className="py-3.5 px-4">
-                          <span className="inline-flex px-2 py-0.5 rounded-full font-semibold uppercase text-[11px] bg-primary-container text-primary">
+                          <span className="inline-flex px-2 py-0.5 rounded-badge font-semibold text-xs bg-primary-container text-primary">
                             {p.role.replace("_", " ")}
                           </span>
                         </td>
@@ -561,7 +561,7 @@ export default function HakAksesPage() {
                               type="button"
                               disabled={isBusy}
                               onClick={() => handleUnlock(identifier, p.nama_lengkap)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-[#F8FAFC] hover:bg-[#F0F9FF] border border-[#CBD5E1] hover:border-[#0369A1] text-xs font-semibold text-slate-700 hover:text-[#0369A1] transition-all disabled:opacity-50"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-page-bg hover:bg-brand-blue-tint border border-border-interactive hover:border-brand-blue text-xs font-semibold text-slate-700 hover:text-brand-blue-press transition-all disabled:opacity-50"
                               title="Buka kunci akun jika warga terblokir akibat salah kata sandi"
                             >
                               <LockKeyOpen size={14} weight="bold" />

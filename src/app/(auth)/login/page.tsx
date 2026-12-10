@@ -214,7 +214,7 @@ function LoginForm() {
         >
           <div className="w-full max-w-md my-auto py-6">
             <div className="flex items-center gap-4 mb-8">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-control bg-white">
                 <LimanLogo size={40} />
               </span>
               <div>

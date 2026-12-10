@@ -15,8 +15,9 @@ import {
   SignOut,
   CaretRight,
   type Icon as PhosphorIcon,
-} from "@phosphor-icons/react";
-import { cn } from "@/lib/utils";
+} from "@/components/ui/icons";
+import { cn } from "@/components/ui/cn";
+import { Avatar } from "@/components/ui/Avatar";
 import { useCurrentUser } from "@/lib/hooks/useCurrentUser";
 
 interface NavItem {
@@ -30,15 +31,6 @@ interface NavItem {
 export function Sidebar() {
   const pathname = usePathname();
   const { profile, pendingLettersCount, signOut } = useCurrentUser();
-
-  const getInitials = (name?: string) => {
-    if (!name) return "LP";
-    const parts = name.trim().split(" ");
-    if (parts.length >= 2) {
-      return (parts[0][0] + parts[1][0]).toUpperCase();
-    }
-    return name.slice(0, 2).toUpperCase();
-  };
 
   const navItems: NavItem[] = [
     {
@@ -83,12 +75,10 @@ export function Sidebar() {
   return (
     <aside
       aria-label="Navigasi utama portal"
-      className="hidden lg:flex w-[260px] shrink-0 bg-white border-r border-[#E2E8F0] min-h-[calc(100vh-64px)] flex-col justify-between p-4 sticky top-[64px] select-none"
+      className="hidden lg:flex w-sidebar shrink-0 bg-white border-r border-border-primary h-[calc(100vh-64px)] overflow-y-auto flex-col justify-between p-3 sticky top-16 select-none"
     >
-      <div className="flex flex-col gap-4">
-        <div className="px-3 text-xs font-bold text-slate-400 uppercase tracking-wider">
-          Menu Pengurus RT/RW
-        </div>
+      <div className="flex flex-col gap-3">
+        <p className="px-3 pt-1 text-caption-sm text-text-secondary">Menu Pengurus RT/RW</p>
 
         <nav className="flex flex-col gap-1" aria-label="Menu utama RT/RW">
           {navItems.map((item) => {
@@ -103,38 +93,30 @@ export function Sidebar() {
                 key={item.href}
                 href={item.href}
                 prefetch={true}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "flex items-center justify-between min-h-[48px] px-3.5 py-2.5 rounded-md transition-all font-body text-sm select-none group",
+                  "flex items-center justify-between gap-2 min-h-[48px] px-3 py-3 rounded-card border-l-4 transition-colors group",
                   isActive
-                    ? "bg-[#F0F9FF] text-[#0369A1] font-semibold border-l-[3px] border-[#0284C7]"
-                    : "text-slate-600 hover:bg-[#F0F9FF]/60 hover:text-[#0369A1]"
+                    ? "bg-brand-blue-tint text-brand-blue-press border-brand-blue text-label"
+                    : "border-transparent text-text-secondary text-body-sm font-medium hover:bg-brand-blue-tint hover:text-brand-blue-press"
                 )}
               >
-                <div className="flex items-center gap-3">
+                <span className="flex items-center gap-3 min-w-0">
                   <Icon
                     size={20}
-                    weight={isActive ? "duotone" : "regular"}
-                    className={cn(
-                      "shrink-0 transition-colors",
-                      isActive
-                        ? "text-[#0369A1]"
-                        : "text-slate-500 group-hover:text-[#0369A1]"
-                    )}
-                    aria-hidden
+                    weight={isActive ? "bold" : "regular"}
+                    className={isActive ? "text-brand-blue" : "text-text-secondary group-hover:text-brand-blue-press"}
                   />
                   <span>{item.title}</span>
-                </div>
+                </span>
 
                 {item.badge && (
                   <span
                     className={cn(
-                      "px-2 py-0.5 text-xs font-bold rounded-full",
-                      item.badgeType === "sunshine" &&
-                        "bg-amber-100 text-amber-800 border border-amber-300",
-                      item.badgeType === "mint" &&
-                        "bg-emerald-100 text-emerald-800 border border-emerald-300",
-                      (!item.badgeType || item.badgeType === "primary") &&
-                        "bg-[#F0F9FF] text-[#0369A1] border border-sky-200"
+                      "shrink-0 px-2 py-0.5 text-caption-sm font-bold rounded-badge border",
+                      item.badgeType === "sunshine" && "bg-brand-amber-tint text-brand-amber-dark border-brand-amber-dark",
+                      item.badgeType === "mint" && "bg-brand-green-tint text-brand-green-dark border-brand-green-dark",
+                      (!item.badgeType || item.badgeType === "primary") && "bg-brand-blue-tint text-brand-blue-press border-brand-blue-press"
                     )}
                   >
                     {item.badge}
@@ -145,50 +127,41 @@ export function Sidebar() {
           })}
         </nav>
 
-        <div className="pt-2 border-t border-[#E2E8F0]">
-          <div className="px-3 pb-2 text-xs font-bold text-slate-400 uppercase tracking-wider">
-            Akses Mandiri
-          </div>
-
+        <div className="pt-3 border-t border-border-primary">
+          <p className="px-3 pb-2 text-caption-sm text-text-secondary">Akses Mandiri</p>
           <Link
             href="/beranda-warga"
             prefetch={true}
-            className="flex items-center justify-between min-h-[48px] px-3.5 py-2.5 rounded-md bg-[#ECFDF5] border border-emerald-200 text-[#059669] hover:bg-emerald-100/70 transition-colors group"
+            className="flex items-center justify-between min-h-[48px] px-3 py-3 rounded-card bg-brand-green-tint border border-brand-green-border text-brand-green-dark hover:border-brand-green-dark transition-colors"
           >
-            <div className="flex items-center gap-3">
-              <UserCircleCheck size={20} weight="duotone" className="text-[#059669] shrink-0" />
-              <span className="font-semibold text-sm">Portal Warga Mandiri</span>
-            </div>
-            <CaretRight size={16} weight="bold" className="text-[#059669] opacity-70 group-hover:translate-x-0.5 transition-transform" />
+            <span className="flex items-center gap-3">
+              <UserCircleCheck size={20} weight="bold" />
+              <span className="text-label">Portal Warga Mandiri</span>
+            </span>
+            <CaretRight size={16} weight="bold" />
           </Link>
         </div>
       </div>
 
       {/* User Footer Card */}
-      <div className="pt-4 border-t border-[#E2E8F0]">
-        <div className="flex items-center justify-between p-2.5 rounded-md bg-[#F8FAFC] border border-[#E2E8F0]">
-          <div className="flex items-center gap-2.5 overflow-hidden">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#F0F9FF] text-[#0369A1] font-headline text-xs font-bold shrink-0">
-              {getInitials(profile?.nama_lengkap)}
-            </span>
-            <div className="truncate text-xs">
-              <p className="font-semibold text-slate-900 truncate">
-                {profile?.nama_lengkap || "Pengguna"}
-              </p>
-              <p className="text-slate-500 text-[11px] truncate capitalize">
-                {profile?.role?.replace("_", " ") || "Pengurus"} • RT {profile?.rt || "006"}
-              </p>
-            </div>
+      <div className="pt-3 mt-3 border-t border-border-primary">
+        <div className="flex items-center gap-3 p-2.5 rounded-card border border-border-primary bg-page-bg">
+          <Avatar name={profile?.nama_lengkap || "Pengguna"} size={36} />
+          <div className="min-w-0 flex-1">
+            <p className="text-label text-ink truncate">{profile?.nama_lengkap || "Pengguna"}</p>
+            <p className="text-caption-sm text-text-secondary truncate capitalize">
+              {profile?.role?.replace("_", " ") || "Pengurus"} • RT {profile?.rt || "006"}
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={signOut}
-            title="Keluar Akun"
-            className="p-1.5 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-          >
-            <SignOut size={18} weight="bold" />
-          </button>
         </div>
+        <button
+          type="button"
+          onClick={signOut}
+          className="mt-2 w-full flex items-center gap-2 min-h-[44px] px-3 rounded-control text-label text-danger hover:bg-danger-tint transition-colors"
+        >
+          <SignOut size={20} weight="bold" />
+          <span>Keluar Akun</span>
+        </button>
       </div>
     </aside>
   );

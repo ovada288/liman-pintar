@@ -257,7 +257,11 @@ const config: Config = {
         heading: ["var(--font-jakarta)", "system-ui", "-apple-system", "sans-serif"],
         body: ["var(--font-jakarta)", "system-ui", "-apple-system", "sans-serif"],
         label: ["var(--font-jakarta)", "system-ui", "-apple-system", "sans-serif"],
+        // Tanpa huruf monospace: angka (NIK, nomor surat) memakai tabular-nums.
+        mono: ["var(--font-jakarta)", "system-ui", "-apple-system", "sans-serif"],
       },
+      // Font dimuat 400/500/700/800 saja; 600 dan 900 dipetakan ke bobot yang ada.
+      fontWeight: { semibold: "700", black: "800" },
       fontSize: {
         /* Skala bawaan disesuaikan: teks terkecil 12,5px. */
         xs: ["12.5px", { lineHeight: "18px" }],
