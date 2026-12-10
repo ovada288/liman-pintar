@@ -1,18 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { SessionTimeoutGuard } from "@/components/auth/SessionTimeoutGuard";
 import { CurrentUserProvider } from "@/contexts/CurrentUserContext";
 import { PwaRegister } from "@/components/pwa/PwaRegister";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
+  weight: ["400", "500", "700", "800"],
   variable: "--font-jakarta",
   display: "swap",
 });
@@ -49,7 +44,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0369A1",
+  themeColor: "#0B74C4",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -62,7 +57,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${inter.variable} ${plusJakartaSans.variable} max-w-full overflow-x-hidden`}>
+    <html lang="id" className={`${plusJakartaSans.variable} max-w-full overflow-x-hidden`}>
       <head>
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -73,9 +68,9 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="LIMAN PINTAR" />
         <meta name="application-name" content="LIMAN PINTAR" />
-        <meta name="theme-color" content="#0369A1" />
+        <meta name="theme-color" content="#0B74C4" />
       </head>
-      <body className="antialiased min-h-screen w-full max-w-full overflow-x-hidden bg-[#F8FAFC] text-slate-800 flex flex-col">
+      <body className="antialiased min-h-screen w-full max-w-full overflow-x-hidden bg-page-bg text-ink font-sans flex flex-col">
         <CurrentUserProvider>
           <SessionTimeoutGuard />
           <PwaRegister />

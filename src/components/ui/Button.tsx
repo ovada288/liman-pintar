@@ -2,9 +2,47 @@ import React from "react";
 import { cn } from "@/lib/utils";
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  /**
+   * primary  — aksi utama (biru rata)
+   * secondary / outline — putih, garis 1,5px
+   * ghost    — tanpa latar, untuk aksi ringan
+   * mint     — menyetujui (hijau rata)
+   * danger   — merusak (putih, garis dan teks merah)
+   */
   variant?: "primary" | "secondary" | "outline" | "ghost" | "mint" | "danger";
+  /** sm = 44px (target sentuh minimum), md/lg = 52px. */
   size?: "sm" | "md" | "lg";
   isLoading?: boolean;
+}
+
+export const buttonBase =
+  "inline-flex items-center justify-center gap-2 rounded-control font-bold select-none transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50";
+
+export const buttonSizes = {
+  sm: "min-h-[44px] px-4 text-sm",
+  md: "min-h-[52px] px-5 text-base",
+  lg: "min-h-[52px] px-6 text-base",
+} as const;
+
+export const buttonVariants = {
+  primary: "bg-brand-blue text-white hover:bg-brand-blue-press active:bg-brand-blue-press",
+  secondary:
+    "bg-white text-ink border-[1.5px] border-border-interactive hover:bg-page-bg active:bg-neutral-fill",
+  outline:
+    "bg-white text-ink border-[1.5px] border-border-interactive hover:bg-page-bg active:bg-neutral-fill",
+  ghost: "bg-transparent text-ink hover:bg-neutral-fill active:bg-skeleton",
+  // Teks tinta di atas #10B981: putih hanya 2,5:1, tinta 6:1.
+  mint: "bg-brand-green text-ink active:bg-brand-green-dark active:text-white",
+  danger:
+    "bg-white text-danger border-[1.5px] border-danger hover:bg-danger-tint active:bg-danger-tint",
+} as const;
+
+export function buttonClasses(
+  variant: NonNullable<ButtonProps["variant"]> = "primary",
+  size: NonNullable<ButtonProps["size"]> = "md",
+  className?: string
+) {
+  return cn(buttonBase, buttonSizes[size], buttonVariants[variant], className);
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -20,42 +58,20 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
-    const baseStyles =
-      "inline-flex items-center justify-center font-medium rounded-xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed select-none active:scale-[0.98]";
-
-    const sizeStyles = {
-      sm: "h-9 px-3 text-sm min-h-[36px]",
-      md: "h-11 px-5 text-base min-h-[44px]", // Senior-friendly 44px touch target
-      lg: "h-12 px-6 text-base font-semibold min-h-[48px]", // 48px touch target
-    };
-
-    const variantStyles = {
-      primary:
-        "bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 focus:ring-brand-500 shadow-sm shadow-brand-600/20",
-      secondary:
-        "bg-slate-100 text-slate-800 hover:bg-slate-200 active:bg-slate-300 focus:ring-slate-400",
-      outline:
-        "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 focus:ring-brand-500",
-      ghost:
-        "bg-transparent text-slate-700 hover:bg-slate-100 active:bg-slate-200 focus:ring-slate-300",
-      mint:
-        "bg-mint-600 text-white hover:bg-mint-700 active:bg-mint-800 focus:ring-mint-500 shadow-sm shadow-mint-600/20",
-      danger:
-        "bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 focus:ring-rose-500 shadow-sm shadow-rose-600/20",
-    };
-
     return (
       <button
         ref={ref}
         disabled={disabled || isLoading}
-        className={cn(baseStyles, sizeStyles[size], variantStyles[variant], className)}
+        aria-busy={isLoading || undefined}
+        className={buttonClasses(variant, size, className)}
         {...props}
       >
         {isLoading && (
           <svg
-            className="animate-spin -ml-1 mr-2 h-4 w-4 text-current"
+            className="animate-spin h-5 w-5 text-current"
             fill="none"
             viewBox="0 0 24 24"
+            aria-hidden="true"
           >
             <circle
               className="opacity-25"
