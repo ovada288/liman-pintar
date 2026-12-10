@@ -2,6 +2,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { UserRole } from "@/types/database";
 import { getSupabaseEnv } from "@/lib/supabase/env";
+import { canSeeDataWarga, isDataWargaPath } from "@/lib/auth/roles";
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -163,6 +164,14 @@ export async function updateSession(request: NextRequest) {
     const wargaUrl = request.nextUrl.clone();
     wargaUrl.pathname = "/beranda-warga";
     return NextResponse.redirect(wargaUrl, 307);
+  }
+
+  // 6. Pemisahan peran pengurus: Bendahara tidak membuka data warga, surat, dan hak akses
+  //    (matriks /hak-akses; RLS migrasi 006 menegakkan hal yang sama di database).
+  if (!isWarga && isDataWargaPath(pathname) && !canSeeDataWarga(userRole)) {
+    const homeUrl = request.nextUrl.clone();
+    homeUrl.pathname = "/";
+    return NextResponse.redirect(homeUrl, 307);
   }
 
   return supabaseResponse;

@@ -19,6 +19,7 @@ import {
 import { cn } from "@/components/ui/cn";
 import { Avatar } from "@/components/ui/Avatar";
 import { useCurrentUser } from "@/lib/hooks/useCurrentUser";
+import { canSeeDataWarga, isDataWargaPath } from "@/lib/auth/roles";
 
 interface NavItem {
   title: string;
@@ -81,7 +82,7 @@ export function Sidebar() {
         <p className="px-3 pt-1 text-caption-sm text-text-secondary">Menu Pengurus RT/RW</p>
 
         <nav className="flex flex-col gap-1" aria-label="Menu utama RT/RW">
-          {navItems.map((item) => {
+          {navItems.filter((item) => !isDataWargaPath(item.href) || canSeeDataWarga(profile?.role)).map((item) => {
             const isActive =
               item.href === "/"
                 ? pathname === "/"

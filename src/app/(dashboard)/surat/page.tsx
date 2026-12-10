@@ -24,8 +24,11 @@ const ModalAjukanSurat = dynamic(
 
 import { createClient } from "@/lib/supabase/client";
 import type { SuratPengantar } from "@/types/database";
+import { useCurrentUser } from "@/lib/hooks/useCurrentUser";
+import { canApproveSurat } from "@/lib/auth/roles";
 
 export default function SuratPage() {
+  const { profile } = useCurrentUser();
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -302,7 +305,7 @@ export default function SuratPage() {
                     </a>
                   )}
 
-                  {surat.status === "menunggu_rt" && (
+                  {surat.status === "menunggu_rt" && canApproveSurat(profile?.role) && (
                     <button
                       type="button"
                       disabled={approvingId === surat.id}

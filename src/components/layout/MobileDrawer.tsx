@@ -14,6 +14,7 @@ import {
 import { Avatar } from "@/components/ui/Avatar";
 import { useDialogFocus } from "@/components/ui/Modal";
 import { useCurrentUser } from "@/lib/hooks/useCurrentUser";
+import { canSeeDataWarga, isDataWargaPath } from "@/lib/auth/roles";
 
 interface MobileDrawerProps {
   isOpen: boolean;
@@ -82,7 +83,7 @@ export function MobileDrawer({ isOpen, onClose }: MobileDrawerProps) {
           </section>
 
           <nav aria-label="Menu layanan tambahan" className="flex flex-col gap-2">
-            {menu.map(({ href, title, icon: I }) => (
+            {menu.filter(({ href }) => !isDataWargaPath(href) || canSeeDataWarga(profile?.role)).map(({ href, title, icon: I }) => (
               <Link key={href} href={href} prefetch={true} onClick={onClose} className={itemClass}>
                 <span className="flex items-center gap-3">
                   <span className={iconBox}><I size={22} /></span>

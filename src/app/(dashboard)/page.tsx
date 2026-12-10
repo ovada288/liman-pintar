@@ -31,8 +31,11 @@ const ModalTambahKK = dynamic(
 import { createClient } from "@/lib/supabase/client";
 import { fetchWithMemoryCache } from "@/lib/cache";
 import type { SuratPengantar, Pengumuman, KasLingkungan } from "@/types/database";
+import { useCurrentUser } from "@/lib/hooks/useCurrentUser";
+import { canApproveSurat, canSeeDataWarga } from "@/lib/auth/roles";
 
 export default function DashboardPage() {
+  const { profile } = useCurrentUser();
   const [isModalSuratOpen, setIsModalSuratOpen] = useState(false);
   const [isModalKKOpen, setIsModalKKOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -255,6 +258,7 @@ export default function DashboardPage() {
             </button>
           </div>
 
+          {canSeeDataWarga(profile?.role) && (
           <button
             type="button"
             onClick={() => setIsModalKKOpen(true)}
@@ -263,6 +267,7 @@ export default function DashboardPage() {
             <Plus size={18} weight="bold" className="shrink-0" />
             <span>Tambah KK Baru</span>
           </button>
+          )}
         </div>
       </section>
 
@@ -340,6 +345,7 @@ export default function DashboardPage() {
                 Daftar permohonan surat warga yang memerlukan verifikasi tanda tangan digital RT
               </p>
             </div>
+            {canSeeDataWarga(profile?.role) && (
             <Link
               href="/surat"
               prefetch={true}
@@ -348,6 +354,7 @@ export default function DashboardPage() {
               <span>Lihat Semua Arsip</span>
               <CaretRight size={16} weight="bold" />
             </Link>
+            )}
           </div>
 
           {/* Cards Table Container */}
@@ -421,7 +428,7 @@ export default function DashboardPage() {
                       <span>Pratinjau Kop A4</span>
                     </Link>
 
-                    {item.status === "menunggu_rt" && (
+                    {item.status === "menunggu_rt" && canApproveSurat(profile?.role) && (
                       <button
                         type="button"
                         onClick={() => handleApprove(item.id)}
