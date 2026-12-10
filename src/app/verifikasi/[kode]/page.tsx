@@ -85,7 +85,7 @@ export default async function VerifikasiDokumenPage({ params }: PageProps) {
 
         <Link
           href="/login"
-          className="text-xs font-semibold text-brand-blue-press hover:underline flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-border-primary hover:bg-slate-50 transition-colors"
+          className="text-label font-semibold text-brand-blue-press hover:underline flex items-center gap-1.5 px-3 min-h-[44px] rounded-control bg-white border border-border-primary hover:bg-slate-50 transition-colors"
         >
           <ArrowLeft size={14} weight="bold" />
           <span>Masuk Portal</span>

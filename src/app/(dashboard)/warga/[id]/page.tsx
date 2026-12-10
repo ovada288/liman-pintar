@@ -227,7 +227,7 @@ export default function DetailKKPage() {
         <Link
           href="/warga"
           prefetch={true}
-          className="inline-flex items-center gap-2 min-h-[44px] text-label text-primary hover:text-brand-blue-press w-max"
+          className="inline-flex items-center gap-2 min-h-[44px] text-label text-brand-blue-press hover:text-brand-blue-press w-max"
         >
           <ArrowLeft size={16} weight="bold" />
           <span>Kembali ke Data Warga & KK</span>
@@ -352,7 +352,7 @@ export default function DetailKKPage() {
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border-primary">
               <div>
-                <span className="font-mono text-xs font-bold text-primary px-2.5 py-1 rounded bg-primary-container">
+                <span className="font-mono text-xs font-bold text-brand-blue-press px-2.5 py-1 rounded bg-primary-container">
                   NO. KK: {kk.nomor_kk}
                 </span>
                 <h1
@@ -375,7 +375,7 @@ export default function DetailKKPage() {
                       type="button"
                       disabled={isUpdatingStatus}
                       onClick={() => handleStatusKeaktifanChange(st)}
-                      className={`px-2.5 py-1 rounded text-xs font-bold transition-all ${
+                      className={`min-h-[44px] px-3 rounded-control text-label transition-all ${
                         (kk.status_keaktifan || "aktif") === st
                           ? st === "aktif"
                             ? "bg-emerald-600 text-white shadow-sm"
@@ -459,7 +459,7 @@ export default function DetailKKPage() {
                         <span
                           className={`inline-flex px-2 py-0.5 rounded text-xs font-semibold shrink-0 ${
                             m.hubungan_keluarga === "Kepala Keluarga"
-                              ? "bg-primary-container text-primary"
+                              ? "bg-primary-container text-brand-blue-press"
                               : "bg-surface-snow text-on-surface-secondary border border-border-hairline"
                           }`}
                         >
@@ -505,14 +505,14 @@ export default function DetailKKPage() {
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
                         <tr className="bg-surface-snow border-b border-border-primary font-label text-on-surface-secondary font-semibold">
-                          <th className="py-3 px-4">Nama Lengkap</th>
-                          <th className="py-3 px-4">NIK</th>
-                          <th className="py-3 px-4">Hubungan</th>
-                          <th className="py-3 px-4">Jenis Kelamin</th>
-                          <th className="py-3 px-4">Agama</th>
-                          <th className="py-3 px-4">Pekerjaan</th>
-                          <th className="py-3 px-4">Status Kawin</th>
-                          <th className="py-3 px-4 text-center">Aksi Akun</th>
+                          <th scope="col" className="py-3 px-4">Nama Lengkap</th>
+                          <th scope="col" className="py-3 px-4">NIK</th>
+                          <th scope="col" className="py-3 px-4">Hubungan</th>
+                          <th scope="col" className="py-3 px-4">Jenis Kelamin</th>
+                          <th scope="col" className="py-3 px-4">Agama</th>
+                          <th scope="col" className="py-3 px-4">Pekerjaan</th>
+                          <th scope="col" className="py-3 px-4">Status Kawin</th>
+                          <th scope="col" className="py-3 px-4 text-center">Aksi Akun</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border-hairline">
@@ -528,7 +528,7 @@ export default function DetailKKPage() {
                               <span
                                 className={`inline-flex px-2 py-0.5 rounded text-xs font-semibold ${
                                   m.hubungan_keluarga === "Kepala Keluarga"
-                                    ? "bg-primary-container text-primary"
+                                    ? "bg-primary-container text-brand-blue-press"
                                     : "bg-surface-snow text-on-surface-secondary border border-border-hairline"
                                 }`}
                               >

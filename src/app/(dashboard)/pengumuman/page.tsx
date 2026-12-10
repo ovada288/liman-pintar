@@ -265,7 +265,7 @@ export default function PengumumanPage() {
               >
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className="inline-flex items-center px-3 py-1 rounded-badge font-label text-xs font-semibold bg-primary-container text-primary">
+                    <span className="inline-flex items-center px-3 py-1 rounded-badge font-label text-xs font-semibold bg-primary-container text-brand-blue-press">
                       {item.kategori}
                     </span>
                     <span className="text-xs text-on-surface-secondary">

@@ -347,12 +347,12 @@ export default function HakAksesPage() {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-surface-snow border-b border-border-primary font-label text-on-surface-secondary font-semibold">
-                <th className="py-3 px-4 min-w-[240px]">Modul Layanan</th>
-                <th className="py-3 px-4 text-center">Ketua RT / RW</th>
-                <th className="py-3 px-4 text-center">Sekretaris</th>
-                <th className="py-3 px-4 text-center">Bendahara</th>
-                <th className="py-3 px-4 text-center">Warga Mandiri</th>
-                <th className="py-3 px-4">Keterangan Privasi</th>
+                <th scope="col" className="py-3 px-4 min-w-[240px]">Modul Layanan</th>
+                <th scope="col" className="py-3 px-4 text-center">Ketua RT / RW</th>
+                <th scope="col" className="py-3 px-4 text-center">Sekretaris</th>
+                <th scope="col" className="py-3 px-4 text-center">Bendahara</th>
+                <th scope="col" className="py-3 px-4 text-center">Warga Mandiri</th>
+                <th scope="col" className="py-3 px-4">Keterangan Privasi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-primary">
@@ -488,12 +488,12 @@ export default function HakAksesPage() {
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-surface-snow border-b border-border-hairline font-label text-on-surface-secondary font-semibold">
-                  <th className="py-3 px-4">Nama Lengkap</th>
-                  <th className="py-3 px-4">Peran (Role)</th>
-                  <th className="py-3 px-4">Wilayah</th>
-                  <th className="py-3 px-4">Status Akun</th>
-                  <th className="py-3 px-4">Terdaftar Sejak</th>
-                  <th className="py-3 px-4 text-center">Buka Kunci</th>
+                  <th scope="col" className="py-3 px-4">Nama Lengkap</th>
+                  <th scope="col" className="py-3 px-4">Peran (Role)</th>
+                  <th scope="col" className="py-3 px-4">Wilayah</th>
+                  <th scope="col" className="py-3 px-4">Status Akun</th>
+                  <th scope="col" className="py-3 px-4">Terdaftar Sejak</th>
+                  <th scope="col" className="py-3 px-4 text-center">Buka Kunci</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border-hairline">
@@ -527,7 +527,7 @@ export default function HakAksesPage() {
                           </div>
                         </td>
                         <td className="py-3.5 px-4">
-                          <span className="inline-flex px-2 py-0.5 rounded-badge font-semibold text-xs bg-primary-container text-primary">
+                          <span className="inline-flex px-2 py-0.5 rounded-badge font-semibold text-xs bg-primary-container text-brand-blue-press">
                             {p.role.replace("_", " ")}
                           </span>
                         </td>
@@ -561,7 +561,7 @@ export default function HakAksesPage() {
                               type="button"
                               disabled={isBusy}
                               onClick={() => handleUnlock(identifier, p.nama_lengkap)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-page-bg hover:bg-brand-blue-tint border border-border-interactive hover:border-brand-blue text-xs font-semibold text-slate-700 hover:text-brand-blue-press transition-all disabled:opacity-50"
+                              className="inline-flex items-center gap-1 min-h-[44px] px-3 rounded-control bg-page-bg hover:bg-brand-blue-tint border border-border-interactive hover:border-brand-blue text-xs font-semibold text-slate-700 hover:text-brand-blue-press transition-all disabled:opacity-50"
                               title="Buka kunci akun jika warga terblokir akibat salah kata sandi"
                             >
                               <LockKeyOpen size={14} weight="bold" />
@@ -571,7 +571,7 @@ export default function HakAksesPage() {
                               type="button"
                               disabled={isResetting === identifier}
                               onClick={() => handleResetPassword(identifier, p.nama_lengkap)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-amber-50 hover:bg-amber-100 border border-amber-300 text-xs font-semibold text-amber-900 transition-all disabled:opacity-50"
+                              className="inline-flex items-center gap-1 min-h-[44px] px-3 rounded-control bg-amber-50 hover:bg-amber-100 border border-amber-300 text-xs font-semibold text-amber-900 transition-all disabled:opacity-50"
                               title="Reset kata sandi akun ini ke sandi sementara"
                             >
                               <Key size={14} weight="bold" />

@@ -97,7 +97,7 @@ export function useDialogFocus(
         opener.focus();
       }
     };
-  }, [open]);
+  }, [open, panelRef]);
 }
 
 export function Modal({

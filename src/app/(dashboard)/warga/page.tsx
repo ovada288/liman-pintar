@@ -191,7 +191,7 @@ export default function WargaPage() {
               >
                 <div className="flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-badge font-mono text-xs font-bold bg-primary-container text-primary">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-badge font-mono text-xs font-bold bg-primary-container text-brand-blue-press">
                       {kk.nomor_kk}
                     </span>
                     <div className="flex items-center gap-1.5 flex-wrap">
@@ -252,7 +252,7 @@ export default function WargaPage() {
                   <Link
                     href={`/warga/${kk.nomor_kk}`}
                     prefetch={true}
-                    className="inline-flex items-center gap-1 min-h-[44px] text-label text-primary hover:text-brand-blue-press"
+                    className="inline-flex items-center gap-1 min-h-[44px] text-label text-brand-blue-press hover:text-brand-blue-press"
                   >
                     <span>Detail Anggota</span>
                     <CaretRight size={16} weight="bold" />
