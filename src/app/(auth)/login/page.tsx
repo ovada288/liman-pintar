@@ -68,7 +68,8 @@ function LoginForm() {
   // Restore last-attempted identifier from localStorage and verify lockout on mount (survives F5 / browser restart / dev server restart)
   useEffect(() => {
     try {
-      const savedId = localStorage.getItem("liman_last_login_id");
+      localStorage.removeItem("liman_last_login_id"); // bersihkan NIK yang dulu tersimpan permanen
+      const savedId = sessionStorage.getItem("liman_last_login_id");
       if (savedId && savedId.trim()) {
         const cleanSaved = savedId.trim();
         setEmailOrNik(cleanSaved);
@@ -133,7 +134,7 @@ function LoginForm() {
     const cleanId = emailOrNik.trim();
     if (cleanId) {
       try {
-        localStorage.setItem("liman_last_login_id", cleanId);
+        sessionStorage.setItem("liman_last_login_id", cleanId);
       } catch {}
     }
 
@@ -438,7 +439,7 @@ function LoginForm() {
                     const val = e.target.value.trim();
                     if (val) {
                       try {
-                        localStorage.setItem("liman_last_login_id", val);
+                        sessionStorage.setItem("liman_last_login_id", val);
                       } catch {}
                       checkLockStatus(val);
                     }

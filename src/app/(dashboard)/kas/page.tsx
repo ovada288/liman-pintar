@@ -642,7 +642,7 @@ export default function KasPage() {
           blok_rumah: item.blok_rumah,
           periods: [item.periode],
           iuran_ids: [item.id],
-          total_transfer: Number(item.total_transfer || item.nominal || 20000),
+          total_transfer: Number(item.total_transfer || item.nominal || 0),
           kode_unik: item.kode_unik,
           nama_pengirim: item.nama_pengirim || item.nama_kepala_keluarga,
           metode_bayar: item.metode_bayar || "Transfer Bank",
@@ -677,7 +677,7 @@ export default function KasPage() {
           blok_rumah: item.blok_rumah,
           periods: [item.periode],
           iuran_ids: [item.id],
-          total_transfer: Number(item.total_transfer || item.nominal || 20000),
+          total_transfer: Number(item.total_transfer || item.nominal || 0),
           kode_unik: item.kode_unik,
           nama_pengirim: item.nama_pengirim || item.nama_kepala_keluarga,
           metode_bayar: item.metode_bayar || "Transfer Bank",
@@ -768,7 +768,7 @@ export default function KasPage() {
       bill.nama_kepala_keluarga || bill.kepala_keluarga || "-",
       bill.blok_rumah,
       bill.periode,
-      bill.nominal_pokok ?? 25000,
+      bill.nominal_pokok ?? 0,
       bill.denda ?? 0,
       bill.nominal,
       bill.status,
@@ -1442,7 +1442,7 @@ export default function KasPage() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           <a
                             href={formatWhatsAppUrl(
-                              pengaturanData?.no_wa_bendahara || "6281234567890",
+                              "", // pilih kontak warga di WhatsApp; jangan kirim ke nomor bendahara/contoh
                               `Halo Bapak/Ibu ${sub.nama_kepala_keluarga}, kami dari Pengurus RT 006 / RW 003 Desa Munjul mengonfirmasi bukti pembayaran iuran KK ${sub.nomor_kk} periode ${sub.periods.join(', ')} sebesar ${formatRupiah(sub.total_transfer)}. Terima kasih.`
                             )}
                             target="_blank"
@@ -1538,7 +1538,7 @@ export default function KasPage() {
                                 <div className="inline-flex items-center gap-1.5 justify-end">
                                   <a
                                     href={formatWhatsAppUrl(
-                                      pengaturanData?.no_wa_bendahara || "6281234567890",
+                                      "", // pilih kontak warga di WhatsApp; jangan kirim ke nomor bendahara/contoh
                                       `Halo Bapak/Ibu ${sub.nama_kepala_keluarga}, kami dari Pengurus RT 006 / RW 003 Desa Munjul mengonfirmasi bukti pembayaran iuran KK ${sub.nomor_kk} periode ${sub.periods.join(', ')} sebesar ${formatRupiah(sub.total_transfer)}. Terima kasih.`
                                     )}
                                     target="_blank"
@@ -2227,7 +2227,7 @@ export default function KasPage() {
                           nomor_rekening: e.target.value,
                         })
                       }
-                      placeholder="Contoh: 1310019283741"
+                      placeholder="Nomor rekening tanpa spasi"
                       className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-base sm:text-base font-mono font-semibold focus:ring-[3px] focus:ring-brand-amber focus:border-brand-amber outline-none bg-white"
                     />
                   </div>
@@ -2292,7 +2292,7 @@ export default function KasPage() {
                           nomor_rekening_sekunder: e.target.value,
                         })
                       }
-                      placeholder="Contoh: 012301098765501"
+                      placeholder="Nomor rekening tanpa spasi"
                       className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-base sm:text-base font-mono focus:ring-[3px] focus:ring-brand-amber focus:border-brand-amber outline-none bg-white"
                     />
                   </div>
@@ -2339,7 +2339,7 @@ export default function KasPage() {
                           no_wa_bendahara: e.target.value,
                         })
                       }
-                      placeholder="Format: 6281234567890"
+                      placeholder="Diawali 62, tanpa spasi"
                       className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-base sm:text-base font-mono focus:ring-[3px] focus:ring-brand-amber focus:border-brand-amber outline-none bg-white"
                     />
                     <span className="text-xs text-slate-500">
@@ -2361,7 +2361,7 @@ export default function KasPage() {
                           no_wa_ketua_rt: e.target.value,
                         })
                       }
-                      placeholder="Format: 6281234567891"
+                      placeholder="Diawali 62, tanpa spasi"
                       className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-base sm:text-base font-mono focus:ring-[3px] focus:ring-brand-amber focus:border-brand-amber outline-none bg-white"
                     />
                     <span className="text-xs text-slate-500">

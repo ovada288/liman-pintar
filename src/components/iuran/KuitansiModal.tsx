@@ -50,31 +50,10 @@ export function KuitansiModal({
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialogFocus(isOpen, dialogRef, onClose);
 
-  if (!isOpen) return null;
+  // Kuitansi hanya untuk tagihan nyata; jangan pernah membuat kuitansi "lunas" buatan.
+  if (!isOpen || !(selectedIuranState || iuran)) return null;
 
-  const currentMonthName = new Intl.DateTimeFormat("id-ID", {
-    month: "long",
-    year: "numeric",
-  }).format(new Date());
-
-  // Safe fallback if active iuran is null/undefined to guarantee modal always renders
-  const activeIuran: IuranWarga = selectedIuranState || iuran || {
-    id: "KWT-DEFAULT",
-    nomor_kk: "3201010000000001",
-    nama_kepala_keluarga: "Warga Lingkungan",
-    blok_rumah: `RT ${rt} / RW ${rw}`,
-    periode: currentMonthName,
-    jenis_iuran: "Iuran Kebersihan & Sampah Bulanan",
-    nominal_pokok: 20000,
-    denda: 0,
-    nominal: 20000,
-    total_bayar: 20000,
-    status: "lunas",
-    metode_bayar: "Transfer Bank / QRIS",
-    tanggal_bayar: new Date().toISOString(),
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  };
+  const activeIuran = (selectedIuranState || iuran) as IuranWarga;
 
   // Format Receipt Number: KWT/LP/[TAHUN]/[BULAN]/[ID_UNIK]
   const dateObj = activeIuran.tanggal_bayar ? new Date(activeIuran.tanggal_bayar) : new Date();

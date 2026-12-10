@@ -289,7 +289,7 @@ export default function SuratPage() {
                   {surat.status === "disetujui_rt" && (
                     <a
                       href={formatWhatsAppUrl(
-                        "6281234567890",
+                        "", // pilih kontak warga di WhatsApp; jangan kirim ke nomor contoh
                         `Halo Bapak/Ibu ${surat.nama_pemohon}, permohonan surat pengantar Anda (${surat.jenis_surat}) telah DISETUJUI oleh Ketua RT 006 / RW 003 Desa Munjul.\n\nNomor Surat: ${surat.nomor_surat || "Resmi Terbit"}\nDokumen resmi ber-QR Code dapat diunduh atau dicetak langsung melalui portal warga LIMAN PINTAR. Terima kasih.`
                       )}
                       target="_blank"
