@@ -115,7 +115,7 @@ function VerifikasiSearchContent() {
                       setInputCode(e.target.value);
                       if (errorMsg) setErrorMsg("");
                     }}
-                    placeholder="Contoh: KWT-9A447A atau token surat..."
+                    placeholder="Kode pada kuitansi atau surat"
                     className="w-full min-h-[52px] px-3.5 pl-10 rounded-lg border border-border-interactive text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-brand-amber focus:ring-[3px] focus:ring-brand-amber font-mono transition-all bg-white"
                   />
                   <MagnifyingGlass size={18} weight="bold" className="absolute left-3 text-slate-400 pointer-events-none" />

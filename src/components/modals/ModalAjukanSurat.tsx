@@ -258,7 +258,7 @@ export function ModalAjukanSurat({
               <div className="flex flex-col sm:flex-row gap-2.5 w-full pt-2">
                 <a
                   href={formatWhatsAppUrl(
-                    pengaturan?.no_wa_ketua_rt || "6281234567891",
+                    pengaturan?.no_wa_ketua_rt || "",
                     `Halo Ketua RT 006 / RW 003 Desa Munjul, saya telah mengajukan permohonan surat pengantar di portal LIMAN PINTAR.\n\nDetail Permohonan:\n- Nama: ${formData.nama_pemohon}\n- NIK: ${maskNik(formData.nik_pemohon)}\n- Jenis Surat: ${formData.jenis_surat}\n- Keperluan: ${formData.keperluan}\n\nMohon dicek dan diberikan persetujuan melalui sistem LIMAN PINTAR. Terima kasih.`
                   )}
                   target="_blank"

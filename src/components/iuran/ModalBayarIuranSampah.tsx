@@ -47,7 +47,6 @@ export function ModalBayarIuranSampah({
   const [metodeBayar, setMetodeBayar] = useState<string>("Transfer Bank");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [showQris, setShowQris] = useState<boolean>(false);
 
   const [copiedNominal, setCopiedNominal] = useState(false);
   const [copiedRekening, setCopiedRekening] = useState(false);
@@ -92,7 +91,6 @@ export function ModalBayarIuranSampah({
       setSelectedFile(null);
       setPreviewUrl(null);
       setErrorMessage(null);
-      setShowQris(false);
       setIsSuccess(false);
       setSubmittedInfo(null);
       setSelectedBillIds(unpaidBills.map((b) => b.id));
@@ -150,11 +148,14 @@ export function ModalBayarIuranSampah({
     setTimeout(() => setCopiedNominal(false), 2000);
   };
 
-  const nomorRekeningTarget = pengaturan?.nomor_rekening || "1310019283741";
-  const namaBankTarget = pengaturan?.nama_bank || "Bank Mandiri";
-  const pemilikRekeningTarget = pengaturan?.nama_pemilik_rekening || "Kas RT 006 / RW 003";
+  // Jangan pernah menampilkan rekening contoh: warga bisa salah transfer ke rekening yang bukan milik RT.
+  const nomorRekeningTarget = pengaturan?.nomor_rekening?.trim() || "";
+  const namaBankTarget = pengaturan?.nama_bank?.trim() || "";
+  const pemilikRekeningTarget = pengaturan?.nama_pemilik_rekening?.trim() || "";
+  const rekeningBelumDiatur = !nomorRekeningTarget;
 
   const handleCopyRekening = () => {
+    if (rekeningBelumDiatur) return;
     navigator.clipboard.writeText(nomorRekeningTarget.replace(/\D/g, ""));
     setCopiedRekening(true);
     setTimeout(() => setCopiedRekening(false), 2000);
@@ -323,7 +324,7 @@ export function ModalBayarIuranSampah({
             <div className="flex flex-col sm:flex-row gap-3 w-full mt-2">
               <a
                 href={formatWhatsAppUrl(
-                  pengaturan?.no_wa_bendahara || "6281234567890",
+                  pengaturan?.no_wa_bendahara || "",
                   `Halo Bendahara RT 006 / RW 003 Desa Munjul, saya telah melakukan pembayaran iuran lingkungan LIMAN PINTAR.\n\nDetail Pembayaran:\n- No. KK: ${nomorKK}\n- Nama Pengirim: ${submittedInfo.namaPengirim}\n- Periode: ${submittedInfo.periodeText}\n- Total Transfer: ${formatRupiah(submittedInfo.total)}\n- Kode Unik: ${submittedInfo.uniqueCode}\n\nMohon dikonfirmasi dan diverifikasi melalui sistem LIMAN PINTAR. Terima kasih.`
                 )}
                 target="_blank"
@@ -480,7 +481,14 @@ export function ModalBayarIuranSampah({
                 Tujuan Pembayaran Resmi Kas RT
               </span>
 
+              {rekeningBelumDiatur && (
+                <p role="alert" className="rounded-control border border-brand-amber bg-brand-amber-tint p-3 text-body text-ink">
+                  Rekening Kas RT belum diatur oleh pengurus. Jangan transfer dulu, hubungi Bendahara atau Ketua RT.
+                </p>
+              )}
+
               {/* Rekening Utama */}
+              {!rekeningBelumDiatur && (
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <span className="w-10 h-10 rounded-lg bg-blue-100 text-brand-blue-press flex items-center justify-center shrink-0">
@@ -517,34 +525,6 @@ export function ModalBayarIuranSampah({
                   )}
                 </button>
               </div>
-
-              {/* Toggle QRIS RT */}
-              <button
-                type="button"
-                onClick={() => setShowQris(!showQris)}
-                className="inline-flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-sky-50 text-sky-800 hover:bg-sky-100 border border-sky-200 text-xs font-semibold transition-colors"
-              >
-                <QrCode size={16} weight="bold" />
-                <span>{showQris ? "Sembunyikan QRIS RT" : "Tampilkan Kode QRIS Kas RT"}</span>
-              </button>
-
-              {showQris && (
-                <div className="p-4 rounded-xl bg-white border border-sky-200 flex flex-col items-center gap-2 text-center">
-                  <div className="p-3 bg-white border-2 border-slate-800 rounded-xl shadow-sm">
-                    <img
-                      src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=LIMAN_PINTAR_KAS_RT_006_NOMINAL_${totalWajibTransfer}`}
-                      alt="QRIS Kas RT 006 LIMAN PINTAR"
-                      className="w-40 h-40 object-contain select-none"
-                    />
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="font-bold text-slate-900 text-xs">QRIS Kas RT 006 LIMAN PINTAR</span>
-                    <span className="text-xs text-slate-500">NMID: ID1029384756102</span>
-                    <span className="text-xs text-emerald-700 font-semibold mt-0.5">
-                      Mendukung BCA, Mandiri, BRI, BNI, GoPay, OVO, Dana, ShopeePay
-                    </span>
-                  </div>
-                </div>
               )}
             </div>
 
@@ -565,7 +545,7 @@ export function ModalBayarIuranSampah({
                   required
                   value={namaPengirim}
                   onChange={(e) => setNamaPengirim(e.target.value)}
-                  placeholder="Contoh: Budi Santoso"
+                  placeholder="Nama sesuai rekening pengirim"
                   className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-base sm:text-base focus:ring-[3px] focus:ring-brand-amber focus:border-brand-amber outline-none"
                 />
               </div>

@@ -595,7 +595,7 @@ export async function simpanPengaturanLingkunganAction(
       return { success: false, error: "Rekening sekunder harus diisi lengkap (bank, nomor angka, pemilik) atau dikosongkan seluruhnya." };
     }
     if (!waBendahara || !waKetua) {
-      return { success: false, error: "Nomor WhatsApp Bendahara dan Ketua RT wajib diisi (contoh: 6281234567890)." };
+      return { success: false, error: "Nomor WhatsApp Bendahara dan Ketua RT wajib diisi (diawali 62, tanpa spasi)." };
     }
 
     // Lewat sesi pengguna: RLS (is_keuangan) menegakkan otorisasi dan trigger database mencatat audit.

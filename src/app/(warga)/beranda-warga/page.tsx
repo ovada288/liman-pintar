@@ -109,23 +109,8 @@ export default function BerandaWargaPage() {
         if (!duesRes.error && allDues && allDues.length > 0) {
           setDuesList((allDues as unknown as IuranWarga[]) || []);
         } else {
-          // If no record exists yet, provide draft for current month
-          setDuesList([
-            {
-              id: "draft-" + profile.nomor_kk,
-              nomor_kk: profile.nomor_kk,
-              nama_kepala_keluarga: profile.nama_lengkap || "Warga",
-              blok_rumah: profile.alamat_blok || `RT ${profile.rt || "006"}`,
-              periode: currentPeriodName,
-              jenis_iuran: "Iuran Sampah",
-              nominal_pokok: 20000,
-              denda: 0,
-              nominal: 20000,
-              status: "belum_lunas",
-              created_at: new Date().toISOString(),
-              updated_at: new Date().toISOString(),
-            },
-          ]);
+          // Belum ada tagihan di database: jangan tampilkan tagihan buatan.
+          setDuesList([]);
         }
       } else {
         setDuesList([]);
@@ -492,7 +477,7 @@ export default function BerandaWargaPage() {
                     <span className="text-caption text-text-secondary tabular-nums">KK: {profile.nomor_kk}</span>
                   </div>
                   <p className="mt-1 text-display text-brand-green-dark tabular-nums">
-                    {formatRupiah(latestPaid?.nominal || 20000)}
+                    {formatRupiah(latestPaid?.nominal ?? 0)}
                   </p>
                 </div>
 
@@ -503,7 +488,7 @@ export default function BerandaWargaPage() {
                   </div>
                   <div className="flex items-center justify-between gap-3 py-3">
                     <dt className="text-text-secondary">Metode Pembayaran:</dt>
-                    <dd className="font-bold text-ink">{latestPaid?.metode_bayar || "Transfer Bank"}</dd>
+                    <dd className="font-bold text-ink">{latestPaid?.metode_bayar || "-"}</dd>
                   </div>
                   <div className="flex items-center justify-between gap-3 py-3">
                     <dt className="text-text-secondary">Tanggal Pelunasan:</dt>
@@ -519,30 +504,11 @@ export default function BerandaWargaPage() {
                   </div>
                 </dl>
 
+                {latestPaid && (
                 <button
                   type="button"
                   onClick={() => {
-                    const itemToOpen =
-                      latestPaid ||
-                      (paidBills.length > 0 ? paidBills[0] : null) ||
-                      (duesList.length > 0 ? duesList[0] : null) || {
-                        id: "KWT-" + (profile.nomor_kk || "KK"),
-                        nomor_kk: profile.nomor_kk || "3201010000000001",
-                        nama_kepala_keluarga: profile.nama_lengkap || "Warga Lingkungan",
-                        blok_rumah: profile.alamat_blok || `RT ${profile.rt || "006"}`,
-                        periode: currentPeriodName,
-                        jenis_iuran: "Iuran Kebersihan & Sampah Bulanan",
-                        nominal_pokok: 20000,
-                        denda: 0,
-                        nominal: 20000,
-                        total_bayar: 20000,
-                        status: "lunas",
-                        metode_bayar: "Transfer Bank",
-                        tanggal_bayar: new Date().toISOString(),
-                        created_at: new Date().toISOString(),
-                        updated_at: new Date().toISOString(),
-                      };
-                    setSelectedIuranForReceipt(itemToOpen);
+                    setSelectedIuranForReceipt(latestPaid);
                     setIsReceiptModalOpen(true);
                   }}
                   className={buttonClasses("primary", "md", "w-full")}
@@ -550,6 +516,7 @@ export default function BerandaWargaPage() {
                   <Icon name="download" size={20} />
                   <span>Unduh Kuitansi PDF (QR Code)</span>
                 </button>
+                )}
               </>
             )}
           </section>
