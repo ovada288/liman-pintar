@@ -8,25 +8,27 @@ RT 006 / RW 003, Desa Munjul · Diperiksa 10 Desember 2026
 
 | Pertanyaan | Jawaban |
 |---|---|
-| Apakah ada kegagalan saat diuji? | **Ya, di database yang sedang dipakai (live).** Kodenya sudah aman, tetapi aturan keamanan database belum dipasang. |
-| Apakah data warga bisa bocor **sekarang**? | **Ya.** Lihat bagian 2. Kebocoran tertutup setelah migrasi 005 dan 006 dijalankan. |
+| Apakah ada kegagalan saat diuji? | **Tidak lagi.** Migrasi keamanan 005, 006, dan 007 **sudah dipasang di database live** pada 10 Desember 2026. |
+| Apakah data warga bisa bocor sekarang? | **Celah yang ditemukan audit sudah tertutup.** Sudah diuji langsung di database live, lihat bagian 2. |
 | Apakah halaman sudah sesuai peran? | **Sudah, di kode terbaru.** Sebelumnya semua pengurus melihat hal yang sama. Lihat bagian 4. |
 | Apakah alur aplikasi jelas? | **Ya.** Setiap peran langsung diarahkan ke halaman yang tepat. Lihat bagian 5. |
 
-**Yang harus dilakukan pengurus (berurutan):**
+**Sudah dikerjakan:** migrasi 005 → 006 → 007 dijalankan di Supabase (`liman-pintar`). Data yang ada tidak diubah.
 
-1. Jalankan migrasi `005` lalu `006` di Supabase.
-2. Setelah itu, baru deploy kode terbaru.
-3. Di dashboard Supabase:
+**Yang masih harus dilakukan pengurus sendiri (tidak bisa dari sini):**
+
+1. Deploy kode terbaru dari branch ini. Kode lama memakai jalur yang sekarang ditutup, misalnya halaman verifikasi lama.
+2. Di dashboard Supabase → Authentication:
    - matikan pendaftaran akun bebas ("Allow new users to sign up");
    - nyalakan "Leaked password protection".
-4. Buat akun **Ketua RT**. Saat ini belum ada.
+3. Buat akun **Ketua RT**. Saat ini belum ada, jadi belum ada yang bisa mengesahkan surat.
+4. Periksa apakah baris di tabel live adalah data uji. Bila ya, hapus sebelum warga mulai memakai aplikasi.
 
 ---
 
-## 2. Celah di database live (belum diperbaiki, menunggu izin)
+## 2. Celah di database live (sudah ditutup 10 Desember 2026)
 
-Database live baru berisi migrasi 001–004. Migrasi keamanan 005 dan 006 belum dijalankan.
+Semula database live hanya berisi migrasi 001–004. Kini 005, 006, dan 007 sudah dipasang dan seluruh celah di bawah tertutup.
 
 | No | Celah | Siapa yang bisa | Data yang bocor / akibatnya | Ditutup oleh |
 |---|---|---|---|---|
@@ -48,7 +50,8 @@ Database live baru berisi migrasi 001–004. Migrasi keamanan 005 dan 006 belum 
 |---|---|---|
 | Seperti live sekarang (001–004) | **21 dari 22** | — |
 | Setelah 005 | 7 dari 22 (masalah peran, no. 9–11) | lancar |
-| **Setelah 005 + 006** | **0 dari 22** | **65 pemeriksaan lolos** |
+| Setelah 005 + 006 | 0 dari 22 | 65 pemeriksaan lolos |
+| **Setelah 005 + 006 + 007 (sama dengan live)** | **0 dari 22**, dan fungsi internal tertutup | **74 pemeriksaan lolos** |
 
 Alur normal yang dipastikan tetap jalan setelah 005 + 006:
 - warga membayar iuran dan mengajukan surat;
@@ -56,7 +59,20 @@ Alur normal yang dipastikan tetap jalan setelah 005 + 006:
 - sekretaris membaca data warga, menolak surat, dan menerbitkan pengumuman;
 - Ketua RT mengesahkan surat dan membuka kunci akun.
 
-Cara mengulang uji ini: `supabase/tests/pglite-harness.mjs`, fase `A`, `B`, `C`.
+Cara mengulang uji ini: `supabase/tests/pglite-harness.mjs`, fase `A`, `B`, `C`, `D`.
+
+### Bukti di database live (setelah dipasang)
+
+| Pemeriksaan | Hasil |
+|---|---|
+| Tamu tanpa login membaca tabel apa pun | **Ditolak** (0 hak akses, 0 aturan untuk tamu) |
+| Tamu memakai fungsi buka-kunci / cek login | **Ditolak**, hanya server |
+| Bendahara membaca data warga perorangan | **0 baris**; daftar KK untuk menagih tetap terbaca |
+| Warga membaca data | Hanya keluarganya sendiri dan profilnya sendiri |
+| Verifikasi dokumen publik | Berjalan; kode asal ditolak |
+| Peringatan Supabase Security Advisor | Dari 19 menjadi 1 yang perlu tindakan (Leaked password protection). Sisanya fungsi yang memang sengaja bisa dipanggil dan sudah memeriksa peran di dalamnya. |
+
+**Cadangan / pemulihan:** isi aturan sebelum perubahan sama dengan file migrasi 001–004 di repo. Bila perlu kembali, jalankan ulang definisi dari file itu, atau pakai backup harian Supabase.
 
 ---
 

@@ -15,11 +15,12 @@ import { PGlite } from "@electric-sql/pglite";
 import fs from "node:fs";
 
 const MIG = (process.env.MIGRATIONS_DIR || "./supabase/migrations").replace(/[\\/]?$/, "/");
-const phase = process.argv[2]; // "A" (001-004) | "B" (001-005) | "C" (001-006)
+const phase = process.argv[2]; // "A" (001-004) | "B" (001-005) | "C" (001-006) | "D" (001-007)
 const files = ["001_liman_pintar_production.sql", "002_iuran_sampah_and_payment_proof.sql",
   "003_security_hardening_and_operational_refinements.sql", "004_performance_indexes.sql"];
-if (phase === "B" || phase === "C") files.push("005_security_hardening_audit_fixes.sql");
-if (phase === "C") files.push("006_role_matrix_enforcement.sql");
+if (["B","C","D"].includes(phase)) files.push("005_security_hardening_audit_fixes.sql");
+if (phase === "C" || phase === "D") files.push("006_role_matrix_enforcement.sql");
+if (phase === "D") files.push("007_function_privileges.sql");
 // fase A: simulasikan kolom hasil perubahan manual di dashboard (drift) agar RPC verifikasi bisa jalan
 const DRIFT = `ALTER TABLE surat_pengantar ADD COLUMN IF NOT EXISTS kode_verifikasi varchar(64), ADD COLUMN IF NOT EXISTS rejection_reason text, ADD COLUMN IF NOT EXISTS qr_code_url text; ALTER TABLE iuran_warga ADD COLUMN IF NOT EXISTS kode_verifikasi varchar(64), ADD COLUMN IF NOT EXISTS verified_at timestamptz, ADD COLUMN IF NOT EXISTS verified_by uuid;`;
 
@@ -299,7 +300,7 @@ if (phase !== "A") {
   r = await as("authenticated", U.w1, `SELECT count(*)::int n FROM pengaturan_lingkungan`);
   ok("pengguna login tetap bisa baca pengaturan lingkungan", r.ok && r.rows[0].n === 1, r.ok ? "" : r.err);
 
-  if (phase === "C") {
+  if (phase === "C" || phase === "D") {
     r = await as("authenticated", U.sek, `SELECT count(*)::int n FROM warga`);
     ok("sekretaris tetap bisa membaca data warga", r.ok && r.rows[0].n >= 2, r.ok ? `${r.rows[0].n} baris` : r.err);
     r = await as("authenticated", U.sek, `INSERT INTO pengumuman (judul,isi,kategori) VALUES ('Rapat','rapat warga','Rapat') RETURNING id`);
@@ -324,5 +325,17 @@ if (phase !== "A") {
 }
 
 const bad = results.filter(([, v]) => v).length;
+if (phase === "D") {
+  console.log(`\n=== FASE D: hak eksekusi fungsi ===`);
+  const priv = async (role, fn) => (await db.query(`SELECT has_function_privilege('${role}', '${fn}', 'execute') x`)).rows[0].x;
+  for (const fn of ["public.fn_audit_row_change()", "public.handle_new_user()", "public.prevent_privilege_escalation()", "public.is_pengurus()", "public.is_keuangan()", "public.get_user_role()"])
+    check(`D anon EXECUTE ${fn}`, await priv("anon", fn));
+  check("D authenticated EXECUTE trigger fn_audit_row_change()", await priv("authenticated", "public.fn_audit_row_change()"));
+  const keep = await priv("authenticated", "public.is_pengurus()") && await priv("anon", "public.verify_document_by_code(text)");
+  check("D is_pengurus untuk authenticated & verifikasi publik untuk anon HILANG", !keep);
+  const v = await as("anon", null, `SELECT public.verify_document_by_code('abcdefgh') r`);
+  check("D anon tidak bisa memanggil verify_document_by_code", !v.ok, v.err);
+}
+
 console.log(`\nRingkasan fase ${phase}: ${phase === "A" ? bad + " eksploit berhasil dari " + results.length + " serangan" : bad + " masalah tersisa"}`);
 process.exit(phase !== "A" && bad > 0 ? 2 : 0);
