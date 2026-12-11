@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useDialogFocus } from "@/components/ui/Modal";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { SiLiman } from "@/components/ui/SiLiman";
 import {
   Wallet,
   ArrowUpRight,
@@ -29,7 +31,7 @@ import {
   Gear,
   DownloadSimple,
   WhatsappLogo,
-} from "@phosphor-icons/react";
+} from "@/components/ui/icons";
 import dynamic from "next/dynamic";
 import { formatRupiah, formatWhatsAppUrl, exportToCsv } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
@@ -108,6 +110,8 @@ export default function KasPage() {
 
   // Modal 1: Catat Transaksi Kas Umum & Iuran Bulanan
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const isModalOpenRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(isModalOpen, isModalOpenRef, () => setIsModalOpen(false));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
   const [formState, setFormState] = useState({
@@ -123,6 +127,8 @@ export default function KasPage() {
 
   // Modal 2: Buat Tagihan Iuran Bulanan
   const [isGenerateModalOpen, setIsGenerateModalOpen] = useState(false);
+  const isGenerateModalOpenRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(isGenerateModalOpen, isGenerateModalOpenRef, () => setIsGenerateModalOpen(false));
   const [isGenerating, setIsGenerating] = useState(false);
   const [generateError, setGenerateError] = useState<string | null>(null);
   const [generatePeriode, setGeneratePeriode] = useState(defaultPeriodeName);
@@ -130,6 +136,8 @@ export default function KasPage() {
 
   // Modal 3: Tandai Lunas Pembayaran Iuran
   const [isConfirmPaymentModalOpen, setIsConfirmPaymentModalOpen] = useState(false);
+  const isConfirmPaymentModalOpenRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(isConfirmPaymentModalOpen, isConfirmPaymentModalOpenRef, () => setIsConfirmPaymentModalOpen(false));
   const [isConfirmingPayment, setIsConfirmingPayment] = useState(false);
   const [confirmPaymentError, setConfirmPaymentError] = useState<string | null>(null);
   const [selectedIuranToPay, setSelectedIuranToPay] = useState<IuranWarga | null>(null);
@@ -634,7 +642,7 @@ export default function KasPage() {
           blok_rumah: item.blok_rumah,
           periods: [item.periode],
           iuran_ids: [item.id],
-          total_transfer: Number(item.total_transfer || item.nominal || 20000),
+          total_transfer: Number(item.total_transfer || item.nominal || 0),
           kode_unik: item.kode_unik,
           nama_pengirim: item.nama_pengirim || item.nama_kepala_keluarga,
           metode_bayar: item.metode_bayar || "Transfer Bank",
@@ -669,7 +677,7 @@ export default function KasPage() {
           blok_rumah: item.blok_rumah,
           periods: [item.periode],
           iuran_ids: [item.id],
-          total_transfer: Number(item.total_transfer || item.nominal || 20000),
+          total_transfer: Number(item.total_transfer || item.nominal || 0),
           kode_unik: item.kode_unik,
           nama_pengirim: item.nama_pengirim || item.nama_kepala_keluarga,
           metode_bayar: item.metode_bayar || "Transfer Bank",
@@ -760,7 +768,7 @@ export default function KasPage() {
       bill.nama_kepala_keluarga || bill.kepala_keluarga || "-",
       bill.blok_rumah,
       bill.periode,
-      bill.nominal_pokok ?? 25000,
+      bill.nominal_pokok ?? 0,
       bill.denda ?? 0,
       bill.nominal,
       bill.status,
@@ -809,17 +817,13 @@ export default function KasPage() {
       {/* 1. Page Header & Actions */}
       <section
         aria-labelledby="page-heading"
-        className="bg-white border border-[#E2E8F0] border-t-[3px] border-t-logo-sky rounded-xl p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+        className="bg-white border border-border-primary border-t-[3px] border-t-logo-sky rounded-xl p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
       >
         <div className="flex items-center gap-4">
-          <img
-            src="/mascot/mas-bayu.png"
-            alt="Maskot Mas Bayu - Kas RT"
-            className="hidden sm:block h-[72px] lg:h-[92px] w-auto object-contain drop-shadow-sm select-none pointer-events-none animate-mascot shrink-0"
-          />
+          <span className="hidden sm:block shrink-0"><SiLiman pose="melayani" width={88} /></span>
           <div className="flex flex-col gap-1 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-xs font-semibold">
+              <span className="inline-flex items-center px-3 py-1 rounded-badge bg-primary-container text-on-primary-container font-label text-xs font-semibold">
                 Transparansi Keuangan Lingkungan
               </span>
               <span className="font-label text-xs font-medium text-on-surface-secondary">
@@ -845,7 +849,7 @@ export default function KasPage() {
               type="button"
               onClick={fetchKasData}
               title="Muat ulang data"
-              className="inline-flex items-center justify-center w-11 h-11 rounded-md bg-white border border-[#E2E8F0] text-on-surface-secondary hover:text-primary transition-colors shrink-0"
+              className="inline-flex items-center justify-center w-11 h-11 rounded-md bg-white border border-border-primary text-on-surface-secondary hover:text-primary transition-colors shrink-0"
             >
               <ArrowsClockwise size={18} weight="bold" className={isLoading ? "animate-spin" : ""} />
             </button>
@@ -858,7 +862,7 @@ export default function KasPage() {
                   setGeneratePeriode(defaultPeriodeName);
                   setIsGenerateModalOpen(true);
                 }}
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded bg-[#0284C7] text-white hover:bg-[#0369A1] font-label text-sm font-semibold transition-colors whitespace-nowrap"
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded bg-brand-blue text-white hover:bg-brand-blue font-label text-sm font-semibold transition-colors whitespace-nowrap"
               >
                 <CalendarCheck size={18} weight="bold" className="shrink-0" />
                 <span>Buat Tagihan Bulanan</span>
@@ -866,7 +870,7 @@ export default function KasPage() {
             )}
           </div>
 
-          {isPengurus && (
+          {isBendaharaOrRT && (
             <button
               type="button"
               onClick={() => setIsModalOpen(true)}
@@ -922,7 +926,7 @@ export default function KasPage() {
               </p>
             </div>
           </div>
-          <span className="inline-flex items-center px-3 py-1 rounded-full bg-amber-200/80 text-amber-900 text-xs font-semibold shrink-0">
+          <span className="inline-flex items-center px-3 py-1 rounded-badge bg-amber-200/80 text-amber-900 text-xs font-semibold shrink-0">
             Menunggu Verifikasi
           </span>
         </div>
@@ -935,13 +939,13 @@ export default function KasPage() {
         </h2>
 
         {/* Total Saldo */}
-        <article className="bg-white border border-[#E2E8F0] rounded-xl p-5 flex flex-col justify-between gap-3">
+        <article className="bg-white border border-border-primary rounded-xl p-5 flex flex-col justify-between gap-3">
           <header className="flex items-center justify-between">
             <span className="font-label text-sm font-semibold text-on-surface-secondary">
               Total Saldo Kas Bersih
             </span>
-            <span className="inline-flex items-center justify-center bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-2.5">
-              <Wallet size={26} weight="duotone" className="text-[#0369A1]" />
+            <span className="inline-flex items-center justify-center bg-page-bg border border-border-primary rounded-xl p-2.5">
+              <Wallet size={26} weight="duotone" className="text-brand-blue-press" />
             </span>
           </header>
           <div>
@@ -950,20 +954,20 @@ export default function KasPage() {
             </p>
           </div>
           <div>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-xs font-semibold bg-primary-container text-primary">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-badge font-label text-xs font-semibold bg-primary-container text-brand-blue-press">
               Saldo Siap Pakai
             </span>
           </div>
         </article>
 
         {/* Pemasukan */}
-        <article className="bg-white border border-[#E2E8F0] rounded-xl p-5 flex flex-col justify-between gap-3">
+        <article className="bg-white border border-border-primary rounded-xl p-5 flex flex-col justify-between gap-3">
           <header className="flex items-center justify-between">
             <span className="font-label text-sm font-semibold text-on-surface-secondary">
               Total Penerimaan
             </span>
-            <span className="inline-flex items-center justify-center bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-2.5">
-              <ArrowDownLeft size={26} weight="bold" className="text-[#059669]" />
+            <span className="inline-flex items-center justify-center bg-page-bg border border-border-primary rounded-xl p-2.5">
+              <ArrowDownLeft size={26} weight="bold" className="text-brand-green-dark" />
             </span>
           </header>
           <div>
@@ -972,19 +976,19 @@ export default function KasPage() {
             </p>
           </div>
           <div>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-xs font-semibold bg-mint-container text-mint-text">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-badge font-label text-xs font-semibold bg-mint-container text-mint-text">
               Iuran & Sumbangan
             </span>
           </div>
         </article>
 
         {/* Pengeluaran */}
-        <article className="bg-white border border-[#E2E8F0] rounded-xl p-5 flex flex-col justify-between gap-3">
+        <article className="bg-white border border-border-primary rounded-xl p-5 flex flex-col justify-between gap-3">
           <header className="flex items-center justify-between">
             <span className="font-label text-sm font-semibold text-on-surface-secondary">
               Total Pengeluaran
             </span>
-            <span className="inline-flex items-center justify-center bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-2.5">
+            <span className="inline-flex items-center justify-center bg-page-bg border border-border-primary rounded-xl p-2.5">
               <ArrowUpRight size={26} weight="bold" className="text-rose-600" />
             </span>
           </header>
@@ -994,20 +998,20 @@ export default function KasPage() {
             </p>
           </div>
           <div>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-xs font-semibold bg-rose-50 text-expense-text">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-badge font-label text-xs font-semibold bg-rose-50 text-expense-text">
               Pemeliharaan & Fasilitas
             </span>
           </div>
         </article>
 
         {/* Capaian Iuran */}
-        <article className="bg-white border border-[#E2E8F0] rounded-xl p-5 flex flex-col justify-between gap-3">
+        <article className="bg-white border border-border-primary rounded-xl p-5 flex flex-col justify-between gap-3">
           <header className="flex items-center justify-between">
             <span className="font-label text-sm font-semibold text-on-surface-secondary">
               Capaian Iuran Warga
             </span>
-            <span className="inline-flex items-center justify-center bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-2.5">
-              <CheckCircle size={26} weight="duotone" className="text-[#D97706]" />
+            <span className="inline-flex items-center justify-center bg-page-bg border border-border-primary rounded-xl p-2.5">
+              <CheckCircle size={26} weight="duotone" className="text-brand-amber-dark" />
             </span>
           </header>
           <div>
@@ -1016,7 +1020,7 @@ export default function KasPage() {
             </p>
           </div>
           <div>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-xs font-semibold bg-sunshine-container text-sunshine-text">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-badge font-label text-xs font-semibold bg-sunshine-container text-sunshine-text">
               {lunasCount} dari {totalIuranCount || 0} KK Lunas
             </span>
           </div>
@@ -1025,13 +1029,13 @@ export default function KasPage() {
 
       {/* 3. Dual-Section Workspace Tabs (Visible strictly to Bendahara & Ketua RT) */}
       {isBendaharaOrRT && (
-        <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-2 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-2 border-b border-border-primary pb-2 overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => setActiveTab("kas_umum")}
-            className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 sm:gap-2 min-h-[40px] sm:min-h-[42px] px-3 sm:px-4 py-2 rounded-lg font-label text-xs sm:text-sm font-semibold transition-all ${
+            className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 sm:gap-2 min-h-[44px] sm:min-h-[44px] px-3 sm:px-4 py-2 rounded-lg font-label text-xs sm:text-sm font-semibold transition-all ${
               activeTab === "kas_umum"
-                ? "bg-[#F0F9FF] text-[#0369A1] border border-sky-300 shadow-sm"
+                ? "bg-brand-blue-tint text-brand-blue-press border border-sky-300 shadow-sm"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
             }`}
           >
@@ -1043,7 +1047,7 @@ export default function KasPage() {
           <button
             type="button"
             onClick={() => setActiveTab("verifikasi_iuran")}
-            className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 sm:gap-2 min-h-[40px] sm:min-h-[42px] px-3 sm:px-4 py-2 rounded-lg font-label text-xs sm:text-sm font-semibold transition-all relative ${
+            className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 sm:gap-2 min-h-[44px] sm:min-h-[44px] px-3 sm:px-4 py-2 rounded-lg font-label text-xs sm:text-sm font-semibold transition-all relative ${
               activeTab === "verifikasi_iuran"
                 ? "bg-amber-50 text-amber-900 border border-amber-300 shadow-sm"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
@@ -1053,7 +1057,7 @@ export default function KasPage() {
             <span className="sm:hidden">Verifikasi</span>
             <span className="hidden sm:inline">Verifikasi Pembayaran Iuran Sampah</span>
             {pendingVerifications.length > 0 && (
-              <span className="ml-0.5 px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] sm:text-[11px] font-bold">
+              <span className="ml-0.5 px-1.5 sm:px-2 py-0.5 rounded-badge bg-brand-amber text-ink text-xs sm:text-xs font-bold">
                 {pendingVerifications.length}
                 <span className="hidden sm:inline"> Menunggu</span>
               </span>
@@ -1063,9 +1067,9 @@ export default function KasPage() {
           <button
             type="button"
             onClick={() => setActiveTab("iuran_kk")}
-            className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 sm:gap-2 min-h-[40px] sm:min-h-[42px] px-3 sm:px-4 py-2 rounded-lg font-label text-xs sm:text-sm font-semibold transition-all relative ${
+            className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 sm:gap-2 min-h-[44px] sm:min-h-[44px] px-3 sm:px-4 py-2 rounded-lg font-label text-xs sm:text-sm font-semibold transition-all relative ${
               activeTab === "iuran_kk"
-                ? "bg-[#ECFDF5] text-[#059669] border border-emerald-300 shadow-sm"
+                ? "bg-brand-green-tint text-brand-green-dark border border-emerald-300 shadow-sm"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
             }`}
           >
@@ -1073,7 +1077,7 @@ export default function KasPage() {
             <span className="sm:hidden">Tagihan KK</span>
             <span className="hidden sm:inline">Tagihan Iuran Warga (Per KK)</span>
             {unpaidCount > 0 && (
-              <span className="ml-0.5 px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] sm:text-[11px] font-bold border border-amber-300">
+              <span className="ml-0.5 px-1.5 sm:px-2 py-0.5 rounded-badge bg-amber-100 text-amber-800 text-xs sm:text-xs font-bold border border-amber-300">
                 {unpaidCount}
                 <span className="hidden sm:inline"> Belum Lunas</span>
               </span>
@@ -1083,7 +1087,7 @@ export default function KasPage() {
           <button
             type="button"
             onClick={() => setActiveTab("pengaturan")}
-            className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 sm:gap-2 min-h-[40px] sm:min-h-[42px] px-3 sm:px-4 py-2 rounded-lg font-label text-xs sm:text-sm font-semibold transition-all ${
+            className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 sm:gap-2 min-h-[44px] sm:min-h-[44px] px-3 sm:px-4 py-2 rounded-lg font-label text-xs sm:text-sm font-semibold transition-all ${
               activeTab === "pengaturan"
                 ? "bg-slate-100 text-slate-900 border border-slate-400 shadow-sm"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
@@ -1102,7 +1106,7 @@ export default function KasPage() {
       {(!isBendaharaOrRT || activeTab === "kas_umum") && (
         <div className="flex flex-col gap-4">
           {/* Search & Filter Bar */}
-          <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="bg-white border border-border-primary rounded-xl p-4 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div className="relative flex-1 lg:max-w-md w-full">
               <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-on-surface-secondary">
                 <MagnifyingGlass size={16} weight="bold" />
@@ -1112,7 +1116,7 @@ export default function KasPage() {
                 placeholder="Cari transaksi kas..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full min-h-[44px] pl-10 pr-4 rounded-md bg-surface-snow border border-border-input font-body text-sm text-on-surface placeholder:text-on-surface-secondary focus:bg-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                className="w-full min-h-[52px] pl-10 pr-4 rounded-md bg-white border border-border-input font-body text-base text-on-surface placeholder:text-on-surface-secondary focus:border-brand-amber focus:outline-none focus:ring-[3px] focus:ring-brand-amber"
               />
             </div>
 
@@ -1132,7 +1136,7 @@ export default function KasPage() {
                       key={t.id}
                       type="button"
                       onClick={() => setFilterType(t.id as any)}
-                      className={`shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-full font-label text-xs font-semibold transition-all whitespace-nowrap ${
+                      className={`shrink-0 min-h-[44px] px-3.5 py-1.5 rounded-badge font-label text-xs font-semibold transition-all whitespace-nowrap ${
                         filterType === t.id
                           ? "bg-primary text-on-primary"
                           : "bg-surface-snow text-on-surface-secondary hover:text-on-surface border border-border-hairline"
@@ -1147,7 +1151,7 @@ export default function KasPage() {
               <button
                 type="button"
                 onClick={handleExportKasCsv}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-lg bg-white border border-[#E2E8F0] text-slate-700 hover:bg-slate-50 text-xs font-semibold shadow-sm transition-colors shrink-0"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-lg bg-white border border-border-primary text-slate-700 hover:bg-slate-50 text-xs font-semibold shadow-sm transition-colors shrink-0"
                 title="Unduh seluruh data buku kas umum ke file spreadsheet CSV"
               >
                 <DownloadSimple size={15} weight="bold" />
@@ -1163,11 +1167,11 @@ export default function KasPage() {
             </h2>
 
             {isLoading ? (
-              <div className="bg-white border border-[#E2E8F0] rounded-xl p-10 text-center text-on-surface-secondary text-sm shadow-sm">
+              <div className="bg-white border border-border-primary rounded-xl p-10 text-center text-on-surface-secondary text-sm shadow-sm">
                 Memuat buku kas umum...
               </div>
             ) : filteredKas.length === 0 ? (
-              <div className="bg-white border border-[#E2E8F0] rounded-xl p-10 sm:p-12 text-center flex flex-col items-center justify-center gap-2 text-on-surface-secondary shadow-sm">
+              <div className="bg-white border border-border-primary rounded-xl p-10 sm:p-12 text-center flex flex-col items-center justify-center gap-2 text-on-surface-secondary shadow-sm">
                 <Wallet size={40} weight="duotone" className="text-on-surface-secondary/40" />
                 <p className="font-semibold text-base text-on-surface">
                   Belum Ada Transaksi Kas
@@ -1183,15 +1187,15 @@ export default function KasPage() {
                   {filteredKas.map((tx) => (
                     <article
                       key={tx.id}
-                      className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col gap-2.5 shadow-sm"
+                      className="bg-white border border-border-primary rounded-xl p-4 flex flex-col gap-2.5 shadow-sm"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="inline-flex px-2 py-0.5 rounded text-[11px] font-semibold bg-surface-snow border border-border-hairline text-on-surface">
+                          <span className="inline-flex px-2 py-0.5 rounded text-xs font-semibold bg-surface-snow border border-border-hairline text-on-surface">
                             {tx.kategori}
                           </span>
                           <span
-                            className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold capitalize ${
+                            className={`inline-flex px-2 py-0.5 rounded-badge text-xs font-semibold capitalize ${
                               tx.tipe === "masuk"
                                 ? "bg-mint-container text-mint-text border border-logo-mint/20"
                                 : "bg-rose-50 text-expense-text border border-rose-200"
@@ -1200,7 +1204,7 @@ export default function KasPage() {
                             {tx.tipe === "masuk" ? "Pemasukan" : "Pengeluaran"}
                           </span>
                         </div>
-                        <span className="text-[11px] text-on-surface-secondary whitespace-nowrap">
+                        <span className="text-xs text-on-surface-secondary whitespace-nowrap">
                           {new Date(tx.tanggal).toLocaleDateString("id-ID", {
                             day: "numeric",
                             month: "short",
@@ -1214,7 +1218,7 @@ export default function KasPage() {
                       </p>
 
                       <div className="pt-2 border-t border-border-hairline flex items-center justify-between">
-                        <span className="text-[11px] text-on-surface-secondary">Nominal Transaksi</span>
+                        <span className="text-xs text-on-surface-secondary">Nominal Transaksi</span>
                         <span
                           className={`font-headline font-bold tabular-nums text-sm ${
                             tx.tipe === "masuk" ? "text-mint-text" : "text-expense-text"
@@ -1229,16 +1233,16 @@ export default function KasPage() {
                 </div>
 
                 {/* Desktop Table */}
-                <div className="hidden md:block bg-white border border-[#E2E8F0] rounded-xl overflow-hidden shadow-sm">
+                <div className="hidden md:block bg-white border border-border-primary rounded-xl overflow-hidden shadow-sm">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
                         <tr className="bg-surface-snow border-b border-border-hairline font-label text-on-surface-secondary font-semibold">
-                          <th className="py-3.5 px-4 whitespace-nowrap">Tanggal</th>
-                          <th className="py-3.5 px-4 whitespace-nowrap">Kategori</th>
-                          <th className="py-3.5 px-4">Uraian / Keterangan</th>
-                          <th className="py-3.5 px-4 whitespace-nowrap">Tipe</th>
-                          <th className="py-3.5 px-4 text-right whitespace-nowrap">Nominal</th>
+                          <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Tanggal</th>
+                          <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Kategori</th>
+                          <th scope="col" className="py-3.5 px-4">Uraian / Keterangan</th>
+                          <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Tipe</th>
+                          <th scope="col" className="py-3.5 px-4 text-right whitespace-nowrap">Nominal</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border-hairline">
@@ -1252,7 +1256,7 @@ export default function KasPage() {
                               })}
                             </td>
                             <td className="py-3.5 px-4 whitespace-nowrap">
-                              <span className="inline-flex px-2 py-0.5 rounded text-[11px] font-semibold bg-surface-snow border border-border-hairline text-on-surface">
+                              <span className="inline-flex px-2 py-0.5 rounded text-xs font-semibold bg-surface-snow border border-border-hairline text-on-surface">
                                 {tx.kategori}
                               </span>
                             </td>
@@ -1261,7 +1265,7 @@ export default function KasPage() {
                             </td>
                             <td className="py-3.5 px-4 whitespace-nowrap">
                               <span
-                                className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold capitalize ${
+                                className={`inline-flex px-2 py-0.5 rounded-badge text-xs font-semibold capitalize ${
                                   tx.tipe === "masuk"
                                     ? "bg-mint-container text-mint-text border border-logo-mint/20"
                                     : "bg-rose-50 text-expense-text border border-rose-200"
@@ -1296,21 +1300,21 @@ export default function KasPage() {
       {isBendaharaOrRT && activeTab === "verifikasi_iuran" && (
         <div className="flex flex-col gap-4">
           {/* Sub-Tabs & Search Filter Bar */}
-          <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+          <div className="bg-white border border-border-primary rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
             <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
               <button
                 type="button"
                 onClick={() => setVerificationSubTab("pending")}
-                className={`shrink-0 whitespace-nowrap min-h-[38px] px-3.5 py-1.5 rounded-lg font-label text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all ${
+                className={`shrink-0 whitespace-nowrap min-h-[44px] px-3.5 py-1.5 rounded-lg font-label text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all ${
                   verificationSubTab === "pending"
-                    ? "bg-[#0369A1] text-white shadow-sm"
-                    : "bg-[#F8FAFC] text-slate-600 hover:text-slate-900 border border-[#E2E8F0]"
+                    ? "bg-brand-blue text-white shadow-sm"
+                    : "bg-page-bg text-slate-600 hover:text-slate-900 border border-border-primary"
                 }`}
               >
                 <span>Menunggu Verifikasi</span>
                 {pendingVerifications.length > 0 && (
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                    className={`px-2 py-0.5 rounded-badge text-xs font-bold ${
                       verificationSubTab === "pending"
                         ? "bg-white text-sky-800"
                         : "bg-amber-100 text-amber-800"
@@ -1324,10 +1328,10 @@ export default function KasPage() {
               <button
                 type="button"
                 onClick={() => setVerificationSubTab("history")}
-                className={`shrink-0 whitespace-nowrap min-h-[38px] px-3.5 py-1.5 rounded-lg font-label text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all ${
+                className={`shrink-0 whitespace-nowrap min-h-[44px] px-3.5 py-1.5 rounded-lg font-label text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all ${
                   verificationSubTab === "history"
-                    ? "bg-[#0369A1] text-white shadow-sm"
-                    : "bg-[#F8FAFC] text-slate-600 hover:text-slate-900 border border-[#E2E8F0]"
+                    ? "bg-brand-blue text-white shadow-sm"
+                    : "bg-page-bg text-slate-600 hover:text-slate-900 border border-border-primary"
                 }`}
               >
                 <span>Riwayat ({historyVerifications.length})</span>
@@ -1343,7 +1347,7 @@ export default function KasPage() {
                 placeholder="Cari KK, pengirim, kode..."
                 value={verificationSearchTerm}
                 onChange={(e) => setVerificationSearchTerm(e.target.value)}
-                className="w-full min-h-[40px] pl-10 pr-4 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] font-body text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#0369A1] focus:outline-none"
+                className="w-full min-h-[52px] pl-10 pr-4 rounded-md bg-white border border-border-interactive font-body text-base text-slate-800 placeholder:text-slate-400 focus:border-brand-amber focus:outline-none"
               />
             </div>
           </div>
@@ -1363,8 +1367,8 @@ export default function KasPage() {
 
               if (filteredPending.length === 0) {
                 return (
-                  <div className="bg-white border border-[#E2E8F0] rounded-xl p-10 text-center flex flex-col items-center justify-center gap-3 text-slate-500 shadow-sm">
-                    <div className="w-14 h-14 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <div className="bg-white border border-border-primary rounded-xl p-10 text-center flex flex-col items-center justify-center gap-3 text-slate-500 shadow-sm">
+                    <div className="w-14 h-14 rounded-control bg-emerald-50 text-emerald-600 flex items-center justify-center">
                       <CheckCircle size={32} weight="duotone" />
                     </div>
                     <h3 className="font-headline text-base font-bold text-slate-800">
@@ -1386,44 +1390,44 @@ export default function KasPage() {
                     {filteredPending.map((sub, idx) => (
                       <article
                         key={idx}
-                        className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col gap-3 shadow-sm"
+                        className="bg-white border border-border-primary rounded-xl p-4 flex flex-col gap-3 shadow-sm"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <h3 className="font-headline font-bold text-sm text-slate-900 break-words">
                               {sub.nama_kepala_keluarga}
                             </h3>
-                            <span className="font-mono text-[11px] text-slate-500 block">
+                            <span className="font-mono text-xs text-slate-500 block">
                               KK: {sub.nomor_kk}
                             </span>
-                            <span className="text-[11px] text-slate-400 block">
+                            <span className="text-xs text-slate-400 block">
                               {sub.blok_rumah}
                             </span>
                           </div>
-                          <span className="inline-flex items-center px-2 py-0.5 rounded bg-sky-100 text-sky-900 font-mono text-[11px] font-bold shrink-0">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded bg-sky-100 text-sky-900 font-mono text-xs font-bold shrink-0">
                             Kode: {sub.kode_unik || "—"}
                           </span>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-2 p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs">
+                        <div className="grid grid-cols-2 gap-2 p-2.5 rounded-lg bg-page-bg border border-border-primary text-xs">
                           <div>
-                            <span className="text-[11px] text-slate-500 block">Periode Dibayar</span>
+                            <span className="text-xs text-slate-500 block">Periode Dibayar</span>
                             <strong className="font-semibold text-sky-800 break-words">
                               {sub.periods.join(", ")} ({sub.periods.length} Bln)
                             </strong>
                           </div>
                           <div className="text-right">
-                            <span className="text-[11px] text-slate-500 block">Total Ditransfer</span>
-                            <strong className="font-extrabold text-[#0369A1] font-headline text-sm tabular-nums">
+                            <span className="text-xs text-slate-500 block">Total Ditransfer</span>
+                            <strong className="font-extrabold text-brand-blue-press font-headline text-sm tabular-nums">
                               {formatRupiah(sub.total_transfer)}
                             </strong>
                           </div>
                           <div>
-                            <span className="text-[11px] text-slate-500 block">Pengirim ({sub.metode_bayar})</span>
+                            <span className="text-xs text-slate-500 block">Pengirim ({sub.metode_bayar})</span>
                             <span className="font-medium text-slate-800">{sub.nama_pengirim}</span>
                           </div>
                           <div className="text-right">
-                            <span className="text-[11px] text-slate-500 block">Waktu Ajuan</span>
+                            <span className="text-xs text-slate-500 block">Waktu Ajuan</span>
                             <span className="text-slate-600">
                               {sub.updated_at
                                 ? new Date(sub.updated_at).toLocaleDateString("id-ID", {
@@ -1438,12 +1442,12 @@ export default function KasPage() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           <a
                             href={formatWhatsAppUrl(
-                              pengaturanData?.no_wa_bendahara || "6281234567890",
+                              "", // pilih kontak warga di WhatsApp; jangan kirim ke nomor bendahara/contoh
                               `Halo Bapak/Ibu ${sub.nama_kepala_keluarga}, kami dari Pengurus RT 006 / RW 003 Desa Munjul mengonfirmasi bukti pembayaran iuran KK ${sub.nomor_kk} periode ${sub.periods.join(', ')} sebesar ${formatRupiah(sub.total_transfer)}. Terima kasih.`
                             )}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="w-full inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition-colors"
+                            className="w-full inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition-colors"
                           >
                             <WhatsappLogo size={16} weight="fill" />
                             <span>Hubungi WA</span>
@@ -1452,7 +1456,7 @@ export default function KasPage() {
                           <button
                             type="button"
                             onClick={() => setSelectedSubmissionForLightbox(sub)}
-                            className="w-full inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold shadow-sm transition-all active:scale-[0.98]"
+                            className="w-full inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg bg-brand-blue hover:bg-brand-blue text-white text-xs font-bold shadow-sm transition-all active:scale-[0.98]"
                           >
                             <Eye size={16} weight="bold" />
                             <span>Lihat Bukti Transfer</span>
@@ -1463,30 +1467,30 @@ export default function KasPage() {
                   </div>
 
                   {/* Desktop Table */}
-                  <div className="hidden md:block bg-white border border-[#E2E8F0] rounded-xl overflow-hidden shadow-sm">
+                  <div className="hidden md:block bg-white border border-border-primary rounded-xl overflow-hidden shadow-sm">
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead>
-                          <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-slate-600 font-label uppercase text-[11px] tracking-wider">
-                            <th className="py-3 px-4 font-semibold">Kepala Keluarga / KK</th>
-                            <th className="py-3 px-4 font-semibold">Periode Dibayar</th>
-                            <th className="py-3 px-4 font-semibold">Total Ditransfer & Kode</th>
-                            <th className="py-3 px-4 font-semibold">Nama Pengirim & Metode</th>
-                            <th className="py-3 px-4 font-semibold">Waktu Pengajuan</th>
-                            <th className="py-3 px-4 font-semibold text-right">Aksi</th>
+                          <tr className="border-b border-border-primary bg-page-bg text-slate-600 font-label text-xs">
+                            <th scope="col" className="py-3 px-4 font-semibold">Kepala Keluarga / KK</th>
+                            <th scope="col" className="py-3 px-4 font-semibold">Periode Dibayar</th>
+                            <th scope="col" className="py-3 px-4 font-semibold">Total Ditransfer & Kode</th>
+                            <th scope="col" className="py-3 px-4 font-semibold">Nama Pengirim & Metode</th>
+                            <th scope="col" className="py-3 px-4 font-semibold">Waktu Pengajuan</th>
+                            <th scope="col" className="py-3 px-4 font-semibold text-right">Aksi</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#E2E8F0] font-body">
+                        <tbody className="divide-y divide-border-primary font-body">
                           {filteredPending.map((sub, idx) => (
                             <tr key={idx} className="hover:bg-slate-50/80 transition-colors">
                               <td className="py-3 px-4">
                                 <span className="font-bold text-slate-900 block">
                                   {sub.nama_kepala_keluarga}
                                 </span>
-                                <span className="font-mono text-[11px] text-slate-500 block">
+                                <span className="font-mono text-xs text-slate-500 block">
                                   KK: {sub.nomor_kk}
                                 </span>
-                                <span className="text-[11px] text-slate-400 block">
+                                <span className="text-xs text-slate-400 block">
                                   {sub.blok_rumah}
                                 </span>
                               </td>
@@ -1495,16 +1499,16 @@ export default function KasPage() {
                                 <span className="font-semibold text-sky-800 block">
                                   {sub.periods.join(", ")}
                                 </span>
-                                <span className="text-[11px] text-slate-500">
+                                <span className="text-xs text-slate-500">
                                   {sub.periods.length} Bulan
                                 </span>
                               </td>
 
                               <td className="py-3 px-4">
-                                <span className="font-extrabold text-[#0369A1] font-headline text-sm block tabular-nums">
+                                <span className="font-extrabold text-brand-blue-press font-headline text-sm block tabular-nums">
                                   {formatRupiah(sub.total_transfer)}
                                 </span>
-                                <span className="inline-flex items-center px-2 py-0.5 rounded bg-sky-100 text-sky-900 font-mono text-[11px] font-bold">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded bg-sky-100 text-sky-900 font-mono text-xs font-bold">
                                   Kode: {sub.kode_unik || "—"}
                                 </span>
                               </td>
@@ -1513,7 +1517,7 @@ export default function KasPage() {
                                 <span className="font-medium text-slate-800 block">
                                   {sub.nama_pengirim}
                                 </span>
-                                <span className="text-[11px] text-slate-500">
+                                <span className="text-xs text-slate-500">
                                   {sub.metode_bayar}
                                 </span>
                               </td>
@@ -1534,12 +1538,12 @@ export default function KasPage() {
                                 <div className="inline-flex items-center gap-1.5 justify-end">
                                   <a
                                     href={formatWhatsAppUrl(
-                                      pengaturanData?.no_wa_bendahara || "6281234567890",
+                                      "", // pilih kontak warga di WhatsApp; jangan kirim ke nomor bendahara/contoh
                                       `Halo Bapak/Ibu ${sub.nama_kepala_keluarga}, kami dari Pengurus RT 006 / RW 003 Desa Munjul mengonfirmasi bukti pembayaran iuran KK ${sub.nomor_kk} periode ${sub.periods.join(', ')} sebesar ${formatRupiah(sub.total_transfer)}. Terima kasih.`
                                     )}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 min-h-[38px] px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition-colors"
+                                    className="inline-flex items-center gap-1 min-h-[44px] px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition-colors"
                                     title="Hubungi Warga via WhatsApp"
                                   >
                                     <WhatsappLogo size={16} weight="fill" />
@@ -1549,7 +1553,7 @@ export default function KasPage() {
                                   <button
                                     type="button"
                                     onClick={() => setSelectedSubmissionForLightbox(sub)}
-                                    className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold shadow-sm transition-all active:scale-[0.98]"
+                                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-lg bg-brand-blue hover:bg-brand-blue text-white text-xs font-bold shadow-sm transition-all active:scale-[0.98]"
                                   >
                                     <Eye size={16} weight="bold" />
                                     <span>Lihat Bukti Transfer</span>
@@ -1579,7 +1583,7 @@ export default function KasPage() {
 
               if (filteredHistory.length === 0) {
                 return (
-                  <div className="bg-white border border-[#E2E8F0] rounded-xl p-10 text-center flex flex-col items-center justify-center gap-2 text-slate-500 shadow-sm">
+                  <div className="bg-white border border-border-primary rounded-xl p-10 text-center flex flex-col items-center justify-center gap-2 text-slate-500 shadow-sm">
                     <Receipt size={36} weight="duotone" className="text-slate-300" />
                     <p className="font-semibold text-sm text-slate-700">
                       Belum Ada Riwayat Verifikasi
@@ -1602,19 +1606,19 @@ export default function KasPage() {
                       return (
                         <article
                           key={idx}
-                          className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col gap-2.5 shadow-sm"
+                          className="bg-white border border-border-primary rounded-xl p-4 flex flex-col gap-2.5 shadow-sm"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
                               <h3 className="font-headline font-bold text-sm text-slate-900 break-words">
                                 {sub.nama_kepala_keluarga}
                               </h3>
-                              <span className="font-mono text-[11px] text-slate-500 block">
+                              <span className="font-mono text-xs text-slate-500 block">
                                 KK: {sub.nomor_kk}
                               </span>
                             </div>
                             <span
-                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold capitalize shrink-0 ${
+                              className={`inline-flex items-center px-2.5 py-0.5 rounded-badge text-xs font-bold capitalize shrink-0 ${
                                 isLunas
                                   ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
                                   : "bg-rose-100 text-rose-800 border border-rose-300"
@@ -1624,13 +1628,13 @@ export default function KasPage() {
                             </span>
                           </div>
 
-                          <div className="grid grid-cols-2 gap-2 text-xs bg-[#F8FAFC] p-2.5 rounded-lg border border-[#E2E8F0]">
+                          <div className="grid grid-cols-2 gap-2 text-xs bg-page-bg p-2.5 rounded-lg border border-border-primary">
                             <div>
-                              <span className="text-[11px] text-slate-500 block">Periode</span>
+                              <span className="text-xs text-slate-500 block">Periode</span>
                               <span className="font-medium text-slate-800">{sub.periods.join(", ")}</span>
                             </div>
                             <div className="text-right">
-                              <span className="text-[11px] text-slate-500 block">Nominal</span>
+                              <span className="text-xs text-slate-500 block">Nominal</span>
                               <strong className="font-bold text-slate-900 tabular-nums">
                                 {formatRupiah(sub.total_transfer)}
                               </strong>
@@ -1651,7 +1655,7 @@ export default function KasPage() {
                             <button
                               type="button"
                               onClick={() => setSelectedSubmissionForLightbox(sub)}
-                              className="w-full min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"
+                              className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"
                             >
                               <Eye size={14} weight="bold" />
                               <span>Lihat Bukti Transfer</span>
@@ -1663,20 +1667,20 @@ export default function KasPage() {
                   </div>
 
                   {/* Desktop Table */}
-                  <div className="hidden md:block bg-white border border-[#E2E8F0] rounded-xl overflow-hidden shadow-sm">
+                  <div className="hidden md:block bg-white border border-border-primary rounded-xl overflow-hidden shadow-sm">
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead>
-                          <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-slate-600 font-label uppercase text-[11px] tracking-wider">
-                            <th className="py-3 px-4 font-semibold">Kepala Keluarga / KK</th>
-                            <th className="py-3 px-4 font-semibold">Periode</th>
-                            <th className="py-3 px-4 font-semibold">Nominal & Kode</th>
-                            <th className="py-3 px-4 font-semibold">Status</th>
-                            <th className="py-3 px-4 font-semibold">Catatan / Detail</th>
-                            <th className="py-3 px-4 font-semibold text-right">Bukti</th>
+                          <tr className="border-b border-border-primary bg-page-bg text-slate-600 font-label text-xs">
+                            <th scope="col" className="py-3 px-4 font-semibold">Kepala Keluarga / KK</th>
+                            <th scope="col" className="py-3 px-4 font-semibold">Periode</th>
+                            <th scope="col" className="py-3 px-4 font-semibold">Nominal & Kode</th>
+                            <th scope="col" className="py-3 px-4 font-semibold">Status</th>
+                            <th scope="col" className="py-3 px-4 font-semibold">Catatan / Detail</th>
+                            <th scope="col" className="py-3 px-4 font-semibold text-right">Bukti</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#E2E8F0] font-body">
+                        <tbody className="divide-y divide-border-primary font-body">
                           {filteredHistory.map((sub, idx) => {
                             const isLunas = ["lunas", "Lunas"].includes(sub.status);
                             return (
@@ -1685,7 +1689,7 @@ export default function KasPage() {
                                   <span className="font-bold text-slate-900 block">
                                     {sub.nama_kepala_keluarga}
                                   </span>
-                                  <span className="font-mono text-[11px] text-slate-500">
+                                  <span className="font-mono text-xs text-slate-500">
                                     KK: {sub.nomor_kk}
                                   </span>
                                 </td>
@@ -1695,14 +1699,14 @@ export default function KasPage() {
                                 <td className="py-3 px-4 font-bold tabular-nums">
                                   {formatRupiah(sub.total_transfer)}
                                   {sub.kode_unik && (
-                                    <span className="block text-[10px] font-mono text-slate-400">
+                                    <span className="block text-xs font-mono text-slate-400">
                                       Kode: {sub.kode_unik}
                                     </span>
                                   )}
                                 </td>
                                 <td className="py-3 px-4">
                                   <span
-                                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold capitalize ${
+                                    className={`inline-flex items-center px-2.5 py-0.5 rounded-badge text-xs font-bold capitalize ${
                                       isLunas
                                         ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
                                         : "bg-rose-100 text-rose-800 border border-rose-300"
@@ -1756,7 +1760,7 @@ export default function KasPage() {
       {isBendaharaOrRT && activeTab === "iuran_kk" && (
         <div className="flex flex-col gap-4">
           {/* Action & Filter Bar */}
-          <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col gap-4 shadow-sm">
+          <div className="bg-white border border-border-primary rounded-xl p-4 flex flex-col gap-4 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full">
               <div className="relative flex-1 sm:max-w-sm">
                 <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400">
@@ -1767,7 +1771,7 @@ export default function KasPage() {
                   placeholder="Cari KK, nama, atau blok..."
                   value={iuranSearchTerm}
                   onChange={(e) => setIuranSearchTerm(e.target.value)}
-                  className="w-full min-h-[42px] pl-10 pr-4 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] font-body text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#0369A1] focus:outline-none focus:ring-2 focus:ring-[#0369A1]/20"
+                  className="w-full min-h-[52px] pl-10 pr-4 rounded-md bg-white border border-border-interactive font-body text-base sm:text-base text-slate-800 placeholder:text-slate-400 focus:border-brand-amber focus:outline-none focus:ring-[3px] focus:ring-brand-amber"
                 />
               </div>
 
@@ -1779,7 +1783,7 @@ export default function KasPage() {
                 <select
                   value={iuranPeriodeFilter}
                   onChange={(e) => setIuranPeriodeFilter(e.target.value)}
-                  className="flex-1 sm:flex-initial min-h-[42px] px-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] font-body text-xs text-slate-800 font-medium focus:bg-white focus:border-[#0369A1] focus:outline-none"
+                  className="flex-1 sm:flex-initial min-h-[52px] px-3 rounded-md bg-white border border-border-interactive font-body text-base text-slate-800 font-medium focus:border-brand-amber focus:outline-none"
                 >
                   <option value="all">Semua Periode</option>
                   {uniquePeriods.map((p) => (
@@ -1807,10 +1811,10 @@ export default function KasPage() {
                       key={s.id}
                       type="button"
                       onClick={() => setIuranStatusFilter(s.id as any)}
-                      className={`shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-full font-label text-xs font-semibold transition-all whitespace-nowrap ${
+                      className={`shrink-0 min-h-[44px] px-3.5 py-1.5 rounded-badge font-label text-xs font-semibold transition-all whitespace-nowrap ${
                         iuranStatusFilter === s.id
-                          ? "bg-[#0284C7] text-white shadow-sm"
-                          : "bg-[#F8FAFC] text-slate-600 hover:text-slate-900 border border-[#E2E8F0]"
+                          ? "bg-brand-blue text-white shadow-sm"
+                          : "bg-page-bg text-slate-600 hover:text-slate-900 border border-border-primary"
                       }`}
                     >
                       {s.label}
@@ -1823,7 +1827,7 @@ export default function KasPage() {
                 <button
                   type="button"
                   onClick={handleExportIuranCsv}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-md bg-white border border-[#CBD5E1] text-slate-700 hover:bg-slate-50 font-label text-xs font-semibold shadow-sm transition-colors shrink-0"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-md bg-white border border-border-interactive text-slate-700 hover:bg-slate-50 font-label text-xs font-semibold shadow-sm transition-colors shrink-0"
                   title="Unduh seluruh daftar tagihan iuran ke format CSV"
                 >
                   <DownloadSimple size={16} weight="bold" />
@@ -1837,7 +1841,7 @@ export default function KasPage() {
                     setGeneratePeriode(defaultPeriodeName);
                     setIsGenerateModalOpen(true);
                   }}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-md bg-[#059669] text-white hover:bg-[#047857] font-label text-xs font-semibold shadow-sm transition-colors shrink-0"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-md bg-brand-green-dark text-white hover:bg-brand-green-dark font-label text-xs font-semibold shadow-sm transition-colors shrink-0"
                 >
                   <PlusCircle size={16} weight="bold" />
                   <span>Buat Tagihan Bulanan</span>
@@ -1848,11 +1852,11 @@ export default function KasPage() {
 
           {/* Iuran Warga List & Table */}
           {isLoading ? (
-            <div className="bg-white border border-[#E2E8F0] rounded-xl p-10 text-center text-slate-500 text-sm shadow-sm">
+            <div className="bg-white border border-border-primary rounded-xl p-10 text-center text-slate-500 text-sm shadow-sm">
               Memuat data tagihan iuran warga...
             </div>
           ) : filteredIuran.length === 0 ? (
-            <div className="bg-white border border-[#E2E8F0] rounded-xl p-10 sm:p-12 text-center flex flex-col items-center justify-center gap-2 text-slate-500 shadow-sm">
+            <div className="bg-white border border-border-primary rounded-xl p-10 sm:p-12 text-center flex flex-col items-center justify-center gap-2 text-slate-500 shadow-sm">
               <UsersThree size={40} weight="duotone" className="text-slate-300" />
               <p className="font-semibold text-base text-slate-800">
                 Belum Ada Data Tagihan Iuran
@@ -1866,7 +1870,7 @@ export default function KasPage() {
                   setGenerateError(null);
                   setIsGenerateModalOpen(true);
                 }}
-                className="mt-2 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-[#0284C7] text-white text-xs font-semibold hover:bg-[#0369A1] transition-colors"
+                className="mt-2 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-brand-blue text-white text-xs font-semibold hover:bg-brand-blue transition-colors"
               >
                 <CalendarCheck size={16} weight="bold" />
                 <span>Terbitkan Tagihan Iuran Sekarang</span>
@@ -1879,44 +1883,44 @@ export default function KasPage() {
                 {filteredIuran.map((item) => (
                   <article
                     key={item.id}
-                    className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col gap-3 shadow-sm"
+                    className="bg-white border border-border-primary rounded-xl p-4 flex flex-col gap-3 shadow-sm"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <span className="text-[11px] font-bold text-[#0369A1] uppercase tracking-wider block">
+                        <span className="text-xs font-bold text-brand-blue-press block">
                           {item.periode}
                         </span>
                         <h3 className="font-headline font-bold text-sm text-slate-900 break-words">
                           {item.nama_kepala_keluarga}
                         </h3>
-                        <span className="font-mono text-[11px] text-slate-500 block">
+                        <span className="font-mono text-xs text-slate-500 block">
                           KK: {item.nomor_kk}
                         </span>
-                        <span className="text-[11px] text-slate-400 block">
+                        <span className="text-xs text-slate-400 block">
                           {item.blok_rumah}
                         </span>
                       </div>
 
                       {item.status === "lunas" ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#ECFDF5] text-[#059669] border border-emerald-200 shrink-0">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-badge text-xs font-bold bg-brand-green-tint text-brand-green-dark border border-emerald-200 shrink-0">
                           <CheckCircle size={14} weight="fill" />
                           <span>Lunas</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 shrink-0">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-badge text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 shrink-0">
                           <Clock size={14} weight="bold" />
                           <span>Belum Lunas</span>
                         </span>
                       )}
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs">
+                    <div className="grid grid-cols-2 gap-2 p-2.5 rounded-lg bg-page-bg border border-border-primary text-xs">
                       <div>
-                        <span className="text-[11px] text-slate-500 block">Metode Bayar</span>
+                        <span className="text-xs text-slate-500 block">Metode Bayar</span>
                         <span className="font-medium text-slate-700">{item.metode_bayar || "—"}</span>
                       </div>
                       <div className="text-right">
-                        <span className="text-[11px] text-slate-500 block">Nominal Tagihan</span>
+                        <span className="text-xs text-slate-500 block">Nominal Tagihan</span>
                         <strong className="font-bold text-slate-900 tabular-nums text-sm">
                           {formatRupiah(item.nominal)}
                         </strong>
@@ -1928,7 +1932,7 @@ export default function KasPage() {
                         <button
                           type="button"
                           onClick={() => openConfirmPaymentModal(item)}
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-lg bg-[#059669] text-white hover:bg-[#047857] font-label text-xs font-semibold shadow-sm transition-colors"
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-lg bg-brand-green-dark text-white hover:bg-brand-green-dark font-label text-xs font-semibold shadow-sm transition-colors"
                         >
                           <Check size={14} weight="bold" />
                           <span>Tandai Lunas</span>
@@ -1949,7 +1953,7 @@ export default function KasPage() {
                           setSelectedIuranForReceipt(item);
                           setIsReceiptModalOpen(true);
                         }}
-                        className="w-full inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-lg bg-white border border-[#CBD5E1] text-[#0369A1] hover:border-[#0369A1] hover:bg-[#F0F9FF] font-label text-xs font-semibold transition-colors"
+                        className="w-full inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-lg bg-white border border-border-interactive text-brand-blue-press hover:border-brand-blue hover:bg-brand-blue-tint font-label text-xs font-semibold transition-colors"
                       >
                         <Receipt size={15} weight="duotone" />
                         <span>Lihat Kuitansi</span>
@@ -1960,21 +1964,21 @@ export default function KasPage() {
               </div>
 
               {/* Desktop Table */}
-              <div className="hidden md:block bg-white border border-[#E2E8F0] rounded-xl overflow-hidden shadow-sm">
+              <div className="hidden md:block bg-white border border-border-primary rounded-xl overflow-hidden shadow-sm">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] font-label text-slate-600 font-semibold">
-                        <th className="py-3.5 px-4 whitespace-nowrap">Periode</th>
-                        <th className="py-3.5 px-4 whitespace-nowrap">Nomor KK</th>
-                        <th className="py-3.5 px-4">Kepala Keluarga & Alamat</th>
-                        <th className="py-3.5 px-4 text-right whitespace-nowrap">Nominal</th>
-                        <th className="py-3.5 px-4 whitespace-nowrap">Metode Bayar</th>
-                        <th className="py-3.5 px-4 whitespace-nowrap">Status Tagihan</th>
-                        <th className="py-3.5 px-4 text-center whitespace-nowrap">Aksi Bendahara</th>
+                      <tr className="bg-page-bg border-b border-border-primary font-label text-slate-600 font-semibold">
+                        <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Periode</th>
+                        <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Nomor KK</th>
+                        <th scope="col" className="py-3.5 px-4">Kepala Keluarga & Alamat</th>
+                        <th scope="col" className="py-3.5 px-4 text-right whitespace-nowrap">Nominal</th>
+                        <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Metode Bayar</th>
+                        <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Status Tagihan</th>
+                        <th scope="col" className="py-3.5 px-4 text-center whitespace-nowrap">Aksi Bendahara</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E8F0]">
+                    <tbody className="divide-y divide-border-primary">
                       {filteredIuran.map((item) => (
                         <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
                           <td className="py-3.5 px-4 whitespace-nowrap font-semibold text-slate-900">
@@ -1988,7 +1992,7 @@ export default function KasPage() {
                               <span className="font-semibold text-slate-900">
                                 {item.nama_kepala_keluarga}
                               </span>
-                              <span className="text-[11px] text-slate-500">
+                              <span className="text-xs text-slate-500">
                                 {item.blok_rumah}
                               </span>
                             </div>
@@ -2001,12 +2005,12 @@ export default function KasPage() {
                           </td>
                           <td className="py-3.5 px-4 whitespace-nowrap">
                             {item.status === "lunas" ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#ECFDF5] text-[#059669] border border-emerald-200">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-badge text-xs font-bold bg-brand-green-tint text-brand-green-dark border border-emerald-200">
                                 <CheckCircle size={14} weight="fill" />
                                 <span>Lunas</span>
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-badge text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
                                 <Clock size={14} weight="bold" />
                                 <span>Belum Lunas</span>
                               </span>
@@ -2018,7 +2022,7 @@ export default function KasPage() {
                                 <button
                                   type="button"
                                   onClick={() => openConfirmPaymentModal(item)}
-                                  className="inline-flex items-center gap-1 min-h-[32px] px-3 py-1 rounded bg-[#059669] text-white hover:bg-[#047857] font-label text-xs font-semibold shadow-sm transition-colors"
+                                  className="inline-flex items-center gap-1 min-h-[44px] px-3 py-1 rounded bg-brand-green-dark text-white hover:bg-brand-green-dark font-label text-xs font-semibold shadow-sm transition-colors"
                                 >
                                   <Check size={14} weight="bold" />
                                   <span>Tandai Lunas</span>
@@ -2027,7 +2031,7 @@ export default function KasPage() {
                                   type="button"
                                   onClick={() => handleDeleteUnpaidIuran(item.id, item.nomor_kk)}
                                   title="Hapus tagihan yang salah"
-                                  className="w-8 h-8 rounded flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                                  className="w-11 h-11 rounded flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
                                 >
                                   <Trash size={16} weight="bold" />
                                 </button>
@@ -2039,7 +2043,7 @@ export default function KasPage() {
                                   setSelectedIuranForReceipt(item);
                                   setIsReceiptModalOpen(true);
                                 }}
-                                className="inline-flex items-center gap-1 min-h-[32px] px-3 py-1 rounded bg-white border border-[#CBD5E1] text-[#0369A1] hover:border-[#0369A1] hover:bg-[#F0F9FF] font-label text-xs font-semibold transition-colors"
+                                className="inline-flex items-center gap-1 min-h-[44px] px-3 py-1 rounded bg-white border border-border-interactive text-brand-blue-press hover:border-brand-blue hover:bg-brand-blue-tint font-label text-xs font-semibold transition-colors"
                               >
                                 <Receipt size={14} weight="duotone" />
                                 <span>Lihat Kuitansi</span>
@@ -2061,11 +2065,11 @@ export default function KasPage() {
       {/* PANEL 4: PENGATURAN LINGKUNGAN DINAMIS                    */}
       {/* ========================================================= */}
       {isBendaharaOrRT && activeTab === "pengaturan" && (
-        <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 sm:p-7 shadow-sm flex flex-col gap-6">
+        <div className="bg-white border border-border-primary rounded-xl p-5 sm:p-7 shadow-sm flex flex-col gap-6">
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border-primary">
             <div className="flex items-center gap-3">
-              <span className="w-11 h-11 rounded-xl bg-sky-100 text-[#0369A1] flex items-center justify-center shrink-0">
+              <span className="w-11 h-11 rounded-xl bg-sky-100 text-brand-blue-press flex items-center justify-center shrink-0">
                 <Gear size={24} weight="duotone" />
               </span>
               <div>
@@ -2078,7 +2082,7 @@ export default function KasPage() {
               </div>
             </div>
 
-            <span className="self-start sm:self-auto px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200 text-xs font-semibold">
+            <span className="self-start sm:self-auto px-2.5 py-1 rounded-badge bg-sky-50 text-sky-800 border border-sky-200 text-xs font-semibold">
               Otoritas Bendahara & Ketua RT
             </span>
           </div>
@@ -2105,17 +2109,17 @@ export default function KasPage() {
             <form onSubmit={handleSavePengaturan} className="flex flex-col gap-6">
               {/* 1. Tarif & Jatuh Tempo */}
               <div className="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col gap-4">
-                <div className="flex items-center gap-2 text-slate-800 font-bold text-xs uppercase tracking-wider">
-                  <Coins size={16} weight="duotone" className="text-[#0369A1]" />
+                <div className="flex items-center gap-2 text-slate-800 font-bold text-xs">
+                  <Coins size={16} weight="duotone" className="text-brand-blue-press" />
                   <span>1. Tarif Iuran Lingkungan & Aturan Jatuh Tempo</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-semibold text-slate-700">
+                    <label htmlFor="f-tarif-iuran-pokok-bulanan-rp" className="text-xs font-semibold text-slate-700">
                       Tarif Iuran Pokok Bulanan (Rp) <span className="text-rose-500">*</span>
                     </label>
-                    <input
+                    <input id="f-tarif-iuran-pokok-bulanan-rp"
                       type="number"
                       required
                       min={0}
@@ -2127,18 +2131,18 @@ export default function KasPage() {
                           iuran_pokok_nominal: Number(e.target.value),
                         })
                       }
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-base sm:text-base font-semibold focus:ring-[3px] focus:ring-brand-amber focus:border-brand-amber outline-none bg-white"
                     />
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-xs text-slate-500">
                       Tarif default tagihan bulanan: {formatRupiah(pengaturanData.iuran_pokok_nominal || 25000)}
                     </span>
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-semibold text-slate-700">
+                    <label htmlFor="f-denda-keterlambatan-rp" className="text-xs font-semibold text-slate-700">
                       Denda Keterlambatan (Rp) <span className="text-rose-500">*</span>
                     </label>
-                    <input
+                    <input id="f-denda-keterlambatan-rp"
                       type="number"
                       required
                       min={0}
@@ -2150,18 +2154,18 @@ export default function KasPage() {
                           denda_keterlambatan_nominal: Number(e.target.value),
                         })
                       }
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-base sm:text-base font-semibold focus:ring-[3px] focus:ring-brand-amber focus:border-brand-amber outline-none bg-white"
                     />
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-xs text-slate-500">
                       Dikenakan jika melewati tanggal jatuh tempo
                     </span>
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-semibold text-slate-700">
+                    <label htmlFor="f-tanggal-jatuh-tempo-bulanan" className="text-xs font-semibold text-slate-700">
                       Tanggal Jatuh Tempo Bulanan <span className="text-rose-500">*</span>
                     </label>
-                    <input
+                    <input id="f-tanggal-jatuh-tempo-bulanan"
                       type="number"
                       required
                       min={1}
@@ -2173,9 +2177,9 @@ export default function KasPage() {
                           tanggal_jatuh_tempo: Number(e.target.value),
                         })
                       }
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-base sm:text-base font-semibold focus:ring-[3px] focus:ring-brand-amber focus:border-brand-amber outline-none bg-white"
                     />
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-xs text-slate-500">
                       Tanggal {pengaturanData.tanggal_jatuh_tempo || 10} setiap bulan
                     </span>
                   </div>
@@ -2184,17 +2188,17 @@ export default function KasPage() {
 
               {/* 2. Rekening Bank Kas RT Utama */}
               <div className="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col gap-4">
-                <div className="flex items-center gap-2 text-slate-800 font-bold text-xs uppercase tracking-wider">
-                  <CreditCard size={16} weight="duotone" className="text-[#0369A1]" />
+                <div className="flex items-center gap-2 text-slate-800 font-bold text-xs">
+                  <CreditCard size={16} weight="duotone" className="text-brand-blue-press" />
                   <span>2. Rekening Kas RT Utama (Tujuan Transfer Warga)</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-semibold text-slate-700">
+                    <label htmlFor="f-nama-bank-utama" className="text-xs font-semibold text-slate-700">
                       Nama Bank Utama <span className="text-rose-500">*</span>
                     </label>
-                    <input
+                    <input id="f-nama-bank-utama"
                       type="text"
                       required
                       value={pengaturanData.nama_bank || ""}
@@ -2205,15 +2209,15 @@ export default function KasPage() {
                         })
                       }
                       placeholder="Contoh: Bank Mandiri"
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-xs sm:text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-base sm:text-base focus:ring-[3px] focus:ring-brand-amber focus:border-brand-amber outline-none bg-white"
                     />
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-semibold text-slate-700">
+                    <label htmlFor="f-nomor-rekening-utama" className="text-xs font-semibold text-slate-700">
                       Nomor Rekening Utama <span className="text-rose-500">*</span>
                     </label>
-                    <input
+                    <input id="f-nomor-rekening-utama"
                       type="text"
                       required
                       value={pengaturanData.nomor_rekening || ""}
@@ -2223,16 +2227,16 @@ export default function KasPage() {
                           nomor_rekening: e.target.value,
                         })
                       }
-                      placeholder="Contoh: 1310019283741"
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-xs sm:text-sm font-mono font-semibold focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white"
+                      placeholder="Nomor rekening tanpa spasi"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-base sm:text-base font-mono font-semibold focus:ring-[3px] focus:ring-brand-amber focus:border-brand-amber outline-none bg-white"
                     />
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-semibold text-slate-700">
+                    <label htmlFor="f-atas-nama-rekening" className="text-xs font-semibold text-slate-700">
                       Atas Nama Rekening <span className="text-rose-500">*</span>
                     </label>
-                    <input
+                    <input id="f-atas-nama-rekening"
                       type="text"
                       required
                       value={pengaturanData.nama_pemilik_rekening || ""}
@@ -2243,7 +2247,7 @@ export default function KasPage() {
                         })
                       }
                       placeholder="Contoh: Kas RT 006 / RW 003"
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-xs sm:text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-base sm:text-base focus:ring-[3px] focus:ring-brand-amber focus:border-brand-amber outline-none bg-white"
                     />
                   </div>
                 </div>
@@ -2251,17 +2255,17 @@ export default function KasPage() {
 
               {/* 3. Rekening Bank Kas Sekunder (Opsional) */}
               <div className="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col gap-4">
-                <div className="flex items-center gap-2 text-slate-800 font-bold text-xs uppercase tracking-wider">
+                <div className="flex items-center gap-2 text-slate-800 font-bold text-xs">
                   <CreditCard size={16} weight="duotone" className="text-slate-500" />
                   <span>3. Rekening Kas Cadangan / Sekunder (Opsional)</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-semibold text-slate-700">
+                    <label htmlFor="f-nama-bank-sekunder" className="text-xs font-semibold text-slate-700">
                       Nama Bank Sekunder
                     </label>
-                    <input
+                    <input id="f-nama-bank-sekunder"
                       type="text"
                       value={pengaturanData.nama_bank_sekunder || ""}
                       onChange={(e) =>
@@ -2271,15 +2275,15 @@ export default function KasPage() {
                         })
                       }
                       placeholder="Contoh: Bank BRI"
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-xs sm:text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-base sm:text-base focus:ring-[3px] focus:ring-brand-amber focus:border-brand-amber outline-none bg-white"
                     />
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-semibold text-slate-700">
+                    <label htmlFor="f-nomor-rekening-sekunder" className="text-xs font-semibold text-slate-700">
                       Nomor Rekening Sekunder
                     </label>
-                    <input
+                    <input id="f-nomor-rekening-sekunder"
                       type="text"
                       value={pengaturanData.nomor_rekening_sekunder || ""}
                       onChange={(e) =>
@@ -2288,16 +2292,16 @@ export default function KasPage() {
                           nomor_rekening_sekunder: e.target.value,
                         })
                       }
-                      placeholder="Contoh: 012301098765501"
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-xs sm:text-sm font-mono focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white"
+                      placeholder="Nomor rekening tanpa spasi"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-base sm:text-base font-mono focus:ring-[3px] focus:ring-brand-amber focus:border-brand-amber outline-none bg-white"
                     />
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-semibold text-slate-700">
+                    <label htmlFor="f-atas-nama-rekening-sekunder" className="text-xs font-semibold text-slate-700">
                       Atas Nama Rekening Sekunder
                     </label>
-                    <input
+                    <input id="f-atas-nama-rekening-sekunder"
                       type="text"
                       value={pengaturanData.nama_pemilik_rekening_sekunder || ""}
                       onChange={(e) =>
@@ -2307,7 +2311,7 @@ export default function KasPage() {
                         })
                       }
                       placeholder="Contoh: Kas RT 006"
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-xs sm:text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-base sm:text-base focus:ring-[3px] focus:ring-brand-amber focus:border-brand-amber outline-none bg-white"
                     />
                   </div>
                 </div>
@@ -2315,17 +2319,17 @@ export default function KasPage() {
 
               {/* 4. Kontak Resmi WhatsApp Pengurus */}
               <div className="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col gap-4">
-                <div className="flex items-center gap-2 text-slate-800 font-bold text-xs uppercase tracking-wider">
-                  <WhatsappLogo size={16} weight="fill" className="text-[#059669]" />
+                <div className="flex items-center gap-2 text-slate-800 font-bold text-xs">
+                  <WhatsappLogo size={16} weight="fill" className="text-brand-green-dark" />
                   <span>4. Kontak Resmi WhatsApp Petugas Lingkungan</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-semibold text-slate-700">
+                    <label htmlFor="f-nomor-whatsapp-bendahara-rt" className="text-xs font-semibold text-slate-700">
                       Nomor WhatsApp Bendahara RT <span className="text-rose-500">*</span>
                     </label>
-                    <input
+                    <input id="f-nomor-whatsapp-bendahara-rt"
                       type="text"
                       required
                       value={pengaturanData.no_wa_bendahara || ""}
@@ -2335,19 +2339,19 @@ export default function KasPage() {
                           no_wa_bendahara: e.target.value,
                         })
                       }
-                      placeholder="Format: 6281234567890"
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-xs sm:text-sm font-mono focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white"
+                      placeholder="Diawali 62, tanpa spasi"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-base sm:text-base font-mono focus:ring-[3px] focus:ring-brand-amber focus:border-brand-amber outline-none bg-white"
                     />
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-xs text-slate-500">
                       Warga akan diarahkan ke nomor ini saat konfirmasi bukti pembayaran
                     </span>
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-semibold text-slate-700">
+                    <label htmlFor="f-nomor-whatsapp-ketua-rt" className="text-xs font-semibold text-slate-700">
                       Nomor WhatsApp Ketua RT <span className="text-rose-500">*</span>
                     </label>
-                    <input
+                    <input id="f-nomor-whatsapp-ketua-rt"
                       type="text"
                       required
                       value={pengaturanData.no_wa_ketua_rt || ""}
@@ -2357,10 +2361,10 @@ export default function KasPage() {
                           no_wa_ketua_rt: e.target.value,
                         })
                       }
-                      placeholder="Format: 6281234567891"
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-xs sm:text-sm font-mono focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white"
+                      placeholder="Diawali 62, tanpa spasi"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-base sm:text-base font-mono focus:ring-[3px] focus:ring-brand-amber focus:border-brand-amber outline-none bg-white"
                     />
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-xs text-slate-500">
                       Warga akan diarahkan ke nomor ini saat konfirmasi pengajuan surat pengantar
                     </span>
                   </div>
@@ -2375,7 +2379,7 @@ export default function KasPage() {
                   className={`min-h-[44px] px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white flex items-center gap-2 shadow-sm transition-all ${
                     isSavingPengaturan
                       ? "bg-slate-400 cursor-not-allowed"
-                      : "bg-[#0369A1] hover:bg-[#0284C7] active:scale-[0.99]"
+                      : "bg-brand-blue hover:bg-brand-blue active:scale-[0.99]"
                   }`}
                 >
                   {isSavingPengaturan ? (
@@ -2394,7 +2398,7 @@ export default function KasPage() {
             </form>
           ) : (
             <div className="p-8 text-center text-slate-500 flex flex-col items-center justify-center gap-2">
-              <ArrowsClockwise size={24} weight="bold" className="animate-spin text-[#0369A1]" />
+              <ArrowsClockwise size={24} weight="bold" className="animate-spin text-brand-blue-press" />
               <span className="text-xs">Memuat data pengaturan lingkungan...</span>
             </div>
           )}
@@ -2405,7 +2409,7 @@ export default function KasPage() {
       {/* MODAL 1: CATAT TRANSAKSI KAS UMUM (kas_lingkungan)        */}
       {/* ========================================================= */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-surface/40 backdrop-blur-sm animate-in fade-in duration-200">
+        <div ref={isModalOpenRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 animate-in fade-in duration-200">
           <div className="bg-white border border-border-input w-full max-w-lg rounded-xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
             <header className="flex items-center justify-between p-4 border-b border-border-hairline bg-surface">
               <h3 className="font-headline text-base font-bold text-on-surface">
@@ -2414,7 +2418,8 @@ export default function KasPage() {
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="w-8 h-8 rounded flex items-center justify-center text-on-surface-secondary hover:text-primary"
+                aria-label="Tutup jendela"
+                className="shrink-0 w-11 h-11 rounded flex items-center justify-center text-on-surface-secondary hover:text-primary"
               >
                 <X size={20} weight="bold" />
               </button>
@@ -2430,11 +2435,11 @@ export default function KasPage() {
 
               <div className="grid grid-cols-2 gap-2">
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-on-surface">Tipe Mutasi</label>
-                  <select
+                  <label htmlFor="f-tipe-mutasi" className="text-xs font-semibold text-on-surface">Tipe Mutasi</label>
+                  <select id="f-tipe-mutasi"
                     value={formState.tipe}
                     onChange={(e) => setFormState({ ...formState, tipe: e.target.value as TipeKas })}
-                    className="min-h-[44px] px-3 rounded border border-border-input text-xs font-semibold"
+                    className="min-h-[52px] px-3 rounded border border-border-input text-base font-semibold bg-white"
                   >
                     <option value="masuk">Pemasukan (+)</option>
                     <option value="keluar">Pengeluaran (-)</option>
@@ -2442,20 +2447,20 @@ export default function KasPage() {
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-on-surface">Tanggal Transaksi</label>
-                  <input
+                  <label htmlFor="f-tanggal-transaksi" className="text-xs font-semibold text-on-surface">Tanggal Transaksi</label>
+                  <input id="f-tanggal-transaksi"
                     type="date"
                     required
                     value={formState.tanggal}
                     onChange={(e) => setFormState({ ...formState, tanggal: e.target.value })}
-                    className="min-h-[44px] px-3 rounded border border-border-input text-xs"
+                    className="min-h-[52px] px-3 rounded border border-border-input text-base bg-white"
                   />
                 </div>
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-on-surface">Kategori Transaksi</label>
-                <select
+                <label htmlFor="f-kategori-transaksi" className="text-xs font-semibold text-on-surface">Kategori Transaksi</label>
+                <select id="f-kategori-transaksi"
                   value={formState.kategori}
                   onChange={(e) =>
                     setFormState({
@@ -2464,7 +2469,7 @@ export default function KasPage() {
                       nominal: e.target.value === "Iuran Bulanan" && !formState.nominal ? "20000" : formState.nominal,
                     })
                   }
-                  className="min-h-[44px] px-3 rounded border border-border-input text-xs font-semibold"
+                  className="min-h-[52px] px-3 rounded border border-border-input text-base font-semibold bg-white"
                 >
                   <option value="Iuran Sampah">Iuran Sampah (Wajib Bulanan)</option>
                   <option value="Iuran Bulanan">Iuran Bulanan (Umum)</option>
@@ -2481,10 +2486,10 @@ export default function KasPage() {
               {formState.tipe === "masuk" && ["Iuran Bulanan", "Iuran Sampah"].includes(formState.kategori) && (
                 <>
                   <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-slate-800">
+                    <label htmlFor="f-pilih-kepala-keluarga-kk" className="text-xs font-bold text-slate-800">
                       Pilih Kepala Keluarga (KK) <span className="text-rose-500">*</span>
                     </label>
-                    <select
+                    <select id="f-pilih-kepala-keluarga-kk"
                       required
                       value={formState.nomor_kk}
                       onChange={(e) => {
@@ -2497,7 +2502,7 @@ export default function KasPage() {
                             : "",
                         });
                       }}
-                      className="min-h-[44px] px-3 rounded-lg border border-[#CBD5E1] bg-white text-xs font-semibold text-slate-900 focus:border-[#0369A1] focus:outline-none"
+                      className="min-h-[52px] px-3 rounded-lg border border-border-interactive bg-white text-base font-semibold text-slate-900 focus:border-brand-amber focus:outline-none"
                     >
                       <option value="">-- Pilih Kartu Keluarga Pembayar Iuran --</option>
                       {kkList.map((kk) => (
@@ -2510,27 +2515,27 @@ export default function KasPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div className="flex flex-col gap-1">
-                      <label className="text-xs font-semibold text-slate-800">
+                      <label htmlFor="f-periode-bulan-tahun" className="text-xs font-semibold text-slate-800">
                         Periode Bulan & Tahun <span className="text-rose-500">*</span>
                       </label>
-                      <input
+                      <input id="f-periode-bulan-tahun"
                         type="text"
                         required
                         value={formState.periode}
                         onChange={(e) => setFormState({ ...formState, periode: e.target.value })}
                         placeholder="Contoh: November 2026"
-                        className="min-h-[44px] px-3 rounded-lg border border-[#CBD5E1] bg-white text-xs font-semibold text-slate-900 focus:border-[#0369A1] focus:outline-none"
+                        className="min-h-[52px] px-3 rounded-lg border border-border-interactive bg-white text-base font-semibold text-slate-900 focus:border-brand-amber focus:outline-none"
                       />
                     </div>
 
                     <div className="flex flex-col gap-1">
-                      <label className="text-xs font-semibold text-slate-800">
+                      <label htmlFor="f-metode-pembayaran" className="text-xs font-semibold text-slate-800">
                         Metode Pembayaran <span className="text-rose-500">*</span>
                       </label>
-                      <select
+                      <select id="f-metode-pembayaran"
                         value={formState.metode_bayar}
                         onChange={(e) => setFormState({ ...formState, metode_bayar: e.target.value })}
-                        className="min-h-[44px] px-3 rounded-lg border border-[#CBD5E1] bg-white text-xs font-semibold text-slate-900 focus:border-[#0369A1] focus:outline-none"
+                        className="min-h-[52px] px-3 rounded-lg border border-border-interactive bg-white text-base font-semibold text-slate-900 focus:border-brand-amber focus:outline-none"
                       >
                         <option value="Tunai">Tunai</option>
                         <option value="Transfer">Transfer Bank</option>
@@ -2545,7 +2550,7 @@ export default function KasPage() {
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-semibold text-on-surface">Nominal (Rupiah)</label>
                   {formState.kategori === "Iuran Bulanan" && (
-                    <span className="text-[11px] text-[#0369A1] font-semibold">
+                    <span className="text-xs text-brand-blue-press font-semibold">
                       Tarif RT: Rp 20.000 / KK
                     </span>
                   )}
@@ -2558,21 +2563,21 @@ export default function KasPage() {
                   placeholder="20000"
                   value={formState.nominal}
                   onChange={(e) => setFormState({ ...formState, nominal: e.target.value })}
-                  className="min-h-[44px] px-3 rounded border border-border-input text-xs font-mono font-bold"
+                  className="min-h-[52px] px-3 rounded border border-border-input text-base font-mono font-bold bg-white"
                 />
 
                 {formState.kategori === "Iuran Bulanan" && (
                   <div className="flex items-center flex-wrap gap-2 mt-1">
-                    <span className="text-[11px] text-slate-500 font-medium">Pilihan cepat:</span>
+                    <span className="text-xs text-slate-500 font-medium">Pilihan cepat:</span>
                     {["20000", "25000", "50000"].map((preset) => (
                       <button
                         key={preset}
                         type="button"
                         onClick={() => setFormState({ ...formState, nominal: preset })}
-                        className={`px-2.5 py-1 rounded text-[11px] font-semibold border transition-colors ${
+                        className={`min-h-[44px] px-3 rounded-control text-label border transition-colors ${
                           formState.nominal === preset
-                            ? "bg-[#0284C7] text-white border-[#0284C7]"
-                            : "bg-[#F8FAFC] text-slate-600 border-[#E2E8F0] hover:bg-slate-100"
+                            ? "bg-brand-blue text-white border-brand-blue"
+                            : "bg-page-bg text-slate-600 border-border-primary hover:bg-slate-100"
                         }`}
                       >
                         {formatRupiah(Number(preset))} {preset === "20000" && "(Default)"}
@@ -2584,8 +2589,8 @@ export default function KasPage() {
 
               {/* Informational Dual-Sync Note */}
               {formState.tipe === "masuk" && formState.kategori === "Iuran Bulanan" && (
-                <div className="p-3 rounded-xl bg-[#ECFDF5] border border-emerald-200 text-[11px] text-[#065F46] flex flex-col gap-0.5">
-                  <span className="font-bold flex items-center gap-1 text-[#059669]">
+                <div className="p-3 rounded-xl bg-brand-green-tint border border-emerald-200 text-xs text-brand-green-dark flex flex-col gap-0.5">
+                  <span className="font-bold flex items-center gap-1 text-brand-green-dark">
                     <CheckCircle size={15} weight="fill" />
                     Otomatisasi Dua Arah
                   </span>
@@ -2596,14 +2601,14 @@ export default function KasPage() {
               )}
 
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-on-surface">Uraian / Keterangan</label>
-                <textarea
+                <label htmlFor="f-uraian-keterangan" className="text-xs font-semibold text-on-surface">Uraian / Keterangan</label>
+                <textarea id="f-uraian-keterangan"
                   rows={2}
                   required
                   placeholder="Rincian keterangan transaksi kas..."
                   value={formState.keterangan}
                   onChange={(e) => setFormState({ ...formState, keterangan: e.target.value })}
-                  className="p-3 rounded border border-border-input text-xs resize-none"
+                  className="p-3 rounded border border-border-input text-base resize-none"
                 />
               </div>
 
@@ -2623,11 +2628,11 @@ export default function KasPage() {
       {/* MODAL 2: BUAT TAGIHAN IURAN BULANAN (PER KK)               */}
       {/* ========================================================= */}
       {isGenerateModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white border border-[#E2E8F0] w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
-            <header className="flex items-center justify-between p-5 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+        <div ref={isGenerateModalOpenRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 animate-in fade-in duration-200">
+          <div className="bg-white border border-border-primary w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+            <header className="flex items-center justify-between p-5 border-b border-border-primary bg-page-bg">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg bg-[#E0F2FE] text-[#0369A1] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-lg bg-brand-blue-tint text-brand-blue-press flex items-center justify-center">
                   <CalendarCheck size={20} weight="duotone" />
                 </div>
                 <div>
@@ -2642,7 +2647,8 @@ export default function KasPage() {
               <button
                 type="button"
                 onClick={() => setIsGenerateModalOpen(false)}
-                className="w-8 h-8 rounded-md flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                aria-label="Tutup jendela"
+                className="shrink-0 w-11 h-11 rounded-md flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
               >
                 <X size={18} weight="bold" />
               </button>
@@ -2657,18 +2663,18 @@ export default function KasPage() {
               )}
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-slate-700">
+                <label htmlFor="f-periode-iuran" className="text-xs font-bold text-slate-700">
                   Periode Iuran
                 </label>
-                <input
+                <input id="f-periode-iuran"
                   type="text"
                   required
                   placeholder="Contoh: November 2026 atau Desember 2026"
                   value={generatePeriode}
                   onChange={(e) => setGeneratePeriode(e.target.value)}
-                  className="min-h-[44px] px-3.5 rounded-lg border border-[#CBD5E1] bg-white text-xs font-semibold text-slate-900 focus:border-[#0369A1] focus:ring-2 focus:ring-[#0369A1]/20 outline-none"
+                  className="min-h-[52px] px-3.5 rounded-lg border border-border-interactive bg-white text-base font-semibold text-slate-900 focus:border-brand-amber focus:ring-[3px] focus:ring-brand-amber outline-none"
                 />
-                <span className="text-[11px] text-slate-500">
+                <span className="text-xs text-slate-500">
                   Format disarankan: [Bulan] [Tahun], misalnya &quot;{defaultPeriodeName}&quot;.
                 </span>
               </div>
@@ -2689,22 +2695,22 @@ export default function KasPage() {
                     placeholder="50000"
                     value={generateNominal}
                     onChange={(e) => setGenerateNominal(e.target.value)}
-                    className="w-full min-h-[44px] pl-10 pr-4 rounded-lg border border-[#CBD5E1] bg-white text-sm font-mono font-bold text-slate-900 focus:border-[#0369A1] focus:ring-2 focus:ring-[#0369A1]/20 outline-none"
+                    className="w-full min-h-[52px] pl-10 pr-4 rounded-lg border border-border-interactive bg-white text-base font-mono font-bold text-slate-900 focus:border-brand-amber focus:ring-[3px] focus:ring-brand-amber outline-none"
                   />
                 </div>
 
                 {/* Nominal Presets */}
                 <div className="flex items-center flex-wrap gap-2 mt-1">
-                  <span className="text-[11px] text-slate-500 font-medium">Pilihan cepat:</span>
+                  <span className="text-xs text-slate-500 font-medium">Pilihan cepat:</span>
                   {["20000", "25000", "50000", "100000"].map((preset) => (
                     <button
                       key={preset}
                       type="button"
                       onClick={() => setGenerateNominal(preset)}
-                      className={`px-2.5 py-1 rounded text-[11px] font-semibold border transition-colors ${
+                      className={`min-h-[44px] px-3 rounded-control text-label border transition-colors ${
                         generateNominal === preset
-                          ? "bg-[#0284C7] text-white border-[#0284C7]"
-                          : "bg-[#F8FAFC] text-slate-600 border-[#E2E8F0] hover:bg-slate-100"
+                          ? "bg-brand-blue text-white border-brand-blue"
+                          : "bg-page-bg text-slate-600 border-border-primary hover:bg-slate-100"
                       }`}
                     >
                       {formatRupiah(Number(preset))}
@@ -2714,12 +2720,12 @@ export default function KasPage() {
               </div>
 
               {/* Informational Assurance Card */}
-              <div className="p-3.5 rounded-xl bg-[#F0F9FF] border border-sky-200 text-xs text-slate-700 flex flex-col gap-1.5">
-                <div className="flex items-center gap-2 font-bold text-[#0369A1]">
+              <div className="p-3.5 rounded-xl bg-brand-blue-tint border border-sky-200 text-xs text-slate-700 flex flex-col gap-1.5">
+                <div className="flex items-center gap-2 font-bold text-brand-blue-press">
                   <CheckCircle size={16} weight="fill" />
                   <span>Perlindungan Anti-Duplikasi Otomatis</span>
                 </div>
-                <p className="text-[11px] text-slate-600 leading-relaxed">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   Sistem akan memindai seluruh Kartu Keluarga terdaftar. Kartu Keluarga yang telah memiliki tagihan pada periode &quot;{generatePeriode}&quot; akan dilewati secara otomatis sehingga tidak akan ada tagihan ganda.
                 </p>
               </div>
@@ -2728,14 +2734,14 @@ export default function KasPage() {
                 <button
                   type="button"
                   onClick={() => setIsGenerateModalOpen(false)}
-                  className="min-h-[44px] px-4 rounded-lg border border-[#CBD5E1] text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                  className="min-h-[44px] px-4 rounded-lg border border-border-interactive text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={isGenerating}
-                  className="min-h-[44px] px-5 rounded-lg bg-[#0284C7] text-white hover:bg-[#0369A1] text-xs font-bold disabled:opacity-50 transition-all flex items-center gap-2 shadow-sm"
+                  className="min-h-[44px] px-5 rounded-lg bg-brand-blue text-white hover:bg-brand-blue text-xs font-bold disabled:opacity-50 transition-all flex items-center gap-2 shadow-sm"
                 >
                   <Coins size={16} weight="bold" />
                   <span>{isGenerating ? "Menerbitkan Tagihan..." : "Terbitkan Tagihan Iuran"}</span>
@@ -2750,11 +2756,11 @@ export default function KasPage() {
       {/* MODAL 3: KONFIRMASI PELUNASAN IURAN (TANDAI LUNAS)        */}
       {/* ========================================================= */}
       {isConfirmPaymentModalOpen && selectedIuranToPay && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white border border-[#E2E8F0] w-full max-w-md rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
-            <header className="flex items-center justify-between p-5 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+        <div ref={isConfirmPaymentModalOpenRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 animate-in fade-in duration-200">
+          <div className="bg-white border border-border-primary w-full max-w-md rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+            <header className="flex items-center justify-between p-5 border-b border-border-primary bg-page-bg">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg bg-[#ECFDF5] text-[#059669] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-lg bg-brand-green-tint text-brand-green-dark flex items-center justify-center">
                   <CheckCircle size={20} weight="duotone" />
                 </div>
                 <div>
@@ -2769,7 +2775,8 @@ export default function KasPage() {
               <button
                 type="button"
                 onClick={() => setIsConfirmPaymentModalOpen(false)}
-                className="w-8 h-8 rounded-md flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                aria-label="Tutup jendela"
+                className="shrink-0 w-11 h-11 rounded-md flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
               >
                 <X size={18} weight="bold" />
               </button>
@@ -2784,7 +2791,7 @@ export default function KasPage() {
               )}
 
               {/* Bill Details Summary Card */}
-              <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col gap-2.5 text-xs">
+              <div className="p-4 rounded-xl bg-page-bg border border-border-primary flex flex-col gap-2.5 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-slate-500">Kepala Keluarga:</span>
                   <strong className="text-slate-900 font-bold">
@@ -2805,7 +2812,7 @@ export default function KasPage() {
                 </div>
                 <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
                   <span className="text-slate-700 font-bold">Nominal Pembayaran:</span>
-                  <span className="font-headline text-lg font-bold text-[#059669] tabular-nums">
+                  <span className="font-headline text-lg font-bold text-brand-green-dark tabular-nums">
                     {formatRupiah(selectedIuranToPay.nominal)}
                   </span>
                 </div>
@@ -2828,8 +2835,8 @@ export default function KasPage() {
                       onClick={() => setPaymentMethod(m.id)}
                       className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
                         paymentMethod === m.id
-                          ? "bg-[#ECFDF5] text-[#059669] border-[#059669] ring-2 ring-emerald-200"
-                          : "bg-white text-slate-600 border-[#CBD5E1] hover:bg-slate-50"
+                          ? "bg-brand-green-tint text-brand-green-dark border-brand-green-dark ring-2 ring-emerald-200"
+                          : "bg-white text-slate-600 border-border-interactive hover:bg-slate-50"
                       }`}
                     >
                       {m.label}
@@ -2839,12 +2846,12 @@ export default function KasPage() {
               </div>
 
               {/* Automatic Ledger Sync Alert */}
-              <div className="p-3.5 rounded-xl bg-[#ECFDF5] border border-emerald-200 text-xs text-[#065F46] flex flex-col gap-1">
+              <div className="p-3.5 rounded-xl bg-brand-green-tint border border-emerald-200 text-xs text-brand-green-dark flex flex-col gap-1">
                 <div className="flex items-center gap-1.5 font-bold">
-                  <CheckCircle size={16} weight="fill" className="text-[#059669]" />
+                  <CheckCircle size={16} weight="fill" className="text-brand-green-dark" />
                   <span>Sinkronisasi Otomatis ke Buku Kas Umum</span>
                 </div>
-                <p className="text-[11px] text-[#047857]">
+                <p className="text-xs text-brand-green-dark">
                   Penerimaan kas sebesar <strong>{formatRupiah(selectedIuranToPay.nominal)}</strong> akan otomatis dibukukan ke saldo kas lingkungan, persentase capaian iuran diperbarui, dan kuitansi resmi warga langsung aktif.
                 </p>
               </div>
@@ -2853,7 +2860,7 @@ export default function KasPage() {
                 <button
                   type="button"
                   onClick={() => setIsConfirmPaymentModalOpen(false)}
-                  className="min-h-[44px] px-4 rounded-lg border border-[#CBD5E1] text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                  className="min-h-[44px] px-4 rounded-lg border border-border-interactive text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
                 >
                   Batal
                 </button>
@@ -2861,7 +2868,7 @@ export default function KasPage() {
                   type="button"
                   onClick={handleConfirmPayment}
                   disabled={isConfirmingPayment}
-                  className="min-h-[44px] px-5 rounded-lg bg-[#059669] text-white hover:bg-[#047857] text-xs font-bold disabled:opacity-50 transition-all flex items-center gap-2 shadow-sm"
+                  className="min-h-[44px] px-5 rounded-lg bg-brand-green-dark text-white hover:bg-brand-green-dark text-xs font-bold disabled:opacity-50 transition-all flex items-center gap-2 shadow-sm"
                 >
                   <CheckCircle size={16} weight="bold" />
                   <span>{isConfirmingPayment ? "Memproses Pelunasan..." : "Konfirmasi Lunas & Simpan Kas"}</span>

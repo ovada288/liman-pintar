@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import { SiLiman } from "@/components/ui/SiLiman";
 import Link from "next/link";
 import {
   FilePlus,
@@ -13,7 +14,7 @@ import {
   Megaphone,
   Plus,
   ArrowsClockwise,
-} from "@phosphor-icons/react";
+} from "@/components/ui/icons";
 import dynamic from "next/dynamic";
 import { formatRupiah } from "@/lib/utils";
 
@@ -30,8 +31,11 @@ const ModalTambahKK = dynamic(
 import { createClient } from "@/lib/supabase/client";
 import { fetchWithMemoryCache } from "@/lib/cache";
 import type { SuratPengantar, Pengumuman, KasLingkungan } from "@/types/database";
+import { useCurrentUser } from "@/lib/hooks/useCurrentUser";
+import { canApproveSurat, canSeeDataWarga } from "@/lib/auth/roles";
 
 export default function DashboardPage() {
+  const { profile } = useCurrentUser();
   const [isModalSuratOpen, setIsModalSuratOpen] = useState(false);
   const [isModalKKOpen, setIsModalKKOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -207,17 +211,13 @@ export default function DashboardPage() {
       {/* 1. Welcome & Quick-Action Hero Banner */}
       <section
         aria-labelledby="hero-heading"
-        className="bg-white border border-[#E2E8F0] border-t-[3px] border-t-logo-sky rounded-lg p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6"
+        className="bg-white border border-border-primary border-t-[3px] border-t-logo-sky rounded-lg p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6"
       >
         <div className="flex items-center gap-4">
-          <img
-            src="/mascot/pak-liman.png"
-            alt="Maskot Pak Liman RT"
-            className="hidden sm:block h-[72px] lg:h-[92px] w-auto object-contain drop-shadow-sm select-none pointer-events-none animate-mascot shrink-0"
-          />
+          <span className="hidden sm:block shrink-0"><SiLiman pose="sapa" width={88} /></span>
           <div className="flex flex-col gap-1 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-xs font-semibold">
+              <span className="inline-flex items-center px-3 py-1 rounded-badge bg-primary-container text-on-primary-container font-label text-xs font-semibold">
                 Portal Pengurus RT / RW
               </span>
               <span className="font-label text-xs font-medium text-on-surface-secondary">
@@ -243,7 +243,7 @@ export default function DashboardPage() {
               type="button"
               onClick={fetchDashboardData}
               title="Muat ulang data"
-              className="inline-flex items-center justify-center w-11 h-11 rounded-md bg-white border border-[#E2E8F0] text-on-surface-secondary hover:text-primary transition-colors shrink-0"
+              className="inline-flex items-center justify-center w-11 h-11 rounded-md bg-white border border-border-primary text-on-surface-secondary hover:text-primary transition-colors shrink-0"
             >
               <ArrowsClockwise size={18} weight="bold" className={isLoading ? "animate-spin" : ""} />
             </button>
@@ -258,6 +258,7 @@ export default function DashboardPage() {
             </button>
           </div>
 
+          {canSeeDataWarga(profile?.role) && (
           <button
             type="button"
             onClick={() => setIsModalKKOpen(true)}
@@ -266,6 +267,7 @@ export default function DashboardPage() {
             <Plus size={18} weight="bold" className="shrink-0" />
             <span>Tambah KK Baru</span>
           </button>
+          )}
         </div>
       </section>
 
@@ -280,21 +282,21 @@ export default function DashboardPage() {
             const Icon = kpi.icon;
             const iconColor =
               kpi.badgeType === "mint"
-                ? "text-[#059669]"
+                ? "text-brand-green-dark"
                 : kpi.badgeType === "sunshine"
-                ? "text-[#D97706]"
-                : "text-[#0369A1]";
+                ? "text-brand-amber-dark"
+                : "text-brand-blue-press";
 
             return (
               <article
                 key={idx}
-                className="bg-white border border-[#E2E8F0] rounded-xl p-5 flex flex-col justify-between gap-3 hover:border-primary-highlight transition-colors"
+                className="bg-white border border-border-primary rounded-xl p-5 flex flex-col justify-between gap-3 hover:border-primary-highlight transition-colors"
               >
                 <header className="flex items-center justify-between">
                   <span className="font-label text-sm font-semibold text-on-surface-secondary">
                     {kpi.title}
                   </span>
-                  <span className="inline-flex items-center justify-center bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-2.5">
+                  <span className="inline-flex items-center justify-center bg-page-bg border border-border-primary rounded-xl p-2.5">
                     <Icon size={26} weight="duotone" className={iconColor} aria-hidden />
                   </span>
                 </header>
@@ -307,7 +309,7 @@ export default function DashboardPage() {
 
                 <div>
                   <span
-                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-xs font-semibold ${
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-badge font-label text-xs font-semibold ${
                       kpi.badgeType === "sunshine"
                         ? "bg-sunshine-container text-sunshine-text border border-sunshine-accent/20"
                         : kpi.badgeType === "mint"
@@ -343,18 +345,20 @@ export default function DashboardPage() {
                 Daftar permohonan surat warga yang memerlukan verifikasi tanda tangan digital RT
               </p>
             </div>
+            {canSeeDataWarga(profile?.role) && (
             <Link
               href="/surat"
               prefetch={true}
-              className="inline-flex items-center gap-1 font-label text-xs sm:text-sm font-semibold text-primary hover:text-logo-sky"
+              className="inline-flex items-center gap-1 min-h-[44px] text-label text-brand-blue-press hover:text-brand-blue-press"
             >
               <span>Lihat Semua Arsip</span>
               <CaretRight size={16} weight="bold" />
             </Link>
+            )}
           </div>
 
           {/* Cards Table Container */}
-          <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden divide-y divide-[#E2E8F0]">
+          <div className="bg-white border border-border-primary rounded-xl overflow-hidden divide-y divide-border-primary">
             {isLoading ? (
               <div className="p-8 text-center text-on-surface-secondary text-sm">
                 Memuat antrean surat pengantar...
@@ -392,7 +396,7 @@ export default function DashboardPage() {
                           {item.nomor_surat || "DRAFT"}
                         </span>
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${
+                          className={`inline-flex items-center px-2 py-0.5 rounded-badge text-xs font-semibold ${
                             item.status === "menunggu_rt"
                               ? "bg-sunshine-container text-sunshine-text border border-sunshine-accent/20"
                               : "bg-mint-container text-mint-text border border-logo-mint/20"
@@ -418,13 +422,13 @@ export default function DashboardPage() {
                     <Link
                       href={`/surat/${item.id}/cetak`}
                       prefetch={true}
-                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-md bg-white border border-[#E2E8F0] text-on-surface hover:border-primary-highlight font-label text-xs font-semibold transition-colors"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-md bg-white border border-border-primary text-on-surface hover:border-primary-highlight font-label text-xs font-semibold transition-colors"
                     >
                       <Printer size={16} weight="bold" className="text-on-surface-secondary" />
                       <span>Pratinjau Kop A4</span>
                     </Link>
 
-                    {item.status === "menunggu_rt" && (
+                    {item.status === "menunggu_rt" && canApproveSurat(profile?.role) && (
                       <button
                         type="button"
                         onClick={() => handleApprove(item.id)}
@@ -446,16 +450,16 @@ export default function DashboardPage() {
           {/* Agenda Warga Card */}
           <section
             aria-labelledby="agenda-heading"
-            className="bg-white border border-[#E2E8F0] rounded-xl p-5 flex flex-col gap-4"
+            className="bg-white border border-border-primary rounded-xl p-5 flex flex-col gap-4"
           >
-            <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
+            <div className="flex items-center justify-between pb-3 border-b border-border-primary">
               <div className="flex items-center gap-2">
                 <Megaphone size={20} weight="duotone" className="text-primary" />
                 <h3 id="agenda-heading" className="font-headline text-base font-bold text-on-surface">
                   Agenda & Kegiatan Warga
                 </h3>
               </div>
-              <Link href="/pengumuman" prefetch={true} className="text-xs font-semibold text-primary hover:underline">
+              <Link href="/pengumuman" prefetch={true} className="inline-flex items-center min-h-[44px] px-1 text-label text-brand-blue-press hover:underline">
                 Buka Papan
               </Link>
             </div>
@@ -469,13 +473,13 @@ export default function DashboardPage() {
                 agendas.map((ag) => (
                   <div
                     key={ag.id}
-                    className="p-3 rounded-lg bg-surface-snow border border-[#E2E8F0] flex flex-col gap-1.5"
+                    className="p-3 rounded-lg bg-surface-snow border border-border-primary flex flex-col gap-1.5"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="px-2 py-0.5 rounded-full bg-sunshine-container text-sunshine-text font-label text-[11px] font-bold">
+                      <span className="px-2 py-0.5 rounded-badge bg-sunshine-container text-sunshine-text font-label text-xs font-bold">
                         {ag.kategori}
                       </span>
-                      <span className="text-[11px] text-on-surface-secondary">
+                      <span className="text-xs text-on-surface-secondary">
                         {ag.tanggal_kegiatan
                           ? new Date(ag.tanggal_kegiatan).toLocaleDateString("id-ID")
                           : new Date(ag.created_at).toLocaleDateString("id-ID")}
@@ -496,16 +500,16 @@ export default function DashboardPage() {
           {/* Kas Mini Ledger */}
           <section
             aria-labelledby="kas-heading"
-            className="bg-white border border-[#E2E8F0] rounded-xl p-5 flex flex-col gap-3"
+            className="bg-white border border-border-primary rounded-xl p-5 flex flex-col gap-3"
           >
-            <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
+            <div className="flex items-center justify-between pb-3 border-b border-border-primary">
               <div className="flex items-center gap-2">
-                <Wallet size={20} weight="duotone" className="text-[#059669]" />
+                <Wallet size={20} weight="duotone" className="text-brand-green-dark" />
                 <h3 id="kas-heading" className="font-headline text-base font-bold text-on-surface">
                   Arus Kas Lingkungan
                 </h3>
               </div>
-              <Link href="/kas" prefetch={true} className="text-xs font-semibold text-primary hover:underline">
+              <Link href="/kas" prefetch={true} className="inline-flex items-center min-h-[44px] px-1 text-label text-brand-blue-press hover:underline">
                 Rincian
               </Link>
             </div>
@@ -523,7 +527,7 @@ export default function DashboardPage() {
                   >
                     <div className="flex flex-col truncate max-w-[200px]">
                       <span className="text-on-surface font-medium truncate">{k.keterangan}</span>
-                      <span className="text-on-surface-secondary text-[10px]">{k.kategori}</span>
+                      <span className="text-on-surface-secondary text-xs">{k.kategori}</span>
                     </div>
                     <span
                       className={`font-semibold tabular-nums shrink-0 ${

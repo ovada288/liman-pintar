@@ -1,5 +1,5 @@
 import React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/components/ui/cn";
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -7,33 +7,47 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   helperText?: string;
 }
 
+/** Kelas kolom isian, dipakai juga oleh <select>/<textarea> di halaman. */
+export const inputClasses =
+  "w-full min-h-[52px] px-4 rounded-control bg-white border-[1.5px] border-border-interactive text-ink text-base placeholder:text-text-secondary transition-colors duration-150 focus:border-brand-amber focus:outline-none focus-visible:outline-none focus:ring-[3px] focus:ring-brand-amber disabled:bg-white disabled:text-text-secondary disabled:cursor-not-allowed";
+
+export const inputErrorClasses = "border-danger";
+
+export const labelClasses = "block text-label text-ink mb-1.5 select-none";
+
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, label, error, helperText, id, ...props }, ref) => {
     const inputId = id || (label ? label.toLowerCase().replace(/\s+/g, "-") : undefined);
+    const describedBy = error
+      ? `${inputId}-error`
+      : helperText
+        ? `${inputId}-helper`
+        : undefined;
 
     return (
-      <div className="w-full space-y-1.5">
+      <div className="w-full">
         {label && (
-          <label
-            htmlFor={inputId}
-            className="block text-sm font-semibold text-slate-700 select-none"
-          >
+          <label htmlFor={inputId} className={labelClasses}>
             {label}
           </label>
         )}
         <input
           id={inputId}
           ref={ref}
-          className={cn(
-            "w-full h-12 px-4 rounded-xl bg-white border border-slate-200 text-slate-800 text-base placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all duration-150 disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed",
-            error && "border-rose-500 focus:ring-rose-500 focus:border-rose-500",
-            className
-          )}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          className={cn(inputClasses, error && inputErrorClasses, className)}
           {...props}
         />
-        {error && <p className="text-xs text-rose-600 font-medium">{error}</p>}
+        {error && (
+          <p id={`${inputId}-error`} className="mt-1.5 text-caption font-medium text-danger">
+            {error}
+          </p>
+        )}
         {helperText && !error && (
-          <p className="text-xs text-slate-500">{helperText}</p>
+          <p id={`${inputId}-helper`} className="mt-1.5 text-caption text-text-secondary">
+            {helperText}
+          </p>
         )}
       </div>
     );

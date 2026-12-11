@@ -2,11 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─────────────────────────────────────────────────────────────
+   LIMAN PINTAR — token desain Stitch v1 (sumber: tailwind.config.ts)
+   ───────────────────────────────────────────────────────────── */
 :root {
-  --font-inter: "Inter", system-ui, -apple-system, sans-serif;
   --font-jakarta: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --background: #FFFFFF;
-  --foreground: #1E293B;
+
+  --brand-blue: #0b74c4;
+  --brand-blue-press: #075a9b;
+  --brand-blue-tint: #e6f1fa;
+  --brand-blue-border: #c3ddf2;
+  --brand-green: #10b981;
+  --brand-green-dark: #04785a;
+  --brand-green-tint: #e3f7f0;
+  --brand-amber: #f59e0b;
+  --brand-amber-dark: #96601b;
+  --brand-amber-tint: #fdf1dc;
+  --danger: #c02617;
+  --danger-tint: #fce9e7;
+  --ink: #10243a;
+  --text-secondary: #51657e;
+  --border-primary: #dce4ec;
+  --border-interactive: #cbd6e2;
+  --page-bg: #f2f5f8;
+  --skeleton: #e6ebf2;
+  --surface: #ffffff;
+
+  --radius-card: 12px;
+  --radius-control: 10px;
+  --radius-badge: 6px;
+  --shadow-hairline: 0 1px 2px rgba(16, 36, 58, 0.06);
+  --overlay-modal: rgba(16, 36, 58, 0.5);
+  --overlay-lightbox: rgba(16, 36, 58, 0.8);
+
+  --background: var(--page-bg);
+  --foreground: var(--ink);
 }
 
 @layer base {
@@ -17,48 +47,193 @@
   }
 
   body {
-    @apply bg-[#F8FAFC] text-slate-800 antialiased font-sans min-h-screen text-[15px] sm:text-[16px];
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    @apply bg-page-bg text-ink antialiased font-sans min-h-screen text-base;
+  }
+
+  /* Latar gelombang LIMAN PINTAR untuk seluruh halaman. Dipasang sebagai lapisan
+     tetap di belakang konten (bukan background-attachment: fixed, yang patah di iOS).
+     Gambar sudah dicerahkan agar teks sekunder #51657E tetap >= 4,5:1 di atasnya. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: #f2f5f8 url("/brand/latar-gelombang-960.webp") center / cover no-repeat;
+  }
+
+  @media (min-width: 961px) {
+    body::before {
+      background-image: url("/brand/latar-gelombang.webp");
+    }
+  }
+
+  @media print {
+    body::before {
+      display: none;
+    }
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-heading font-bold text-slate-900 tracking-tight;
+    @apply font-heading text-ink;
   }
 
-  /* Accessible touch minimum target helper */
+  /* Fokus keyboard: cincin oranye 3px di semua elemen interaktif. */
+  :focus-visible {
+    outline: 3px solid var(--brand-amber);
+    outline-offset: 2px;
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline-offset: 0;
+  }
+
+  ::placeholder {
+    color: var(--text-secondary);
+    opacity: 1;
+  }
+
+  /* Target sentuh minimum */
   .touch-target {
     min-height: 44px;
     min-width: 44px;
   }
 
-  /* Numbers & Financial Alignment */
+  /* Nominal, nomor rekening, kolom angka */
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
 
-  /* Gentle Mascot Entrance Animation */
-  @keyframes mascotEntrance {
-    0% {
-      opacity: 0;
-      transform: translateY(6px) scale(0.97);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
-  .animate-mascot {
-    animation: mascotEntrance 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
-  /* Hide scrollbars cleanly for horizontal pill filters */
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+}
+
+@layer components {
+  /* Skeleton: isian rata tanpa kilau. */
+  .skeleton {
+    background-color: var(--skeleton);
+    border-radius: var(--radius-badge);
+  }
+}
+
+/* Skeleton harus rata tanpa kilau: animasi pulse lama dimatikan.
+   Di luar @layer agar menang dari utilitas Tailwind. */
+.animate-pulse {
+  animation: none;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Si Liman — gerak halus (Cara B). Hanya transform & opacity.
+   ───────────────────────────────────────────────────────────── */
+@keyframes siliman-greet {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  15% { transform: rotate(9deg) translateY(-4px); }
+  30% { transform: rotate(-7deg) translateY(-6px); }
+  45% { transform: rotate(6deg) translateY(-3px); }
+  60% { transform: rotate(-3deg) translateY(0); }
+}
+/* Sapaan berulang: diam ~70% siklus, lalu melambai & melompat kecil. */
+@keyframes siliman-wave {
+  0%, 70%, 100% { transform: rotate(0deg) translateY(0); }
+  74% { transform: rotate(8deg) translateY(-6px); }
+  80% { transform: rotate(-7deg) translateY(-9px); }
+  86% { transform: rotate(6deg) translateY(-4px); }
+  92% { transform: rotate(-3deg) translateY(0); }
+}
+@keyframes siliman-float {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-12px) scale(0.985, 1.015); }
+}
+@keyframes siliman-lean {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(3deg); }
+}
+@keyframes siliman-shadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.24; }
+  50% { transform: scaleX(0.78); opacity: 0.1; }
+}
+@keyframes siliman-enter {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.siliman {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+/* Lapisan 1: melambai berkala; varian --greet langsung menyapa saat muncul. */
+.siliman__greet {
+  display: block;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: siliman-wave 6s ease-in-out 1.5s infinite;
+}
+.siliman--greet .siliman__greet {
+  animation: siliman-greet 1.4s ease-in-out 0.3s 1 both, siliman-wave 6s ease-in-out 3s infinite;
+}
+/* Lapisan 2: mengambang. */
+.siliman__float {
+  display: block;
+  will-change: transform;
+  animation: siliman-float 3.2s ease-in-out infinite;
+}
+/* Lapisan 3: condong halus, durasi berbeda agar tak terasa berulang. */
+.siliman__lean {
+  display: block;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: siliman-lean 4.6s ease-in-out infinite alternate;
+}
+.siliman--still .siliman__greet,
+.siliman--still .siliman__float,
+.siliman--still .siliman__lean {
+  animation: none;
+  will-change: auto;
+}
+.siliman__shadow {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 0;
+  height: 6%;
+  border-radius: 9999px;
+  background: var(--ink);
+  opacity: 0.22;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  animation: siliman-shadow 3.2s ease-in-out infinite;
+}
+.siliman--still .siliman__shadow {
+  animation: none;
+  will-change: auto;
+}
+.siliman__frame {
+  position: relative;
+  display: block;
+  animation: siliman-enter 0.6s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .siliman__greet,
+  .siliman__float,
+  .siliman__lean,
+  .siliman__shadow,
+  .siliman__frame,
+  .siliman--greet .siliman__greet {
+    animation: none !important;
+    will-change: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
   }
 }
 

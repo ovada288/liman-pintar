@@ -363,6 +363,7 @@ CREATE TRIGGER trg_audit_surat
 -- 6. aduan_warga, audit_logs, pengaturan_lingkungan
 -- =========================================================================
 DROP POLICY IF EXISTS "All authenticated users can view community complaints" ON public.aduan_warga;
+DROP POLICY IF EXISTS "Verified users and owners can view complaints" ON public.aduan_warga;
 CREATE POLICY "Verified users and owners can view complaints"
   ON public.aduan_warga FOR SELECT
   TO authenticated
@@ -411,12 +412,14 @@ DROP POLICY IF EXISTS "System and Pengurus can insert audit logs" ON public.audi
 
 -- pengaturan_lingkungan: rekening & WA tidak untuk anon; ubah hanya peran keuangan.
 DROP POLICY IF EXISTS "Public and authenticated can read pengaturan_lingkungan" ON public.pengaturan_lingkungan;
+DROP POLICY IF EXISTS "Authenticated can read pengaturan_lingkungan" ON public.pengaturan_lingkungan;
 CREATE POLICY "Authenticated can read pengaturan_lingkungan"
   ON public.pengaturan_lingkungan FOR SELECT
   TO authenticated
   USING (true);
 
 DROP POLICY IF EXISTS "Only Pengurus can update pengaturan_lingkungan" ON public.pengaturan_lingkungan;
+DROP POLICY IF EXISTS "Only keuangan can update pengaturan_lingkungan" ON public.pengaturan_lingkungan;
 CREATE POLICY "Only keuangan can update pengaturan_lingkungan"
   ON public.pengaturan_lingkungan FOR UPDATE
   TO authenticated

@@ -7,7 +7,7 @@ import {
   CalendarBlank,
   MapPin,
   ArrowRight,
-} from "@phosphor-icons/react";
+} from "@/components/ui/icons";
 import { createClient } from "@/lib/supabase/client";
 import type { Pengumuman } from "@/types/database";
 
@@ -118,21 +118,21 @@ export function AnnouncementPopup() {
       aria-modal="true"
       aria-labelledby="announcement-modal-title"
       onClick={handleClose}
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm transition-opacity duration-[280ms] ease-out ${
+      className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 transition-opacity duration-[280ms] ease-out ${
         isAnimating ? "opacity-100" : "opacity-0 pointer-events-none"
       }`}
     >
       {/* Modal Card - 16px radius, pure white #FFFFFF, border #E2E8F0, 4px Emerald Accent Strip */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`relative w-full max-w-[560px] bg-white border border-[#E2E8F0] rounded-[16px] shadow-2xl overflow-hidden flex flex-col transition-all duration-[280ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`relative w-full max-w-[560px] bg-white border border-border-primary rounded-[16px] shadow-2xl overflow-hidden flex flex-col transition-all duration-[280ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
           isAnimating
             ? "opacity-100 translate-y-0 scale-100"
             : "opacity-0 translate-y-3 scale-95"
         }`}
       >
         {/* Strip Aksen Atas 4px Warna Emerald (#10B981) */}
-        <div className="h-1 w-full bg-[#10B981] shrink-0" />
+        <div className="h-1 w-full bg-brand-green shrink-0" />
 
         {/* Modal Header & Content */}
         <div className="p-5 sm:p-6 flex flex-col gap-4 text-slate-800 font-body">
@@ -140,12 +140,12 @@ export function AnnouncementPopup() {
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2 flex-wrap">
               {/* Pill AGENDA TERBARU (#ECFDF5 / #065F46) */}
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#ECFDF5] text-[#065F46] border border-emerald-200/80 font-bold text-xs tracking-wider uppercase">
+              <span className="inline-flex items-center px-3 py-1 rounded-badge bg-brand-green-tint text-brand-green-dark border border-emerald-200/80 font-bold text-xs">
                 AGENDA TERBARU
               </span>
 
               {/* Pill Kategori Agenda (#E0F2FE / #0369A1) */}
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#E0F2FE] text-[#0369A1] border border-sky-200/80 font-semibold text-xs">
+              <span className="inline-flex items-center px-3 py-1 rounded-badge bg-brand-blue-tint text-brand-blue-press border border-sky-200/80 font-semibold text-xs">
                 {announcement.kategori || "Kegiatan Lingkungan"}
               </span>
             </div>
@@ -170,14 +170,14 @@ export function AnnouncementPopup() {
           </h2>
 
           {/* Kotak Metadata (#F8FAFC) - 2 Kolom di Desktop, 1 Kolom Menumpuk di Mobile */}
-          <div className="p-3.5 sm:p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div className="p-3.5 sm:p-4 rounded-xl bg-page-bg border border-border-primary grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             {/* Jadwal Pelaksanaan */}
             <div className="flex items-start gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-sky-100 text-[#0369A1] flex items-center justify-center shrink-0 mt-0.5">
+              <span className="w-8 h-8 rounded-lg bg-sky-100 text-brand-blue-press flex items-center justify-center shrink-0 mt-0.5">
                 <CalendarBlank size={18} weight="duotone" />
               </span>
               <div className="flex flex-col">
-                <span className="text-[11px] text-slate-500 font-medium">
+                <span className="text-xs text-slate-500 font-medium">
                   Jadwal Pelaksanaan:
                 </span>
                 <strong className="text-slate-900 font-semibold leading-tight mt-0.5">
@@ -188,11 +188,11 @@ export function AnnouncementPopup() {
 
             {/* Lokasi Kegiatan */}
             <div className="flex items-start gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-emerald-100 text-[#059669] flex items-center justify-center shrink-0 mt-0.5">
+              <span className="w-8 h-8 rounded-lg bg-emerald-100 text-brand-green-dark flex items-center justify-center shrink-0 mt-0.5">
                 <MapPin size={18} weight="duotone" />
               </span>
               <div className="flex flex-col">
-                <span className="text-[11px] text-slate-500 font-medium">
+                <span className="text-xs text-slate-500 font-medium">
                   Lokasi Kegiatan:
                 </span>
                 <strong className="text-slate-900 font-semibold leading-tight mt-0.5">
@@ -203,13 +203,13 @@ export function AnnouncementPopup() {
           </div>
 
           {/* Isi Deskripsi Pengumuman (min 15px body copy sesuai DESIGN.md) */}
-          <p className="text-[15px] text-slate-700 leading-relaxed font-body line-clamp-4">
+          <p className="text-base text-slate-700 leading-relaxed font-body line-clamp-4">
             {announcement.isi}
           </p>
 
           {/* Footer - Keterangan Penerbit & Action Buttons (Menumpuk Full-Width di HP) */}
-          <div className="pt-3 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <span className="text-[12px] text-slate-500 font-medium text-center sm:text-left">
+          <div className="pt-3 border-t border-border-primary flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span className="text-xs text-slate-500 font-medium text-center sm:text-left">
               Diterbitkan oleh Pengurus RT {rtDisplay} • Lingkungan Liman
             </span>
 
@@ -217,7 +217,7 @@ export function AnnouncementPopup() {
               <button
                 type="button"
                 onClick={handleClose}
-                className="min-h-[44px] px-5 rounded-lg border border-[#CBD5E1] text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors flex items-center justify-center"
+                className="min-h-[44px] px-5 rounded-lg border border-border-interactive text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors flex items-center justify-center"
               >
                 Tutup
               </button>
@@ -225,7 +225,7 @@ export function AnnouncementPopup() {
               <button
                 type="button"
                 onClick={handleActionClick}
-                className="min-h-[44px] px-5 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold transition-colors shadow-sm flex items-center justify-center gap-2"
+                className="min-h-[44px] px-5 rounded-lg bg-brand-blue hover:bg-brand-blue text-white text-xs font-bold transition-colors shadow-sm flex items-center justify-center gap-2"
               >
                 <span>Lihat Detail Agenda</span>
                 <ArrowRight size={16} weight="bold" />

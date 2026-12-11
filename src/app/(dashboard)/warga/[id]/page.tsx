@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import { useDialogFocus } from "@/components/ui/Modal";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -15,7 +16,7 @@ import {
   Key,
   Check,
   Copy,
-} from "@phosphor-icons/react";
+} from "@/components/ui/icons";
 import { createClient } from "@/lib/supabase/client";
 import { tambahAnggotaWargaAction, ubahStatusKeaktifanKKAction } from "@/app/actions/warga";
 import { adminUnlockAccountAction, adminResetResidentPasswordAction } from "@/app/actions/auth";
@@ -32,6 +33,8 @@ export default function DetailKKPage() {
 
   // Add Member Modal State
   const [isAddMemberOpen, setIsAddMemberOpen] = useState(false);
+  const isAddMemberOpenRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(isAddMemberOpen, isAddMemberOpenRef, () => setIsAddMemberOpen(false));
   const [memberForm, setMemberForm] = useState({
     nik: "",
     nama_lengkap: "",
@@ -224,7 +227,7 @@ export default function DetailKKPage() {
         <Link
           href="/warga"
           prefetch={true}
-          className="inline-flex items-center gap-2 font-label text-sm font-semibold text-primary hover:text-logo-sky w-max"
+          className="inline-flex items-center gap-2 min-h-[44px] text-label text-brand-blue-press hover:text-brand-blue-press w-max"
         >
           <ArrowLeft size={16} weight="bold" />
           <span>Kembali ke Data Warga & KK</span>
@@ -235,7 +238,7 @@ export default function DetailKKPage() {
             type="button"
             onClick={handleUnlockFamily}
             disabled={isUnlocking}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-md bg-[#F8FAFC] hover:bg-[#F0F9FF] border border-[#CBD5E1] hover:border-[#0369A1] text-xs font-semibold text-slate-700 hover:text-[#0369A1] transition-all disabled:opacity-50"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-md bg-page-bg hover:bg-brand-blue-tint border border-border-interactive hover:border-brand-blue text-xs font-semibold text-slate-700 hover:text-brand-blue-press transition-all disabled:opacity-50"
             title="Buka kunci akun jika warga terblokir akibat salah kata sandi"
           >
             <LockKeyOpen size={16} weight="bold" />
@@ -244,7 +247,7 @@ export default function DetailKKPage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-md bg-white border border-[#E2E8F0] text-on-surface hover:border-primary-highlight font-label text-sm font-semibold transition-colors"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-md bg-white border border-border-primary text-on-surface hover:border-primary-highlight font-label text-sm font-semibold transition-colors"
           >
             <Printer size={16} weight="bold" className="text-on-surface-secondary" />
             <span>Cetak Salinan KK</span>
@@ -290,7 +293,7 @@ export default function DetailKKPage() {
             <p className="text-xs">{resetFeedback.message}</p>
             {resetFeedback.password && (
               <div className="flex items-center gap-2 mt-2">
-                <span className="text-[11px] font-semibold text-slate-600">Sandi Sementara:</span>
+                <span className="text-xs font-semibold text-slate-600">Sandi Sementara:</span>
                 <code className="px-2.5 py-1 rounded bg-white border border-emerald-300 font-mono text-sm font-bold text-emerald-800 select-all">
                   {resetFeedback.password}
                 </code>
@@ -320,11 +323,11 @@ export default function DetailKKPage() {
       )}
 
       {isLoading ? (
-        <div className="p-12 text-center text-on-surface-secondary text-sm bg-white rounded-xl border border-[#E2E8F0]">
+        <div className="p-12 text-center text-on-surface-secondary text-sm bg-white rounded-xl border border-border-primary">
           Memuat rincian Kartu Keluarga...
         </div>
       ) : !kk ? (
-        <div className="p-12 text-center flex flex-col items-center justify-center gap-3 bg-white rounded-xl border border-[#E2E8F0]">
+        <div className="p-12 text-center flex flex-col items-center justify-center gap-3 bg-white rounded-xl border border-border-primary">
           <WarningCircle size={48} weight="duotone" className="text-expense-text/60" />
           <h3 className="font-headline font-bold text-lg text-on-surface">
             Kartu Keluarga Tidak Ditemukan
@@ -335,7 +338,7 @@ export default function DetailKKPage() {
           <Link
             href="/warga"
             prefetch={true}
-            className="mt-2 min-h-[40px] px-4 py-2 rounded bg-primary text-on-primary text-xs font-semibold"
+            className="mt-2 min-h-[44px] px-4 py-2 rounded bg-primary text-on-primary text-xs font-semibold"
           >
             Kembali ke Daftar
           </Link>
@@ -345,11 +348,11 @@ export default function DetailKKPage() {
           {/* KK Summary Card */}
           <section
             aria-labelledby="kk-summary-heading"
-            className="bg-white border border-[#E2E8F0] border-t-[3px] border-t-logo-sky rounded-xl p-6 flex flex-col gap-4"
+            className="bg-white border border-border-primary border-t-[3px] border-t-logo-sky rounded-xl p-6 flex flex-col gap-4"
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border-primary">
               <div>
-                <span className="font-mono text-xs font-bold text-primary px-2.5 py-1 rounded bg-primary-container">
+                <span className="font-mono text-xs font-bold text-brand-blue-press px-2.5 py-1 rounded bg-primary-container">
                   NO. KK: {kk.nomor_kk}
                 </span>
                 <h1
@@ -365,14 +368,14 @@ export default function DetailKKPage() {
 
               <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                 <div className="flex items-center gap-1.5 p-1 rounded-lg bg-slate-100 border border-slate-200">
-                  <span className="text-[11px] font-semibold text-slate-600 px-1">Status KK:</span>
+                  <span className="text-xs font-semibold text-slate-600 px-1">Status KK:</span>
                   {(["aktif", "pindah", "nonaktif"] as const).map((st) => (
                     <button
                       key={st}
                       type="button"
                       disabled={isUpdatingStatus}
                       onClick={() => handleStatusKeaktifanChange(st)}
-                      className={`px-2.5 py-1 rounded text-[11px] font-bold uppercase transition-all ${
+                      className={`min-h-[44px] px-3 rounded-control text-label transition-all ${
                         (kk.status_keaktifan || "aktif") === st
                           ? st === "aktif"
                             ? "bg-emerald-600 text-white shadow-sm"
@@ -388,7 +391,7 @@ export default function DetailKKPage() {
                   ))}
                 </div>
 
-                <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-mint-container text-mint-text font-label text-xs font-semibold border border-logo-mint/20">
+                <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-badge bg-mint-container text-mint-text font-label text-xs font-semibold border border-logo-mint/20">
                   <ShieldCheck size={16} weight="duotone" className="text-logo-mint" />
                   Kependudukan Sah
                 </span>
@@ -432,7 +435,7 @@ export default function DetailKKPage() {
             </h2>
 
             {members.length === 0 ? (
-              <div className="bg-white border border-[#E2E8F0] rounded-xl p-8 text-center text-on-surface-secondary text-sm">
+              <div className="bg-white border border-border-primary rounded-xl p-8 text-center text-on-surface-secondary text-sm">
                 Belum ada anggota keluarga yang didaftarkan.
               </div>
             ) : (
@@ -442,7 +445,7 @@ export default function DetailKKPage() {
                   {members.map((m) => (
                     <div
                       key={m.id}
-                      className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col gap-3 shadow-sm"
+                      className="bg-white border border-border-primary rounded-xl p-4 flex flex-col gap-3 shadow-sm"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
@@ -454,9 +457,9 @@ export default function DetailKKPage() {
                           </p>
                         </div>
                         <span
-                          className={`inline-flex px-2 py-0.5 rounded text-[11px] font-semibold shrink-0 ${
+                          className={`inline-flex px-2 py-0.5 rounded text-xs font-semibold shrink-0 ${
                             m.hubungan_keluarga === "Kepala Keluarga"
-                              ? "bg-primary-container text-primary"
+                              ? "bg-primary-container text-brand-blue-press"
                               : "bg-surface-snow text-on-surface-secondary border border-border-hairline"
                           }`}
                         >
@@ -464,21 +467,21 @@ export default function DetailKKPage() {
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2 text-xs bg-surface-snow p-2.5 rounded-lg border border-[#E2E8F0]">
+                      <div className="grid grid-cols-2 gap-2 text-xs bg-surface-snow p-2.5 rounded-lg border border-border-primary">
                         <div>
-                          <span className="text-[11px] text-on-surface-secondary block">Jenis Kelamin</span>
+                          <span className="text-xs text-on-surface-secondary block">Jenis Kelamin</span>
                           <span className="font-medium text-on-surface">{m.jenis_kelamin}</span>
                         </div>
                         <div>
-                          <span className="text-[11px] text-on-surface-secondary block">Agama</span>
+                          <span className="text-xs text-on-surface-secondary block">Agama</span>
                           <span className="font-medium text-on-surface">{m.agama || "-"}</span>
                         </div>
                         <div>
-                          <span className="text-[11px] text-on-surface-secondary block">Pekerjaan</span>
+                          <span className="text-xs text-on-surface-secondary block">Pekerjaan</span>
                           <span className="font-medium text-on-surface">{m.pekerjaan || "-"}</span>
                         </div>
                         <div>
-                          <span className="text-[11px] text-on-surface-secondary block">Status Kawin</span>
+                          <span className="text-xs text-on-surface-secondary block">Status Kawin</span>
                           <span className="font-medium text-on-surface">{m.status_kawin || "-"}</span>
                         </div>
                       </div>
@@ -487,7 +490,7 @@ export default function DetailKKPage() {
                         type="button"
                         disabled={isResetting === m.nik}
                         onClick={() => handleResetPassword(m.nik, m.nama_lengkap)}
-                        className="w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold transition-colors disabled:opacity-50"
+                        className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold transition-colors disabled:opacity-50"
                       >
                         <Key size={14} weight="bold" />
                         <span>{isResetting === m.nik ? "Mereset..." : "Reset Sandi Akun"}</span>
@@ -497,19 +500,19 @@ export default function DetailKKPage() {
                 </div>
 
                 {/* Desktop Table */}
-                <div className="hidden md:block bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
+                <div className="hidden md:block bg-white border border-border-primary rounded-xl overflow-hidden">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
-                        <tr className="bg-surface-snow border-b border-[#E2E8F0] font-label text-on-surface-secondary font-semibold">
-                          <th className="py-3 px-4">Nama Lengkap</th>
-                          <th className="py-3 px-4">NIK</th>
-                          <th className="py-3 px-4">Hubungan</th>
-                          <th className="py-3 px-4">Jenis Kelamin</th>
-                          <th className="py-3 px-4">Agama</th>
-                          <th className="py-3 px-4">Pekerjaan</th>
-                          <th className="py-3 px-4">Status Kawin</th>
-                          <th className="py-3 px-4 text-center">Aksi Akun</th>
+                        <tr className="bg-surface-snow border-b border-border-primary font-label text-on-surface-secondary font-semibold">
+                          <th scope="col" className="py-3 px-4">Nama Lengkap</th>
+                          <th scope="col" className="py-3 px-4">NIK</th>
+                          <th scope="col" className="py-3 px-4">Hubungan</th>
+                          <th scope="col" className="py-3 px-4">Jenis Kelamin</th>
+                          <th scope="col" className="py-3 px-4">Agama</th>
+                          <th scope="col" className="py-3 px-4">Pekerjaan</th>
+                          <th scope="col" className="py-3 px-4">Status Kawin</th>
+                          <th scope="col" className="py-3 px-4 text-center">Aksi Akun</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border-hairline">
@@ -523,9 +526,9 @@ export default function DetailKKPage() {
                             </td>
                             <td className="py-3 px-4">
                               <span
-                                className={`inline-flex px-2 py-0.5 rounded text-[11px] font-semibold ${
+                                className={`inline-flex px-2 py-0.5 rounded text-xs font-semibold ${
                                   m.hubungan_keluarga === "Kepala Keluarga"
-                                    ? "bg-primary-container text-primary"
+                                    ? "bg-primary-container text-brand-blue-press"
                                     : "bg-surface-snow text-on-surface-secondary border border-border-hairline"
                                 }`}
                               >
@@ -549,7 +552,7 @@ export default function DetailKKPage() {
                                 type="button"
                                 disabled={isResetting === m.nik}
                                 onClick={() => handleResetPassword(m.nik, m.nama_lengkap)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold transition-colors disabled:opacity-50"
+                                className="inline-flex items-center gap-1 min-h-[44px] px-3 rounded-control bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold transition-colors disabled:opacity-50"
                                 title="Reset kata sandi akun warga ini ke sandi sementara"
                               >
                                 <Key size={13} weight="bold" />
@@ -570,7 +573,7 @@ export default function DetailKKPage() {
 
       {/* Modal Tambah Anggota Keluarga */}
       {isAddMemberOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-surface/40 backdrop-blur-sm animate-in fade-in duration-200">
+        <div ref={isAddMemberOpenRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 animate-in fade-in duration-200">
           <div className="bg-white border border-border-input w-full max-w-lg rounded-lg shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
             <header className="flex items-center justify-between p-4 border-b border-border-hairline bg-surface">
               <h3 className="font-headline text-base font-bold text-on-surface">
@@ -579,7 +582,8 @@ export default function DetailKKPage() {
               <button
                 type="button"
                 onClick={() => setIsAddMemberOpen(false)}
-                className="w-8 h-8 rounded flex items-center justify-center text-on-surface-secondary hover:text-primary"
+                aria-label="Tutup jendela"
+                className="shrink-0 w-11 h-11 rounded flex items-center justify-center text-on-surface-secondary hover:text-primary"
               >
                 <X size={20} weight="bold" />
               </button>
@@ -593,21 +597,21 @@ export default function DetailKKPage() {
               )}
 
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-on-surface">Nama Lengkap</label>
-                <input
+                <label htmlFor="f-nama-lengkap" className="text-xs font-semibold text-on-surface">Nama Lengkap</label>
+                <input id="f-nama-lengkap"
                   type="text"
                   required
                   placeholder="Nama sesuai KTP/Akta"
                   value={memberForm.nama_lengkap}
                   onChange={(e) => setMemberForm({ ...memberForm, nama_lengkap: e.target.value })}
-                  className="min-h-[44px] px-3 rounded border border-border-input text-xs"
+                  className="min-h-[52px] px-3 rounded border border-border-input text-base bg-white"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-on-surface">NIK (16 Digit Numerik)</label>
-                  <input
+                  <label htmlFor="f-nik-16-digit-numerik" className="text-xs font-semibold text-on-surface">NIK (16 Digit Numerik)</label>
+                  <input id="f-nik-16-digit-numerik"
                     type="text"
                     required
                     maxLength={16}
@@ -615,18 +619,18 @@ export default function DetailKKPage() {
                     placeholder="16 digit NIK warga"
                     value={memberForm.nik}
                     onChange={(e) => setMemberForm({ ...memberForm, nik: e.target.value.replace(/\D/g, "") })}
-                    className="min-h-[44px] px-3 rounded border border-border-input text-xs"
+                    className="min-h-[52px] px-3 rounded border border-border-input text-base bg-white"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-on-surface">Hubungan Keluarga</label>
-                  <select
+                  <label htmlFor="f-hubungan-keluarga" className="text-xs font-semibold text-on-surface">Hubungan Keluarga</label>
+                  <select id="f-hubungan-keluarga"
                     value={memberForm.hubungan_keluarga}
                     onChange={(e) =>
                       setMemberForm({ ...memberForm, hubungan_keluarga: e.target.value })
                     }
-                    className="min-h-[44px] px-3 rounded border border-border-input text-xs"
+                    className="min-h-[52px] px-3 rounded border border-border-input text-base bg-white"
                   >
                     <option value="Istri">Istri</option>
                     <option value="Anak">Anak</option>
@@ -638,13 +642,13 @@ export default function DetailKKPage() {
 
               <div className="grid grid-cols-2 gap-2">
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-on-surface">Jenis Kelamin</label>
-                  <select
+                  <label htmlFor="f-jenis-kelamin" className="text-xs font-semibold text-on-surface">Jenis Kelamin</label>
+                  <select id="f-jenis-kelamin"
                     value={memberForm.jenis_kelamin}
                     onChange={(e) =>
                       setMemberForm({ ...memberForm, jenis_kelamin: e.target.value })
                     }
-                    className="min-h-[44px] px-3 rounded border border-border-input text-xs"
+                    className="min-h-[52px] px-3 rounded border border-border-input text-base bg-white"
                   >
                     <option value="Laki-laki">Laki-laki</option>
                     <option value="Perempuan">Perempuan</option>
@@ -652,11 +656,11 @@ export default function DetailKKPage() {
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-on-surface">Agama</label>
-                  <select
+                  <label htmlFor="f-agama" className="text-xs font-semibold text-on-surface">Agama</label>
+                  <select id="f-agama"
                     value={memberForm.agama}
                     onChange={(e) => setMemberForm({ ...memberForm, agama: e.target.value })}
-                    className="min-h-[44px] px-3 rounded border border-border-input text-xs"
+                    className="min-h-[52px] px-3 rounded border border-border-input text-base bg-white"
                   >
                     <option value="Islam">Islam</option>
                     <option value="Kristen">Kristen</option>
@@ -670,24 +674,24 @@ export default function DetailKKPage() {
 
               <div className="grid grid-cols-2 gap-2">
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-on-surface">Pekerjaan</label>
-                  <input
+                  <label htmlFor="f-pekerjaan" className="text-xs font-semibold text-on-surface">Pekerjaan</label>
+                  <input id="f-pekerjaan"
                     type="text"
                     placeholder="Pekerjaan"
                     value={memberForm.pekerjaan}
                     onChange={(e) => setMemberForm({ ...memberForm, pekerjaan: e.target.value })}
-                    className="min-h-[44px] px-3 rounded border border-border-input text-xs"
+                    className="min-h-[52px] px-3 rounded border border-border-input text-base bg-white"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-on-surface">Status Kawin</label>
-                  <select
+                  <label htmlFor="f-status-kawin" className="text-xs font-semibold text-on-surface">Status Kawin</label>
+                  <select id="f-status-kawin"
                     value={memberForm.status_kawin}
                     onChange={(e) =>
                       setMemberForm({ ...memberForm, status_kawin: e.target.value })
                     }
-                    className="min-h-[44px] px-3 rounded border border-border-input text-xs"
+                    className="min-h-[52px] px-3 rounded border border-border-input text-base bg-white"
                   >
                     <option value="Belum Kawin">Belum Kawin</option>
                     <option value="Kawin">Kawin</option>

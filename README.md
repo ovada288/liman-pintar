@@ -1,216 +1,285 @@
-# LIMAN PINTAR — Sistem Informasi & Pelayanan Lingkungan Terintegrasi
+<div align="center">
 
-*Platform PWA Manajemen Administrasi, Transparansi Kas, Iuran Bulanan, & Surat Pengantar Ber-QR Code untuk RT 006 / RW 003, Desa Munjul, Kecamatan Munjul, Kabupaten Pandeglang, Banten.*
+<img src="public/brand/liman-mark-512.png" alt="Logo LIMAN PINTAR" width="96" />
+
+# LIMAN PINTAR
+
+**Pelayanan warga dan administrasi lingkungan RT dalam satu aplikasi**
+
+Aplikasi web progresif (PWA) yang dipakai sungguhan oleh pengurus dan warga
+**RT 006 / RW 003, Desa Munjul, Kabupaten Pandeglang, Banten**
 
 ![Next.js](https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-SSR_%26_Auth-3ECF8E?style=flat-square&logo=supabase&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-RLS_%26_RPC-4169E1?style=flat-square&logo=postgresql&logoColor=white)
-![PWA](https://img.shields.io/badge/PWA-Serwist-5A0FC8?style=flat-square&logo=pwa&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Auth_%7C_Storage-3ECF8E?style=flat-square&logo=supabase&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-RLS_%7C_RPC-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-offline_ready-0B74C4?style=flat-square&logo=pwa&logoColor=white)
+
+<br />
+
+<img src="docs/screenshots/hero.webp" alt="Dashboard pengurus di desktop dan beranda warga di ponsel" width="100%" />
+
+<sub>Semua tangkapan layar memakai data contoh. Tidak ada data warga asli di repositori ini.</sub>
+
+</div>
 
 ---
 
-## Ringkasan Proyek & Masalah yang Diselesaikan
+## Daftar isi
 
-Administrasi tingkat Rukun Tetangga (RT) dan Rukun Warga (RW) umumnya masih bergantung pada buku tulis manual, rekapitulasi spreadsheet terpisah, permohonan surat pengantar tatap muka tanpa pelacakan status, serta konfirmasi pembayaran iuran yang sulit diaudit secara transparan.
-
-**LIMAN PINTAR** menggantikan proses birokrasi kertas manual tersebut menjadi layanan digital mandiri berbasis **Progressive Web App (PWA)** *mobile-first* yang dapat dipasang langsung di ponsel warga maupun pengurus. Seluruh alur kerja—mulai dari pendataan Kartu Keluarga (KK), penagihan dan verifikasi iuran bulanan dengan kode unik transfer, pembukuan kas umum, pengajuan hingga pengesahan surat pengantar ber-QR Code, pelaporan aduan lingkungan, sampai verifikasi keaslian dokumen publik—terintegrasi dalam satu sistem berbasis PostgreSQL dengan perlindungan data setara standar privasi data pribadi (UU PDP).
-
----
-
-## Fitur Utama
-
-### 1. Portal Warga Mandiri (`/beranda-warga`)
-- **Tagihan Iuran Sampah Bulanan & Kode Unik Transfer:** Menampilkan rincian iuran pokok, denda keterlambatan (jika ada), serta kode unik transfer agar identifikasi pembayaran akurat.
-- **Pelunasan Tunggakan Multi-Bulan:** Mendukung pemilihan dan pembayaran satu atau beberapa periode tagihan sekaligus dalam satu transaksi bukti bayar.
-- **Unggah Bukti Bayar Terkompresi Otomatis:** Kompresi gambar di sisi klien berbasis HTML5 Canvas (`src/lib/imageCompression.ts`, lebar maksimal `1280px`, kualitas JPEG `0.75`) untuk memperkecil foto kamera sebelum diunggah ke penyimpanan privat.
-- **Konfirmasi Instan via WhatsApp (`wa.me`):** Tautan pesan terformat otomatis menuju nomor WhatsApp Bendahara/Pengurus yang diambil dinamis dari pengaturan lingkungan.
-- **Unduh Kuitansi Digital PDF Ber-QR Code:** Pratinjau responsif (`KuitansiModal`) dengan fitur ekspor vektor PDF ukuran cetak (`jsPDF`) dan cetak browser lengkap dengan QR Code validasi.
-- **Pengajuan Surat Pengantar:** Formulir pengajuan surat pengantar online beserta unggahan dokumen pendukung dan pemantauan status persetujuan RT/RW secara real-time, serta pratinjau cetak A4 (`/surat/[id]/cetak`).
-- **Laporan Aduan Lingkungan:** Penyampaian keluhan warga lengkap dengan lampiran foto dan pelacakan progres penanganan pengurus.
-- **Papan Pengumuman & Agenda:** Menampilkan pengumuman dan jadwal kegiatan lingkungan yang dipublikasikan pengurus.
-- **Ubah Kata Sandi Mandiri:** Pembaruan kredensial akun langsung oleh warga melalui `ModalUbahPassword`.
-
-### 2. Dashboard Pengurus (`Ketua RT`, `Ketua RW`, `Sekretaris`, `Bendahara`, `Admin`)
-- **Manajemen Data Kependudukan & Kartu Keluarga (`/warga`, `/warga/[id]`):** Pengelolaan data kepala keluarga, anggota keluarga, dan status keaktifan KK (`aktif`, `pindah`, `nonaktif`) sebagai pengganti penghapusan permanen agar riwayat administrasi tetap terjaga.
-- **Verifikasi & Pengesahan Surat Pengantar Ber-QR Code (`/surat`, `/surat/[id]/cetak`):** Pemeriksaan berkas permohonan warga, penomoran surat otomatis (termasuk format bulan Romawi via trigger/fungsi database), tanda tangan pengesahan digital ber-QR Code, serta tata letak cetak A4 standar Desa Munjul.
-- **Buku Kas Umum & Ekspor `.CSV` (`/kas`):** Pencatatan pemasukan dan pengeluaran kas lingkungan secara transparan lengkap dengan ekspor laporan format `.csv` untuk audit dan arsip pengurus.
-- **Verifikasi Bukti Transfer Iuran (`/kas`):** Tinjauan bukti transfer pada lightbox aman berbasis *Signed URL*, persetujuan pelunasan otomatis ke kas lingkungan, atau penolakan dengan catatan alasan.
-- **Pengaturan Lingkungan Dinamis (`pengaturan_lingkungan`):** Konfigurasi tarif iuran pokok, denda keterlambatan, tanggal jatuh tempo, rekening bank utama/sekunder, dan nomor WhatsApp Bendahara/Ketua RT tanpa perlu mengubah kode program.
-- **Manajemen Aduan & Broadcast Pengumuman (`/aduan`, `/pengumuman`):** Tindak lanjut laporan warga dengan perubahan status (`baru`, `diproses`, `selesai`, `ditolak`) serta penerbitan pengumuman prioritas.
-- **Kontrol Hak Akses & Audit Log (`/hak-akses`):** Pengaturan peran pengguna, pembukaan kunci akun warga yang terblokir, reset sandi oleh admin, serta pencatatan aktivitas administratif pada tabel `audit_logs`.
-
-### 3. Layanan Verifikasi Publik (`/verifikasi` & `/verifikasi/[kode]`)
-- **Validasi Dokumen Tanpa Login:** Warga, instansi, atau pihak eksternal dapat memindai QR Code pada Surat Pengantar maupun Kuitansi Digital (atau memasukkan kode melalui `/verifikasi` dan API `/api/verify`) untuk memeriksa status keabsahan dokumen langsung dari browser smartphone.
+- [Masalah yang diselesaikan](#masalah-yang-diselesaikan)
+- [Tampilan aplikasi](#tampilan-aplikasi)
+- [Fitur per peran](#fitur-per-peran)
+- [Keamanan dan perlindungan data warga](#keamanan-dan-perlindungan-data-warga)
+- [Arsitektur](#arsitektur)
+- [Kualitas dan pengujian](#kualitas-dan-pengujian)
+- [Teknologi](#teknologi)
+- [Menjalankan secara lokal](#menjalankan-secara-lokal)
+- [Pengembang](#pengembang)
 
 ---
 
-## Arsitektur Keamanan & Perlindungan Data (UU PDP)
+## Masalah yang diselesaikan
 
-1. **6 Role RBAC & Next.js Middleware Zero-Trust (`src/lib/supabase/middleware.ts`):**
-   - Sistem membagi hak akses menjadi 6 peran: `ketua_rt`, `ketua_rw`, `sekretaris`, `bendahara`, `admin`, dan `warga`.
-   - Middleware memvalidasi sesi server menggunakan `supabase.auth.getUser()` (bukan `getSession()` lokal) dan mengambil peran secara langsung dari tabel `public.profiles` (*Zero-Trust*, tidak mengandalkan `user_metadata` dari sisi klien), lalu memblokir peran `warga` agar tidak dapat mengakses rute khusus pengurus.
-2. **PostgreSQL *Row Level Security* (RLS) Aktif di Seluruh Tabel:**
-   - Seluruh **11 tabel `public`** (`kartu_keluarga`, `warga`, `profiles`, `surat_pengantar`, `kas_lingkungan`, `iuran_warga`, `aduan_warga`, `pengumuman`, `audit_logs`, `login_lockouts`, dan `pengaturan_lingkungan`) mengaktifkan RLS.
-   - Fondasi `001` membangun 31 kebijakan awal (26 kebijakan tabel `public` + 5 kebijakan storage) yang kemudian diperketat pada migrasi `002`–`003`, menghasilkan 29 kebijakan aktif di tabel `public` dan 6 kebijakan privat di `storage.objects`.
-3. ***Role-Based Session Timeout* Ganda (Server & Client):**
-   - Batas durasi sesi dibedakan berdasarkan peran dan diawasi ganda di server (`src/lib/supabase/middleware.ts`) serta klien (`src/components/auth/SessionTimeoutGuard.tsx`): **2 jam** untuk `warga` dan **12 jam** untuk `pengurus` dengan referensi timestamp otentik `last_sign_in_at` dari Supabase Auth.
-4. **Proteksi *Brute-Force Lockout* & Peringatan Keamanan Email:**
-   - Tabel `login_lockouts` (akses langsung klien ditolak sepenuhnya melalui kebijakan `USING (false)`) bersama fungsi RPC `SECURITY DEFINER` (`check_login_lockout`, `record_failed_login`, `reset_login_lockout`, `admin_unlock_resident_account`) melacak kegagalan login lintas pengenal (Email maupun NIK 16 digit).
-   - Setelah **5 kali** percobaan sandi salah berturut-turut, akun **dikunci otomatis selama 5 jam** dan sistem mengirimkan email peringatan keamanan melalui **Resend API** (`src/lib/email/securityAlert.ts`).
-5. ***Private Storage Bucket* & *Signed URLs* Berdurasi Terbatas:**
-   - Bucket `documents` dan `bukti-pembayaran` diatur menjadi privat (`public = false` pada migrasi `003`), hanya dapat diakses oleh pemilik berkas atau pengurus melalui *Signed URL* berdurasi **5 menit (300 detik)** (`src/lib/supabase/storage.ts`).
-6. ***Database Immutability Triggers* & Anti-Privilege Escalation:**
-   - `trg_prevent_modifying_lunas_iuran` mencegah perubahan status atau manipulasi angka nominal pada tagihan iuran yang sudah berstatus `lunas`.
-   - `trg_prevent_modifying_disetujui_surat` mengunci nomor surat, token QR, nama, NIK, dan keperluan surat yang telah berstatus `disetujui_rt`.
-   - `trg_prevent_privilege_escalation` mencegah pengguna non-admin mengubah `role`, `status_verifikasi`, atau `nomor_kk` miliknya sendiri.
-7. **Verifikasi QR Publik dengan Penyensoran NIK Otomatis:**
-   - Endpoint `/api/verify` dan halaman `/verifikasi/[kode]` memanggil RPC `SECURITY DEFINER` `public.verify_document_by_code(p_kode)` yang hanya mengembalikan metadata pengesahan dengan NIK pemohon/kepala keluarga disamarkan otomatis (contoh format: `360101******0005`).
+Di banyak RT, administrasi masih berjalan dengan buku tulis, spreadsheet terpisah, dan pesan WhatsApp:
+
+| Sebelum | Dengan LIMAN PINTAR |
+|---|---|
+| Warga datang ke rumah Ketua RT untuk meminta surat pengantar, tanpa tahu statusnya | Warga mengajukan surat dari ponsel dan melihat statusnya; surat yang disahkan memiliki QR Code |
+| Iuran dicatat manual dan bukti transfer tercecer di chat | Tagihan bulanan dengan kode unik transfer, unggah bukti bayar, verifikasi oleh bendahara, kuitansi digital |
+| Laporan kas sulit diperiksa warga | Buku kas umum yang terbuka, ekspor `.csv` untuk arsip |
+| Keaslian surat tidak bisa dicek pihak luar | Halaman verifikasi publik: pindai QR, tampil status sah dengan NIK disamarkan |
+| Data KK dan NIK tersimpan di banyak tempat | Satu basis data dengan hak akses per peran yang ditegakkan di database |
 
 ---
 
-## Tech Stack & Struktur Direktori
+## Tampilan aplikasi
 
-### Tech Stack (Sesuai `package.json`)
+Desain mengikuti sistem desain sendiri: tiga warna aksen dari logo (biru, hijau, jingga), huruf Plus Jakarta Sans, target sentuh minimal 44 px, dan kontras teks sesuai WCAG AA. Banyak pengguna adalah warga lanjut usia, jadi keterbacaan menjadi prioritas.
 
-| Lapisan | Teknologi / Paket | Versi (`package.json`) | Peran Utama |
-| :--- | :--- | :--- | :--- |
-| Framework | Next.js (App Router) | `^15.1.7` | SSR, Server Actions, Routing, & Middleware |
-| UI Library | React & React DOM | `^19.0.0` | Antarmuka interaktif berbasis komponen |
-| Bahasa | TypeScript | `^5.7.3` | Keamanan tipe statis end-to-end |
-| Styling | Tailwind CSS, `clsx`, `tailwind-merge` | `^3.4.17` | Desain UI responsif *mobile-first* |
-| Backend & DB | `@supabase/supabase-js`, `@supabase/ssr` | `^2.48.1` / `^0.5.2` | PostgreSQL, Auth SSR, Storage Privat, RPC |
-| PWA | `@serwist/next`, `serwist` | `^9.0.11` | Service Worker (`/sw.js`) & halaman offline (`/~offline`) |
-| Dokumen & QR | `jspdf`, `qrcode`, `qrcode.react`, `html2canvas` | `^4.2.1` / `^1.5.4` / `^4.2.0` | Generator Kuitansi PDF vektor & QR verifikasi |
-| Ikonografi | `lucide-react`, `@phosphor-icons/react` | `^0.475.0` / `^2.1.10` | Ikon UI konsisten di portal warga & pengurus |
-| Notifikasi Email | Resend REST API | `fetch` (Server-side) | Email peringatan keamanan *brute-force lockout* |
+### Desktop (pengurus)
 
-### Struktur Direktori Ringkas
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/dashboard-desktop.webp" alt="Dashboard pengurus" /><br /><b>Dashboard pengurus</b>: ringkasan KK, saldo kas, antrean surat, agenda</td>
+    <td width="50%"><img src="docs/screenshots/login-desktop.webp" alt="Halaman masuk" /><br /><b>Masuk</b>: dengan NIK atau email, dilindungi penguncian 5 kali gagal</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/kas-desktop.webp" alt="Kas dan iuran" /><br /><b>Kas & iuran</b>: penerimaan, pengeluaran, verifikasi bukti transfer, tagihan per KK</td>
+    <td><img src="docs/screenshots/surat-desktop.webp" alt="Layanan surat" /><br /><b>Surat pengantar</b>: antrean, persetujuan Ketua RT, terbitkan QR</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/cetak-desktop.webp" alt="Cetak surat" /><br /><b>Cetak surat A4</b>: kop resmi dan QR verifikasi</td>
+    <td><img src="docs/screenshots/hak-desktop.webp" alt="Hak akses" /><br /><b>Hak akses</b>: matriks izin per peran, buka kunci akun, reset sandi</td>
+  </tr>
+</table>
 
-```text
-LIMAN PINTAR/
-├── .env.example
-├── package.json
-├── tailwind.config.ts
-├── supabase/
-│   └── migrations/
-│       ├── 001_liman_pintar_production.sql
-│       ├── 002_iuran_sampah_and_payment_proof.sql
-│       ├── 003_security_hardening_and_operational_refinements.sql
-│       └── 004_performance_indexes.sql
-└── src/
-    ├── app/
-    │   ├── (auth)/login/page.tsx
-    │   ├── (dashboard)/
-    │   │   ├── page.tsx
-    │   │   ├── aduan/page.tsx
-    │   │   ├── hak-akses/page.tsx
-    │   │   ├── kas/page.tsx
-    │   │   ├── pengumuman/page.tsx
-    │   │   ├── surat/page.tsx & [id]/cetak/page.tsx
-    │   │   └── warga/page.tsx & [id]/page.tsx
-    │   ├── (warga)/beranda-warga/page.tsx
-    │   ├── actions/                # Server Actions (auth, iuran, surat, warga)
-    │   ├── api/verify/route.ts     # Endpoint verifikasi dokumen QR publik
-    │   ├── verifikasi/             # Halaman publik validasi surat & kuitansi
-    │   ├── ~offline/page.tsx       # Fallback offline PWA
-    │   ├── manifest.ts & sw.ts
-    │   └── layout.tsx & globals.css
-    ├── components/
-    │   ├── announcement/           # Modal & popup pengumuman
-    │   ├── auth/                   # SessionTimeoutGuard
-    │   ├── iuran/                  # KuitansiModal, LightboxBuktiTransfer, ModalBayarIuranSampah
-    │   ├── layout/                 # Navbar, Sidebar, MobileBottomNav, MobileDrawer, Footer
-    │   ├── modals/                 # ModalAjukanSurat, ModalTambahKK, ModalUbahPassword
-    │   ├── pwa/                    # PwaRegister
-    │   └── ui/                     # Badge, Button, Card, Input, LimanLogo
-    └── lib/
-        ├── email/securityAlert.ts  # Pengiriman email peringatan lockout (Resend)
-        ├── hooks/useCurrentUser.ts
-        ├── supabase/               # client, server, admin, middleware, storage
-        ├── validation/index.ts
-        ├── cache.ts
-        ├── imageCompression.ts     # Kompresi gambar HTML5 Canvas di klien
-        ├── utils.ts
-        └── verification.ts         # Helper verifikasi QR (RPC + masking fallback)
+### Ponsel (warga dan pengurus)
+
+<table>
+  <tr>
+    <td width="25%"><img src="docs/screenshots/warga-mobile.webp" alt="Beranda warga" /><br /><b>Beranda warga</b></td>
+    <td width="25%"><img src="docs/screenshots/login-mobile.webp" alt="Masuk di ponsel" /><br /><b>Masuk</b></td>
+    <td width="25%"><img src="docs/screenshots/verif-mobile.webp" alt="Verifikasi dokumen" /><br /><b>Verifikasi publik</b></td>
+    <td width="25%"><img src="docs/screenshots/aduan-mobile.webp" alt="Aduan warga" /><br /><b>Aduan warga</b></td>
+  </tr>
+</table>
+
+---
+
+## Fitur per peran
+
+Aplikasi memiliki enam peran. Menu, tombol, dan data yang tampil menyesuaikan peran, dan aturan yang sama ditegakkan lagi di database.
+
+| Fitur | Warga | Ketua RT/RW | Sekretaris | Bendahara | Admin |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Lihat tagihan, bayar iuran, unduh kuitansi | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Ajukan surat pengantar dan lacak statusnya | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Kirim aduan dan lihat pengumuman | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Lihat data warga perorangan (NIK, tanggal lahir) | keluarga sendiri | ✓ | ✓ | – | ✓ |
+| Kelola Kartu Keluarga | – | ✓ | ✓ | baca saja | ✓ |
+| Proses dan **sahkan** surat (tanda tangan + QR) | – | ✓ | proses saja | – | ✓ |
+| Catat kas, buat tagihan, verifikasi pembayaran | – | ✓ | – | ✓ | ✓ |
+| Terbitkan pengumuman | – | ✓ | ✓ | – | ✓ |
+| Buka kunci akun dan reset sandi warga | – | ✓ | ✓ | – | ✓ |
+| Ubah peran dan status verifikasi akun | – | Ketua RT | – | – | – |
+
+**Siapa pun, tanpa login**, dapat memeriksa keaslian surat dan kuitansi di `/verifikasi` dengan memindai QR Code.
+
+<details>
+<summary><b>Rincian fitur</b></summary>
+
+**Portal warga** (`/beranda-warga`)
+- Tagihan iuran per bulan dengan denda keterlambatan dan kode unik transfer; bisa melunasi beberapa bulan sekaligus.
+- Unggah bukti transfer yang dikompres di perangkat (HTML5 Canvas, lebar maks. 1280 px) sebelum dikirim ke penyimpanan privat.
+- Kuitansi digital ber-QR yang bisa diunduh sebagai PDF.
+- Pengajuan surat pengantar dan pelacakan status sampai bisa dicetak.
+- Aduan lingkungan dengan foto, pengumuman, dan agenda kegiatan.
+
+**Dashboard pengurus**
+- Data KK dan anggota keluarga dengan status `aktif`, `pindah`, `nonaktif` (riwayat tidak dihapus).
+- Penomoran surat otomatis (bulan Romawi) lewat fungsi database, kop surat A4 resmi.
+- Buku kas umum, ekspor `.csv`, verifikasi bukti transfer melalui Signed URL 5 menit.
+- Pengaturan tarif, denda, jatuh tempo, rekening, dan nomor WhatsApp tanpa mengubah kode.
+- Tindak lanjut aduan, pengumuman prioritas, buka kunci akun, dan jejak audit.
+
+**PWA**
+- Dapat dipasang di layar utama ponsel; halaman cadangan saat offline.
+
+</details>
+
+---
+
+## Keamanan dan perlindungan data warga
+
+Aplikasi ini menyimpan NIK dan data keluarga warga sungguhan, sehingga keamanan dirancang berlapis dan diaudit. Ringkasan audit yang mudah dibaca ada di [`docs/AUDIT-KEAMANAN.md`](docs/AUDIT-KEAMANAN.md).
+
+| Lapisan | Penerapan |
+|---|---|
+| **Hak akses di database** | Row Level Security aktif di semua tabel. Peran dibaca dari `public.profiles`, tidak pernah dari data yang bisa diisi pengguna. Matriks peran ditegakkan lewat fungsi `is_pengurus_data()`, `is_keuangan()`, dan `is_ketua()`. |
+| **Hak akses di aplikasi** | Middleware Next.js memvalidasi sesi di server (`getUser()`), mengarahkan setiap peran ke halaman yang sesuai, dan memblokir halaman data warga untuk peran yang tidak berwenang. |
+| **Tamu tanpa login** | Tidak punya hak apa pun atas tabel. Satu-satunya pintu adalah fungsi verifikasi dokumen, yang hanya mengembalikan dokumen sah dengan NIK disamarkan (`360101******0005`). |
+| **Integritas transaksi** | Pembayaran iuran dan pelunasan berjalan atomik lewat RPC; nominal dihitung di server. Tagihan lunas dan surat yang disahkan dikunci oleh trigger dan tidak bisa diubah. |
+| **Login** | Penguncian 5 jam setelah 5 kali salah sandi, lintas email dan NIK, dengan email peringatan. Fungsi penguncian hanya bisa dipanggil server. Batas sesi 2 jam (warga) dan 12 jam (pengurus). |
+| **Berkas** | Bucket penyimpanan privat dengan batas jenis dan ukuran berkas; akses lewat Signed URL 5 menit. |
+| **Jejak audit** | Perubahan kas, iuran, surat, dan pengaturan dicatat otomatis oleh trigger database, sehingga tidak bisa dipalsukan dari aplikasi. |
+| **Header HTTP** | Content-Security-Policy, HSTS, dan larangan pemuatan dalam frame. |
+
+---
+
+## Arsitektur
+
+```mermaid
+flowchart LR
+    subgraph Perangkat["Ponsel / laptop"]
+        PWA["PWA Next.js<br/>(service worker, offline)"]
+    end
+    subgraph Server["Server Next.js"]
+        MW["Middleware<br/>sesi + peran"]
+        SA["Server Actions<br/>& API /api/verify"]
+    end
+    subgraph Supabase
+        AUTH["Auth"]
+        DB[("PostgreSQL<br/>RLS + RPC + trigger")]
+        ST["Storage privat<br/>Signed URL"]
+    end
+    PWA --> MW --> SA
+    PWA -- "query dengan RLS" --> DB
+    SA --> DB
+    SA --> ST
+    MW --> AUTH
+    Publik["Pemindai QR<br/>(tanpa login)"] --> SA
 ```
 
+Logika yang menyangkut uang dan hak akses berada di database (RPC dan trigger), bukan hanya di antarmuka, sehingga aturan tetap berlaku walaupun seseorang memanggil API secara langsung.
+
+<details>
+<summary><b>Struktur direktori</b></summary>
+
+```text
+src/
+├── app/
+│   ├── (auth)/login/            # halaman masuk
+│   ├── (dashboard)/             # dashboard pengurus: warga, surat, kas, aduan, pengumuman, hak-akses
+│   ├── (warga)/beranda-warga/   # portal warga
+│   ├── verifikasi/              # verifikasi dokumen publik
+│   ├── actions/                 # Server Actions (auth, iuran, surat, warga)
+│   ├── api/verify/              # endpoint verifikasi QR
+│   └── ~offline/                # halaman cadangan PWA
+├── components/
+│   ├── ui/                      # Button, Badge, Card, Input, Modal, Table, LimanLogo, SiLiman
+│   ├── layout/                  # Navbar, Sidebar, MobileBottomNav, MobileDrawer, Footer
+│   ├── iuran/  modals/  announcement/  auth/  pwa/
+└── lib/
+    ├── auth/roles.ts            # aturan peran yang dipakai antarmuka
+    ├── supabase/                # klien, server, middleware, storage
+    └── verification.ts  imageCompression.ts  validation/
+
+supabase/
+├── migrations/                  # 001–007, dijalankan berurutan
+└── tests/pglite-harness.mjs     # uji serangan dan alur normal pada Postgres lokal
+```
+
+</details>
+
 ---
 
-## Panduan Instalasi Lokal & Setup Database
+## Kualitas dan pengujian
 
-### 1. Prasyarat
-- **Node.js** versi `20.x` atau lebih baru
-- **npm** (atau `pnpm`)
-- Proyek **Supabase** aktif (PostgreSQL + Auth + Storage)
-- Akun **Resend** (opsional untuk pengiriman email peringatan keamanan nyata; jika kosong, sistem berjalan dalam mode log simulasi)
+| Pemeriksaan | Cara | Hasil terakhir |
+|---|---|---|
+| Uji serangan database | `supabase/tests/pglite-harness.mjs` menjalankan 22 skenario serangan (mis. warga mengubah tagihan jadi lunas, bendahara membaca NIK, tamu membaca surat) terhadap Postgres lokal | **0 dari 22** berhasil setelah migrasi 001–007; 74 pemeriksaan alur normal lolos |
+| Verifikasi di database produksi | Uji baca-saja per peran setelah migrasi dipasang | Tamu ditolak; bendahara melihat 0 data warga; warga hanya melihat keluarganya |
+| Uji unit keamanan | `npm test` | lolos |
+| Typecheck dan lint | `npm run typecheck`, `npm run lint` | 0 error |
+| Aksesibilitas dan tata letak | Playwright di 14 halaman, layar 320–1440 px: kontras, target sentuh 44 px, tombol bernama, tanpa luberan horizontal, `prefers-reduced-motion` | lolos |
+| Alur pengguna | Playwright: masuk, ajukan surat, bayar iuran, verifikasi dokumen, offline | lolos tanpa error JavaScript |
+| Dependensi | `pnpm audit --prod` | 0 kerentanan |
 
-### 2. Kloning Repositori & Instalasi Dependensi
+---
+
+## Teknologi
+
+| Lapisan | Teknologi |
+|---|---|
+| Framework | Next.js 15 (App Router, Server Actions, Middleware), React 19 |
+| Bahasa | TypeScript |
+| Tampilan | Tailwind CSS 3 dengan token desain sendiri, ikon Lucide, maskot animasi CSS |
+| Backend | Supabase: PostgreSQL (RLS, RPC, trigger), Auth, Storage |
+| PWA | Serwist (service worker, halaman offline) |
+| Dokumen | jsPDF, html2canvas, QR Code |
+| Email | Resend API untuk peringatan keamanan |
+| Pengujian | Node test runner, PGlite (Postgres di proses), Playwright |
+
+---
+
+## Menjalankan secara lokal
+
+**Prasyarat:** Node.js 20+, pnpm (atau npm), dan proyek Supabase.
 
 ```bash
 git clone https://github.com/ovada288/liman-pintar.git
 cd liman-pintar
-npm install
+pnpm install
+cp .env.example .env.local   # isi dengan kredensial Supabase Anda
+pnpm dev                     # http://localhost:3000
 ```
 
-### 3. Konfigurasi Variabel Lingkungan (`.env.local`)
+> `.env.local` berisi kunci rahasia dan **tidak boleh di-commit**. `.gitignore` sudah mengabaikan semua berkas `.env*` kecuali `.env.example`.
 
-Salin berkas `.env.example` menjadi `.env.local`, lalu isi dengan kredensial proyek Supabase Anda (jangan pernah melakukan commit `.env.local` ke repositori):
+**Database:** jalankan berkas di `supabase/migrations/` **berurutan dari `001` sampai `007`** melalui SQL Editor Supabase atau Supabase CLI. Migrasi 005–007 berisi penguatan keamanan dan wajib dipasang sebelum aplikasi digunakan warga.
 
-```env
-# Konfigurasi Proyek Supabase
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-publishable-key-here
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key-here
+**Uji keamanan database (opsional):**
 
-# Metadata Aplikasi
-NEXT_PUBLIC_APP_NAME="LIMAN PINTAR"
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-
-# Notifikasi Email Keamanan (Resend)
-RESEND_API_KEY=your-resend-api-key-here
-SECURITY_ALERT_FROM_EMAIL=onboarding@resend.dev
+```bash
+mkdir -p /tmp/pgtest && cp supabase/tests/pglite-harness.mjs /tmp/pgtest/
+(cd /tmp/pgtest && npm i @electric-sql/pglite)
+MIGRATIONS_DIR="$PWD/supabase/migrations/" node /tmp/pgtest/pglite-harness.mjs D
 ```
 
-### 4. Setup Database Supabase (Urutan Eksekusi Migrasi SQL)
+Fase `A` meniru database sebelum penguatan (serangan diharapkan berhasil), fase `D` memasang semua migrasi (serangan harus terblokir).
 
-Buka **SQL Editor** pada dashboard Supabase Anda, lalu jalankan seluruh berkas di folder `supabase/migrations/` **secara berurutan dari `001` hingga `004`**:
-
-1. **`supabase/migrations/001_liman_pintar_production.sql`**
-   Membangun skema tabel utama, fungsi helper RBAC, trigger autentikasi/anti-eskalasi hak akses, kebijakan RLS awal, serta sistem brute-force lockout.
-2. **`supabase/migrations/002_iuran_sampah_and_payment_proof.sql`**
-   Menambahkan kolom rincian iuran sampah, denda, kode unik transfer, tautan bukti bayar, serta kebijakan penagihan dan pengajuan bukti pembayaran warga.
-3. **`supabase/migrations/003_security_hardening_and_operational_refinements.sql`**
-   Menambahkan status keaktifan KK (`aktif`/`pindah`/`nonaktif`), tabel `pengaturan_lingkungan` dinamis, trigger *immutability* iuran lunas & surat disetujui, pengetatan storage privat (`public = false`), serta RPC `verify_document_by_code` untuk verifikasi QR publik dengan penyensoran NIK.
-4. **`supabase/migrations/004_performance_indexes.sql`**
-   Menambahkan indeks komposit pada tabel frekuensi tinggi (`iuran_warga`, `surat_pengantar`, `kas_lingkungan`, `profiles`, `warga`, `aduan_warga`, `pengumuman`) untuk mempercepat kueri dan penyaringan data.
-
-> **Catatan Operasional:** Setelah migrasi selesai, perbarui data awal pada tabel `pengaturan_lingkungan` (nomor rekening kas resmi, nominal iuran/denda, dan kontak WhatsApp Bendahara/Ketua RT) langsung melalui menu pengaturan pengurus di aplikasi atau Supabase Table Editor.
-
-### 5. Menjalankan Aplikasi
-
-- **Mode Pengembangan (Development):**
-  ```bash
-  npm run dev
-  ```
-  Aplikasi dapat diakses di `http://localhost:3000`.
-
-- **Mode Produksi (Build & Start):**
-  ```bash
-  npm run build && npm run start
-  ```
-
-- **Pemeriksaan Lint:**
-  ```bash
-  npm run lint
-  ```
+**Perintah lain:** `pnpm build && pnpm start` (produksi), `pnpm lint`, `pnpm typecheck`, `pnpm test`.
 
 ---
 
-## Pengembang & Lisensi
+## Pengembang
 
-- **Pengembang Utama:** **Ovada Dharma Yudha** ([GitHub: `@ovada288`](https://github.com/ovada288)) — *Full Stack Web Developer*
-- **Pengguna / Klien Nyata:** Pengurus & Warga **RT 006 / RW 003, Desa Munjul, Kecamatan Munjul, Kabupaten Pandeglang, Banten**.
-- **Catatan Penggunaan:** Proyek ini dirancang, dibangun, dan dioperasikan untuk mendukung layanan administrasi serta transparansi keuangan nyata di lingkungan RT 006 / RW 003, Desa Munjul. Penggunaan ulang atau modifikasi kode wajib menjaga kepatuhan terhadap perlindungan data pribadi warga.
+**Ovada Dharma Yudha** — Full Stack Web Developer · [GitHub @ovada288](https://github.com/ovada288)
+
+Saya merancang dan membangun LIMAN PINTAR dari awal untuk lingkungan tempat tinggal saya, mulai dari analisis kebutuhan bersama pengurus RT, desain antarmuka, skema database dan keamanannya, sampai pengujian dan peluncuran untuk warga.
+
+Hal yang saya kerjakan di proyek ini:
+
+- Mendesain skema PostgreSQL dengan Row Level Security, RPC transaksional, dan trigger audit.
+- Membangun aplikasi Next.js 15 yang ramah ponsel dan bisa dipasang sebagai PWA.
+- Membuat sistem desain dengan tiga warna, aksesibel untuk warga lanjut usia.
+- Mengaudit keamanan, menutup celah kebocoran data, dan menulis uji serangan otomatis.
+
+---
+
+<div align="center">
+<sub>Dibuat untuk RT 006 / RW 003, Desa Munjul. Penggunaan ulang kode wajib menjaga kerahasiaan data pribadi warga sesuai UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.</sub>
+</div>

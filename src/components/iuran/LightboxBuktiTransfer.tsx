@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useDialogFocus } from "@/components/ui/Modal";
+import React, { useState, useEffect, useRef } from "react";
 import {
   X,
   Check,
@@ -13,7 +14,7 @@ import {
   WarningCircle,
   ArrowSquareOut,
   SpinnerGap,
-} from "@phosphor-icons/react";
+} from "@/components/ui/icons";
 import { formatRupiah } from "@/lib/utils";
 import { getSignedPaymentProofUrl } from "@/lib/supabase/storage";
 
@@ -82,6 +83,9 @@ export function LightboxBuktiTransfer({
     };
   }, [isOpen, submission?.bukti_bayar_url]);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(isOpen && !!submission, dialogRef, onClose);
+
   if (!isOpen || !submission) return null;
 
   const handleConfirmReject = async (e: React.FormEvent) => {
@@ -97,7 +101,7 @@ export function LightboxBuktiTransfer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/80 backdrop-blur-md overflow-y-auto">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-ink/80 overflow-y-auto">
       <div className="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col my-auto max-h-[94vh]">
         {/* Top Header */}
         <div className="p-4 sm:p-5 bg-slate-900 text-white flex items-center justify-between shrink-0">
@@ -120,14 +124,14 @@ export function LightboxBuktiTransfer({
             onClick={onClose}
             disabled={isProcessing}
             aria-label="Tutup"
-            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors shrink-0"
+            className="w-11 h-11 rounded-control bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors shrink-0"
           >
             <X size={18} weight="bold" />
           </button>
         </div>
 
         {/* Content Body: Two-column Layout on large screens */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 bg-[#F8FAFC]">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 bg-page-bg">
           {/* Left Column: Image Display (7 cols) */}
           <div className="lg:col-span-7 flex flex-col gap-3">
             <div className="flex items-center justify-between text-xs text-slate-600 font-semibold">
@@ -148,7 +152,7 @@ export function LightboxBuktiTransfer({
             <div className="relative w-full rounded-xl border border-slate-300 bg-slate-950/5 flex items-center justify-center min-h-[300px] max-h-[480px] p-2 overflow-hidden shadow-inner group">
               {isLoadingSignedUrl ? (
                 <div className="flex flex-col items-center justify-center text-slate-500 gap-2 p-8">
-                  <SpinnerGap size={32} className="animate-spin text-[#0369A1]" />
+                  <SpinnerGap size={32} className="animate-spin text-brand-blue-press" />
                   <span className="text-xs">Memuat berkas aman (Signed URL 5 Menit)...</span>
                 </div>
               ) : signedUrl || submission.bukti_bayar_url ? (
@@ -169,23 +173,23 @@ export function LightboxBuktiTransfer({
           {/* Right Column: Transaction Details (5 cols) */}
           <div className="lg:col-span-5 flex flex-col justify-between gap-5 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
             <div className="flex flex-col gap-4">
-              <span className="font-bold text-slate-900 text-xs uppercase tracking-wider border-b border-slate-200 pb-2">
+              <span className="font-bold text-slate-900 text-xs border-b border-slate-200 pb-2">
                 Rincian Setoran Warga
               </span>
 
               {/* Total Transfer & Kode Unik Highlight */}
-              <div className="p-4 rounded-xl bg-gradient-to-br from-sky-50 to-blue-50 border border-sky-200 flex flex-col gap-1">
-                <span className="text-[11px] font-bold text-sky-900 uppercase tracking-wider">
+              <div className="p-4 rounded-xl bg-brand-blue-tint border border-sky-200 flex flex-col gap-1">
+                <span className="text-xs font-bold text-sky-900">
                   Total Nominal Ditransfer
                 </span>
-                <p className="font-headline text-2xl sm:text-3xl font-extrabold text-[#0369A1] tabular-nums">
+                <p className="font-headline text-2xl sm:text-3xl font-extrabold text-brand-blue-press tabular-nums">
                   {formatRupiah(submission.total_transfer)}
                 </p>
                 <div className="flex items-center gap-2 mt-1">
                   <span className="inline-flex items-center px-2 py-0.5 rounded bg-sky-200/80 text-sky-900 font-mono text-xs font-bold">
                     Kode Unik: {submission.kode_unik || "—"}
                   </span>
-                  <span className="text-[11px] text-sky-700 font-medium">
+                  <span className="text-xs text-sky-700 font-medium">
                     Metode: {submission.metode_bayar}
                   </span>
                 </div>
@@ -230,7 +234,7 @@ export function LightboxBuktiTransfer({
 
                 <div className="flex items-start justify-between py-1.5">
                   <span className="text-slate-500">Status Saat Ini:</span>
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-badge text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
                     Menunggu Verifikasi
                   </span>
                 </div>
@@ -244,7 +248,7 @@ export function LightboxBuktiTransfer({
                   Alasan Penolakan Bukti Transfer:
                 </span>
                 {rejectError && (
-                  <span className="text-[11px] text-rose-600 font-semibold">{rejectError}</span>
+                  <span className="text-xs text-rose-600 font-semibold">{rejectError}</span>
                 )}
                 <textarea
                   required
@@ -252,7 +256,7 @@ export function LightboxBuktiTransfer({
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
                   placeholder="Contoh: Nominal transfer kurang Rp 1.000 / Struk buram tidak terbaca."
-                  className="w-full p-2.5 rounded-lg border border-rose-300 text-slate-900 text-xs focus:ring-2 focus:ring-rose-500 outline-none resize-none"
+                  className="w-full p-2.5 rounded-lg border border-rose-300 text-slate-900 text-xs focus:ring-[3px] focus:ring-rose-500 outline-none resize-none"
                 />
                 <div className="flex items-center justify-end gap-2 mt-1">
                   <button
@@ -287,7 +291,7 @@ export function LightboxBuktiTransfer({
                   type="button"
                   disabled={isProcessing}
                   onClick={() => onApprove(submission.iuran_ids)}
-                  className="w-full py-3 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.99]"
+                  className="w-full py-3 px-4 rounded-xl bg-brand-green-dark hover:bg-brand-green-dark text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.99]"
                 >
                   {isProcessing ? (
                     <>

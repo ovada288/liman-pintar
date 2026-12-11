@@ -112,6 +112,7 @@ export function SessionTimeoutGuard() {
 
         try {
           localStorage.removeItem("liman_last_login_id");
+          sessionStorage.removeItem("liman_last_login_id");
         } catch {}
 
         // Immediate hard redirect to /login?reason=session_expired

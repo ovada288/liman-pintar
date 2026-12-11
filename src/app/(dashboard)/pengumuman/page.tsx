@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import { useDialogFocus } from "@/components/ui/Modal";
+import React, { useState, useEffect, useCallback, useRef } from "react";
+import { SiLiman } from "@/components/ui/SiLiman";
 import {
   Megaphone,
   CalendarBlank,
@@ -10,13 +12,14 @@ import {
   X,
   WarningCircle,
   UploadSimple,
-} from "@phosphor-icons/react";
+} from "@/components/ui/icons";
 import { createClient } from "@/lib/supabase/client";
 import { uploadPrivateDocument } from "@/lib/supabase/storage";
 import { compressImage } from "@/lib/imageCompression";
 import { useCurrentUser } from "@/lib/hooks/useCurrentUser";
 import { fetchWithMemoryCache, invalidateMemoryCache } from "@/lib/cache";
 import type { Pengumuman, PrioritasPengumuman } from "@/types/database";
+import { canPublishPengumuman } from "@/lib/auth/roles";
 
 export default function PengumumanPage() {
   const { user, profile } = useCurrentUser();
@@ -26,6 +29,8 @@ export default function PengumumanPage() {
 
   // Modal Terbitkan Pengumuman
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const isModalOpenRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(isModalOpen, isModalOpenRef, () => setIsModalOpen(false));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
   const [bannerFile, setBannerFile] = useState<File | null>(null);
@@ -152,17 +157,13 @@ export default function PengumumanPage() {
       {/* 1. Page Header */}
       <section
         aria-labelledby="page-heading"
-        className="bg-white border border-[#E2E8F0] border-t-[3px] border-t-logo-sky rounded-xl p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+        className="bg-white border border-border-primary border-t-[3px] border-t-logo-sky rounded-xl p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
       >
         <div className="flex items-center gap-4">
-          <img
-            src="/mascot/bu-ratna.png"
-            alt="Maskot Bu Ratna - Papan Pengumuman Warga"
-            className="hidden sm:block h-[72px] lg:h-[92px] w-auto object-contain drop-shadow-sm select-none pointer-events-none animate-mascot shrink-0"
-          />
+          <span className="hidden sm:block shrink-0"><SiLiman pose="melayani" width={88} /></span>
           <div className="flex flex-col gap-1 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-xs font-semibold">
+              <span className="inline-flex items-center px-3 py-1 rounded-badge bg-primary-container text-on-primary-container font-label text-xs font-semibold">
                 Informasi Resmi RT {profile?.rt || "006"} / RW {profile?.rw || "003"}
               </span>
               <span className="font-label text-xs font-medium text-on-surface-secondary">
@@ -187,12 +188,12 @@ export default function PengumumanPage() {
             type="button"
             onClick={fetchPengumuman}
             title="Muat ulang data"
-            className="inline-flex items-center justify-center w-11 h-11 rounded-md bg-white border border-[#E2E8F0] text-on-surface-secondary hover:text-primary transition-colors shrink-0"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-md bg-white border border-border-primary text-on-surface-secondary hover:text-primary transition-colors shrink-0"
           >
             <ArrowsClockwise size={18} weight="bold" className={isLoading ? "animate-spin" : ""} />
           </button>
 
-          {profile?.role !== "warga" && (
+          {canPublishPengumuman(profile?.role) && (
             <button
               type="button"
               onClick={() => setIsModalOpen(true)}
@@ -222,7 +223,7 @@ export default function PengumumanPage() {
               key={f.id}
               type="button"
               onClick={() => setActiveFilter(f.id)}
-              className={`shrink-0 min-h-[38px] px-4 py-1.5 rounded-full font-label text-xs font-semibold whitespace-nowrap transition-all ${
+              className={`shrink-0 min-h-[44px] px-4 py-1.5 rounded-badge font-label text-xs font-semibold whitespace-nowrap transition-all ${
                 activeFilter === f.id
                   ? "bg-primary text-on-primary shadow-sm"
                   : "bg-white text-on-surface-secondary hover:text-on-surface border border-border-hairline"
@@ -246,11 +247,7 @@ export default function PengumumanPage() {
           </div>
         ) : filtered.length === 0 ? (
           <div className="p-10 sm:p-12 text-center flex flex-col items-center justify-center gap-3 bg-white rounded-lg border border-border-hairline">
-            <img
-              src="/mascot/bu-ratna.png"
-              alt="Maskot Bu Ratna - Belum Ada Pengumuman"
-              className="h-[80px] sm:h-[104px] w-auto object-contain drop-shadow-sm select-none pointer-events-none animate-mascot"
-            />
+            <SiLiman pose="melayani" width={104} className="shrink-0" />
             <h3 className="font-headline font-bold text-lg text-on-surface">
               Belum Ada Pengumuman
             </h3>
@@ -265,11 +262,11 @@ export default function PengumumanPage() {
             {filtered.map((item) => (
               <article
                 key={item.id}
-                className="bg-white border border-[#E2E8F0] rounded-xl p-6 hover:border-primary-highlight transition-all flex flex-col justify-between gap-5"
+                className="bg-white border border-border-primary rounded-xl p-6 hover:border-primary-highlight transition-all flex flex-col justify-between gap-5"
               >
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className="inline-flex items-center px-3 py-1 rounded-full font-label text-xs font-semibold bg-primary-container text-primary">
+                    <span className="inline-flex items-center px-3 py-1 rounded-badge font-label text-xs font-semibold bg-primary-container text-brand-blue-press">
                       {item.kategori}
                     </span>
                     <span className="text-xs text-on-surface-secondary">
@@ -286,7 +283,7 @@ export default function PengumumanPage() {
                   </h3>
 
                   {(item.tanggal_kegiatan || item.lokasi_kegiatan) && (
-                    <div className="p-3 rounded-lg bg-surface-snow border border-[#E2E8F0] flex flex-col gap-1.5 text-xs text-on-surface">
+                    <div className="p-3 rounded-lg bg-surface-snow border border-border-primary flex flex-col gap-1.5 text-xs text-on-surface">
                       {item.tanggal_kegiatan && (
                         <div className="flex items-center gap-2">
                           <CalendarBlank size={16} weight="duotone" className="text-primary shrink-0" />
@@ -319,7 +316,7 @@ export default function PengumumanPage() {
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-between text-xs text-on-surface-secondary">
+                <div className="pt-4 border-t border-border-primary flex items-center justify-between text-xs text-on-surface-secondary">
                   <span>Diterbitkan oleh: <strong className="text-on-surface">{item.penulis_nama}</strong></span>
                   <span className="font-medium text-primary">RT {item.rt} / RW {item.rw}</span>
                 </div>
@@ -331,16 +328,17 @@ export default function PengumumanPage() {
 
       {/* Modal Terbitkan Pengumuman */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-surface/40 backdrop-blur-sm animate-in fade-in duration-200">
+        <div ref={isModalOpenRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 animate-in fade-in duration-200">
           <div className="bg-white border border-border-input w-full max-w-lg rounded-xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
-            <header className="flex items-center justify-between p-4 border-b border-[#E2E8F0] bg-surface">
+            <header className="flex items-center justify-between p-4 border-b border-border-primary bg-surface">
               <h3 className="font-headline text-base font-bold text-on-surface">
                 Terbitkan Pengumuman Lingkungan Baru
               </h3>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="w-8 h-8 rounded flex items-center justify-center text-on-surface-secondary hover:text-primary"
+                aria-label="Tutup jendela"
+                className="shrink-0 w-11 h-11 rounded flex items-center justify-center text-on-surface-secondary hover:text-primary"
               >
                 <X size={20} weight="bold" />
               </button>
@@ -355,24 +353,24 @@ export default function PengumumanPage() {
               )}
 
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-on-surface">Judul Pengumuman</label>
-                <input
+                <label htmlFor="f-judul-pengumuman" className="text-xs font-semibold text-on-surface">Judul Pengumuman</label>
+                <input id="f-judul-pengumuman"
                   type="text"
                   required
                   placeholder="Contoh: Kerja Bakti Saluran Air Menyambut Musim Hujan"
                   value={formState.judul}
                   onChange={(e) => setFormState({ ...formState, judul: e.target.value })}
-                  className="min-h-[44px] px-3.5 rounded border border-border-input text-xs"
+                  className="min-h-[52px] px-3.5 rounded border border-border-input text-base bg-white"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-on-surface">Kategori</label>
-                  <select
+                  <label htmlFor="f-kategori" className="text-xs font-semibold text-on-surface">Kategori</label>
+                  <select id="f-kategori"
                     value={formState.kategori}
                     onChange={(e) => setFormState({ ...formState, kategori: e.target.value })}
-                    className="min-h-[44px] px-3 rounded border border-border-input text-xs"
+                    className="min-h-[52px] px-3 rounded border border-border-input text-base bg-white"
                   >
                     <option value="Kerja Bakti">Kerja Bakti</option>
                     <option value="Kesehatan">Kesehatan & Posyandu</option>
@@ -384,36 +382,36 @@ export default function PengumumanPage() {
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-on-surface">Tanggal Kegiatan (Opsional)</label>
-                  <input
+                  <label htmlFor="f-tanggal-kegiatan-opsional" className="text-xs font-semibold text-on-surface">Tanggal Kegiatan (Opsional)</label>
+                  <input id="f-tanggal-kegiatan-opsional"
                     type="date"
                     value={formState.tanggal_kegiatan}
                     onChange={(e) => setFormState({ ...formState, tanggal_kegiatan: e.target.value })}
-                    className="min-h-[44px] px-3 rounded border border-border-input text-xs"
+                    className="min-h-[52px] px-3 rounded border border-border-input text-base bg-white"
                   />
                 </div>
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-on-surface">Titik Lokasi (Opsional)</label>
-                <input
+                <label htmlFor="f-titik-lokasi-opsional" className="text-xs font-semibold text-on-surface">Titik Lokasi (Opsional)</label>
+                <input id="f-titik-lokasi-opsional"
                   type="text"
                   placeholder="Contoh: Pos Ronda Blok A & Saluran Air Utama"
                   value={formState.lokasi_kegiatan}
                   onChange={(e) => setFormState({ ...formState, lokasi_kegiatan: e.target.value })}
-                  className="min-h-[44px] px-3.5 rounded border border-border-input text-xs"
+                  className="min-h-[52px] px-3.5 rounded border border-border-input text-base bg-white"
                 />
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-on-surface">Isi Pengumuman Lengkap</label>
-                <textarea
+                <label htmlFor="f-isi-pengumuman-lengkap" className="text-xs font-semibold text-on-surface">Isi Pengumuman Lengkap</label>
+                <textarea id="f-isi-pengumuman-lengkap"
                   rows={4}
                   required
                   placeholder="Tuliskan detail informasi, perlengkapan yang perlu dibawa, dan imbauan kepada warga..."
                   value={formState.isi}
                   onChange={(e) => setFormState({ ...formState, isi: e.target.value })}
-                  className="p-3 rounded border border-border-input text-xs resize-none"
+                  className="p-3 rounded border border-border-input text-base resize-none"
                 />
               </div>
 
@@ -421,14 +419,14 @@ export default function PengumumanPage() {
                 <label className="text-xs font-semibold text-on-surface">
                   Gambar / Poster Agenda (Opsional, otomatis dikompresi)
                 </label>
-                <label className="border-2 border-dashed border-[#CBD5E1] hover:border-[#0369A1] rounded-lg p-3 flex items-center gap-2.5 cursor-pointer bg-surface-snow transition-colors">
+                <label className="border-2 border-dashed border-border-interactive hover:border-brand-blue rounded-lg p-3 flex items-center gap-2.5 cursor-pointer bg-surface-snow transition-colors">
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     onChange={handleBannerChange}
                     className="hidden"
                   />
-                  <UploadSimple size={20} weight="duotone" className="text-[#0369A1] shrink-0" />
+                  <UploadSimple size={20} weight="duotone" className="text-brand-blue-press shrink-0" />
                   <span className="text-xs font-medium text-slate-700 truncate">
                     {bannerFile ? `${bannerFile.name} (${Math.round(bannerFile.size / 1024)} KB)` : "Pilih gambar/poster kegiatan (JPG, PNG, WEBP)"}
                   </span>

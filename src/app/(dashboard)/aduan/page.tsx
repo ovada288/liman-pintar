@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import { SiLiman } from "@/components/ui/SiLiman";
 import {
   ChatCircleDots,
   Plus,
@@ -10,7 +11,7 @@ import {
   X,
   WarningCircle,
   UploadSimple,
-} from "@phosphor-icons/react";
+} from "@/components/ui/icons";
 import { createClient } from "@/lib/supabase/client";
 import { uploadPrivateDocument } from "@/lib/supabase/storage";
 import { compressImage } from "@/lib/imageCompression";
@@ -184,17 +185,13 @@ export default function AduanPage() {
       {/* 1. Page Header & Primary Action */}
       <section
         aria-labelledby="page-heading"
-        className="bg-white border border-[#E2E8F0] border-t-[3px] border-t-logo-sky rounded-xl p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+        className="bg-white border border-border-primary border-t-[3px] border-t-logo-sky rounded-xl p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
       >
         <div className="flex items-center gap-4">
-          <img
-            src="/mascot/bang-raka.png"
-            alt="Maskot Bang Raka - Keamanan & Ketertiban RT"
-            className="hidden sm:block h-[72px] lg:h-[92px] w-auto object-contain drop-shadow-sm select-none pointer-events-none animate-mascot shrink-0"
-          />
+          <span className="hidden sm:block shrink-0"><SiLiman pose="melayani" width={88} /></span>
           <div className="flex flex-col gap-1 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-sunshine-container text-sunshine-text font-label text-xs font-semibold">
+              <span className="inline-flex items-center px-3 py-1 rounded-badge bg-sunshine-container text-sunshine-text font-label text-xs font-semibold">
                 Kanal Aspirasi & Ketertiban
               </span>
               <span className="font-label text-xs font-medium text-on-surface-secondary">
@@ -219,7 +216,7 @@ export default function AduanPage() {
             type="button"
             onClick={fetchAduanData}
             title="Muat ulang data"
-            className="inline-flex items-center justify-center w-11 h-11 rounded-md bg-white border border-[#E2E8F0] text-on-surface-secondary hover:text-primary transition-colors shrink-0"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-md bg-white border border-border-primary text-on-surface-secondary hover:text-primary transition-colors shrink-0"
           >
             <ArrowsClockwise size={18} weight="bold" className={isLoading ? "animate-spin" : ""} />
           </button>
@@ -227,6 +224,7 @@ export default function AduanPage() {
           <button
             type="button"
             onClick={() => setIsFormOpen(!isFormOpen)}
+            aria-expanded={isFormOpen}
             className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-logo-sky font-label text-sm font-semibold transition-colors whitespace-nowrap"
           >
             <Plus size={18} weight="bold" className="shrink-0" />
@@ -241,13 +239,9 @@ export default function AduanPage() {
           aria-labelledby="form-heading"
           className="bg-white border-2 border-primary/20 rounded-xl p-6 animate-in slide-in-from-top-4 duration-200"
         >
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-3 border-b border-[#E2E8F0] mb-4 gap-3">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-3 border-b border-border-primary mb-4 gap-3">
             <div className="flex items-center gap-3">
-              <img
-                src="/mascot/bang-raka.png"
-                alt="Maskot Bang Raka"
-                className="h-[52px] sm:h-[64px] w-auto object-contain drop-shadow-sm select-none pointer-events-none animate-mascot shrink-0"
-              />
+              <SiLiman pose="melayani" width={64} className="shrink-0" />
               <div>
                 <h2 id="form-heading" className="font-headline text-base font-bold text-on-surface">
                   Formulir Laporan Masalah Lingkungan
@@ -260,7 +254,8 @@ export default function AduanPage() {
             <button
               type="button"
               onClick={() => setIsFormOpen(false)}
-              className="text-on-surface-secondary hover:text-on-surface p-1 rounded"
+              aria-label="Tutup formulir laporan"
+              className="shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-control text-text-secondary hover:text-ink hover:bg-page-bg"
             >
               <X size={20} weight="bold" />
             </button>
@@ -276,27 +271,27 @@ export default function AduanPage() {
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1">
-                <label className="font-label text-sm font-semibold text-on-surface">
+                <label htmlFor="f-judul-ringkas-masalah" className="font-label text-sm font-semibold text-on-surface">
                   Judul Ringkas Masalah
                 </label>
-                <input
+                <input id="f-judul-ringkas-masalah"
                   type="text"
                   required
                   placeholder="Contoh: Lampu Penerangan Gang 2 Padam"
                   value={formState.judul}
                   onChange={(e) => setFormState({ ...formState, judul: e.target.value })}
-                  className="w-full min-h-[44px] px-3.5 rounded-md bg-surface-snow border border-border-input font-body text-sm text-on-surface focus:bg-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full min-h-[52px] px-3.5 rounded-md bg-white border border-border-input font-body text-base text-on-surface focus:border-brand-amber focus:outline-none focus:ring-[3px] focus:ring-brand-amber"
                 />
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="font-label text-sm font-semibold text-on-surface">
+                <label htmlFor="f-kategori-masalah" className="font-label text-sm font-semibold text-on-surface">
                   Kategori Masalah
                 </label>
-                <select
+                <select id="f-kategori-masalah"
                   value={formState.kategori}
                   onChange={(e) => setFormState({ ...formState, kategori: e.target.value })}
-                  className="w-full min-h-[44px] px-3.5 rounded-md bg-surface-snow border border-border-input font-body text-sm text-on-surface focus:bg-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full min-h-[52px] px-3.5 rounded-md bg-white border border-border-input font-body text-base text-on-surface focus:border-brand-amber focus:outline-none focus:ring-[3px] focus:ring-brand-amber"
                 >
                   <option value="Infrastruktur">Infrastruktur & Jalan</option>
                   <option value="Kebersihan">Kebersihan & Saluran Air</option>
@@ -309,44 +304,44 @@ export default function AduanPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1">
-                <label className="font-label text-sm font-semibold text-on-surface">
+                <label htmlFor="f-titik-lokasi-kendala" className="font-label text-sm font-semibold text-on-surface">
                   Titik Lokasi Kendala
                 </label>
-                <input
+                <input id="f-titik-lokasi-kendala"
                   type="text"
                   required
                   placeholder="Contoh: Depan Rumah No. B-12 Gang 2"
                   value={formState.lokasi}
                   onChange={(e) => setFormState({ ...formState, lokasi: e.target.value })}
-                  className="w-full min-h-[44px] px-3.5 rounded-md bg-surface-snow border border-border-input font-body text-sm text-on-surface focus:bg-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full min-h-[52px] px-3.5 rounded-md bg-white border border-border-input font-body text-base text-on-surface focus:border-brand-amber focus:outline-none focus:ring-[3px] focus:ring-brand-amber"
                 />
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="font-label text-sm font-semibold text-on-surface">
+                <label htmlFor="f-nama-pelapor-opsional-boleh-dikosongkan" className="font-label text-sm font-semibold text-on-surface">
                   Nama Pelapor (Opsional / Boleh Dikosongkan)
                 </label>
-                <input
+                <input id="f-nama-pelapor-opsional-boleh-dikosongkan"
                   type="text"
                   placeholder={profile?.nama_lengkap || "Nama Anda atau 'Warga'"}
                   value={formState.nama_pelapor}
                   onChange={(e) => setFormState({ ...formState, nama_pelapor: e.target.value })}
-                  className="w-full min-h-[44px] px-3.5 rounded-md bg-surface-snow border border-border-input font-body text-sm text-on-surface focus:bg-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full min-h-[52px] px-3.5 rounded-md bg-white border border-border-input font-body text-base text-on-surface focus:border-brand-amber focus:outline-none focus:ring-[3px] focus:ring-brand-amber"
                 />
               </div>
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="font-label text-sm font-semibold text-on-surface">
+              <label htmlFor="f-uraian-lengkap-masalah" className="font-label text-sm font-semibold text-on-surface">
                 Uraian Lengkap Masalah
               </label>
-              <textarea
+              <textarea id="f-uraian-lengkap-masalah"
                 rows={3}
                 required
                 placeholder="Jelaskan kondisi kendala secara rinci agar pengurus dapat segera menyiapkan peralatan yang sesuai..."
                 value={formState.deskripsi}
                 onChange={(e) => setFormState({ ...formState, deskripsi: e.target.value })}
-                className="w-full p-3.5 rounded-md bg-surface-snow border border-border-input font-body text-sm text-on-surface focus:bg-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none"
+                className="w-full p-3.5 rounded-md bg-white border border-border-input font-body text-base text-on-surface focus:border-brand-amber focus:outline-none focus:ring-[3px] focus:ring-brand-amber resize-none"
               />
             </div>
 
@@ -354,19 +349,19 @@ export default function AduanPage() {
               <label className="font-label text-sm font-semibold text-on-surface">
                 Foto Kondisi Lapangan (Opsional, otomatis dikompresi)
               </label>
-              <label className="border-2 border-dashed border-[#CBD5E1] hover:border-[#0369A1] rounded-lg p-3 flex items-center gap-3 cursor-pointer bg-surface-snow transition-colors">
+              <label className="border-2 border-dashed border-border-interactive hover:border-brand-blue rounded-lg p-3 flex items-center gap-3 cursor-pointer bg-surface-snow transition-colors">
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={handleFotoChange}
                   className="hidden"
                 />
-                <UploadSimple size={22} weight="duotone" className="text-[#0369A1] shrink-0" />
+                <UploadSimple size={22} weight="duotone" className="text-brand-blue-press shrink-0" />
                 <div className="flex flex-col min-w-0">
                   <span className="text-xs font-semibold text-slate-800 truncate">
                     {fotoFile ? `${fotoFile.name} (${Math.round(fotoFile.size / 1024)} KB)` : "Pilih foto bukti kendala"}
                   </span>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-xs text-slate-500">
                     Format JPG, PNG, WEBP (otomatis diperkecil di browser)
                   </span>
                 </div>
@@ -408,7 +403,7 @@ export default function AduanPage() {
             key={c.id}
             type="button"
             onClick={() => setFilterCategory(c.id)}
-            className={`min-h-[38px] px-4 py-1.5 rounded-full font-label text-xs font-semibold whitespace-nowrap transition-all ${
+            className={`min-h-[44px] px-4 py-1.5 rounded-badge font-label text-xs font-semibold whitespace-nowrap transition-all ${
               filterCategory === c.id
                 ? "bg-primary text-on-primary shadow-sm"
                 : "bg-white text-on-surface-secondary hover:text-on-surface border border-border-hairline"
@@ -431,11 +426,7 @@ export default function AduanPage() {
           </div>
         ) : filtered.length === 0 ? (
           <div className="p-10 sm:p-12 text-center flex flex-col items-center justify-center gap-3 bg-white rounded-lg border border-border-hairline">
-            <img
-              src="/mascot/bang-raka.png"
-              alt="Maskot Bang Raka - Lingkungan Tertib & Aman"
-              className="h-[80px] sm:h-[104px] w-auto object-contain drop-shadow-sm select-none pointer-events-none animate-mascot"
-            />
+            <SiLiman pose="melayani" width={104} className="shrink-0" />
             <h3 className="font-headline font-bold text-lg text-on-surface">
               Lingkungan Tertib & Bersih
             </h3>
@@ -450,15 +441,15 @@ export default function AduanPage() {
             {filtered.map((aduan) => (
               <article
                 key={aduan.id}
-                className="bg-white border border-[#E2E8F0] rounded-xl p-5 hover:border-primary-highlight transition-all flex flex-col justify-between gap-4"
+                className="bg-white border border-border-primary rounded-xl p-5 hover:border-primary-highlight transition-all flex flex-col justify-between gap-4"
               >
                 <div className="flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-xs font-semibold bg-surface-snow border border-border-hairline text-on-surface">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-badge font-label text-xs font-semibold bg-surface-snow border border-border-hairline text-on-surface">
                       {aduan.kategori}
                     </span>
                     <span
-                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-xs font-semibold capitalize ${
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-badge font-label text-xs font-semibold capitalize ${
                         aduan.status === "selesai"
                           ? "bg-mint-container text-mint-text border border-logo-mint/20"
                           : aduan.status === "diproses"
@@ -484,7 +475,7 @@ export default function AduanPage() {
                     </p>
                   </div>
 
-                  <p className="font-body text-xs text-slate-700 bg-surface-snow p-3 rounded-lg border border-[#E2E8F0]">
+                  <p className="font-body text-xs text-slate-700 bg-surface-snow p-3 rounded-lg border border-border-primary">
                     {aduan.deskripsi}
                   </p>
 
@@ -496,7 +487,7 @@ export default function AduanPage() {
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-[#E2E8F0] flex items-center justify-between text-xs text-on-surface-secondary">
+                <div className="pt-3 border-t border-border-primary flex items-center justify-between text-xs text-on-surface-secondary">
                   <span>Pelapor: {aduan.nama_pelapor}</span>
                   {profile?.role !== "warga" && aduan.status !== "selesai" && (
                     <button
@@ -508,7 +499,7 @@ export default function AduanPage() {
                           aduan.status === "baru" ? "diproses" : "selesai"
                         )
                       }
-                      className="px-2.5 py-1 rounded-md bg-primary-container text-primary font-semibold hover:bg-primary hover:text-on-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="min-h-[44px] px-3.5 rounded-control bg-brand-blue-tint text-brand-blue-press border border-brand-blue-border text-label hover:bg-brand-blue hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {updatingId === aduan.id
                         ? "Menyimpan..."
