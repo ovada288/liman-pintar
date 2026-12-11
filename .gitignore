@@ -10,9 +10,10 @@
 /build
 
 # Environment variables
-.env*.local
+# Semua berkas environment berisi rahasia; hanya contoh yang boleh di-commit
 .env
-.env.production
+.env.*
+!.env.example
 
 # Vercel
 .vercel
