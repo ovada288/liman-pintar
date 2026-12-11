@@ -206,7 +206,7 @@ function LoginForm() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-page-bg text-ink">
+    <div className="min-h-screen flex flex-col text-ink">
       <main className="flex-1 grid grid-cols-1 lg:grid-cols-2">
         {/* Kolom kiri (desktop): merek & nilai layanan */}
         <section
@@ -270,7 +270,7 @@ function LoginForm() {
                 <LimanLogo size={30} />
               </span>
               <div className="min-w-0">
-                <p className="text-body-strong text-ink">LIMAN PINTAR</p>
+                <p className="text-body-strong text-ink">LIMAN <span className="text-logo-teal">PINTAR</span></p>
                 <p className="text-caption-sm text-text-secondary">
                   Pelayanan Lingkungan RT 006 / RW 003, Desa Munjul
                 </p>

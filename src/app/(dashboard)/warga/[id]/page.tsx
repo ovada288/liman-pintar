@@ -552,7 +552,7 @@ export default function DetailKKPage() {
                                 type="button"
                                 disabled={isResetting === m.nik}
                                 onClick={() => handleResetPassword(m.nik, m.nama_lengkap)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold transition-colors disabled:opacity-50"
+                                className="inline-flex items-center gap-1 min-h-[44px] px-3 rounded-control bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold transition-colors disabled:opacity-50"
                                 title="Reset kata sandi akun warga ini ke sandi sementara"
                               >
                                 <Key size={13} weight="bold" />

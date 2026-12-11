@@ -11,8 +11,8 @@ export function Footer() {
         <div className="flex items-center gap-3">
           <LimanLogo size={32} />
           <div>
-            <p className="font-headline text-sm font-bold text-slate-900">
-              LIMAN PINTAR
+            <p className="font-headline text-sm font-bold text-ink">
+              LIMAN <span className="text-logo-teal">PINTAR</span>
             </p>
             <p className="font-body text-xs text-slate-500">
               Sistem Informasi & Pelayanan Administrasi Lingkungan RT 006 / RW 003, Desa Munjul

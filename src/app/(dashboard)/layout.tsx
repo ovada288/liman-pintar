@@ -36,15 +36,15 @@ export default function DashboardLayout({
   // Dedicated clean layout for Portal Warga Mandiri (Zero admin UI leakage)
   if (!isPengurus) {
     return (
-      <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-page-bg text-ink">
+      <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col text-ink">
         {/* Top Header for Portal Warga Mandiri */}
         <header className="sticky top-0 z-30 h-16 w-full max-w-full bg-white border-b border-border-primary px-3 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-4">
           <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
             <Link href="/beranda-warga" prefetch={true} className="flex items-center gap-1.5 sm:gap-2.5 focus:outline-none min-w-0">
               <LimanLogo size={36} className="w-7 h-7 sm:w-9 sm:h-9 shrink-0" />
               <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2 min-w-0">
-                <span className="text-body-strong sm:text-section font-extrabold text-brand-blue-press whitespace-nowrap">
-                  LIMAN PINTAR
+                <span className="text-body-strong sm:text-section font-extrabold text-ink whitespace-nowrap">
+                  LIMAN <span className="text-logo-teal">PINTAR</span>
                 </span>
                 <span className="inline-flex items-center px-2 py-0.5 rounded-badge bg-brand-green-tint text-brand-green-dark text-caption-sm font-bold border border-brand-green-dark whitespace-nowrap w-fit">
                   Portal Warga
@@ -114,7 +114,7 @@ export default function DashboardLayout({
 
   // Full Pengurus RT/RW Workspace Layout
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-page-bg text-ink">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col text-ink">
       {/* Top Sticky Header */}
       <Navbar onOpenMobileDrawer={() => setIsMobileDrawerOpen(true)} />
 

@@ -13,13 +13,13 @@ export default function OfflineFallbackPage() {
   };
 
   return (
-    <div className="min-h-screen bg-page-bg text-slate-800 flex flex-col justify-between items-center p-4 sm:p-6">
+    <div className="min-h-screen text-slate-800 flex flex-col justify-between items-center p-4 sm:p-6">
       {/* Top Header Logo */}
       <header className="w-full max-w-md flex items-center justify-center gap-3 pt-4 sm:pt-8">
         <LimanLogo size={42} />
         <div className="flex flex-col">
-          <span className="font-headline text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-            LIMAN PINTAR
+          <span className="font-headline text-lg sm:text-xl font-bold text-ink tracking-tight">
+            LIMAN <span className="text-logo-teal">PINTAR</span>
           </span>
           <span className="text-xs text-slate-500 font-medium">
             Sistem Informasi & Pelayanan Lingkungan
