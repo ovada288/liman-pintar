@@ -6,7 +6,7 @@ import React from "react";
  */
 export default function WargaLoading() {
   return (
-    <div className="min-h-screen bg-white flex flex-col gap-6 lg:gap-8 animate-pulse w-full max-w-portal mx-auto select-none p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen flex flex-col gap-6 lg:gap-8 animate-pulse w-full max-w-portal mx-auto select-none p-4 sm:p-6 lg:p-8">
       {/* Top Banner Skeleton */}
       <div className="bg-white border border-border-primary border-t-[3px] border-t-brand-green-dark rounded-xl p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">

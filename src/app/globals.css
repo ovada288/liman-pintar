@@ -50,6 +50,30 @@
     @apply bg-page-bg text-ink antialiased font-sans min-h-screen text-base;
   }
 
+  /* Latar gelombang LIMAN PINTAR untuk seluruh halaman. Dipasang sebagai lapisan
+     tetap di belakang konten (bukan background-attachment: fixed, yang patah di iOS).
+     Gambar sudah dicerahkan agar teks sekunder #51657E tetap >= 4,5:1 di atasnya. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: #f2f5f8 url("/brand/latar-gelombang-960.webp") center / cover no-repeat;
+  }
+
+  @media (min-width: 961px) {
+    body::before {
+      background-image: url("/brand/latar-gelombang.webp");
+    }
+  }
+
+  @media print {
+    body::before {
+      display: none;
+    }
+  }
+
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading text-ink;
   }

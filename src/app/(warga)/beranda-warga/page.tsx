@@ -193,14 +193,14 @@ export default function BerandaWargaPage() {
     new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-page-bg text-ink flex flex-col">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden text-ink flex flex-col">
       {/* Kepala halaman */}
       <header className="sticky top-0 z-30 w-full bg-white border-b border-border-primary">
         <div className="mx-auto flex h-16 w-full max-w-portal items-center justify-between gap-3 px-5">
           <div className="flex min-w-0 items-center gap-2.5">
             <LimanLogo size={36} className="h-9 w-9" />
             <div className="flex min-w-0 flex-col sm:flex-row sm:items-center sm:gap-2">
-              <span className="text-body-strong text-ink whitespace-nowrap">LIMAN PINTAR</span>
+              <span className="text-body-strong text-ink whitespace-nowrap">LIMAN <span className="text-logo-teal">PINTAR</span></span>
               <Badge variant="mint" dot={false} className="w-fit">Portal Warga</Badge>
             </div>
           </div>

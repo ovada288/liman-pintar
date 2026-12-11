@@ -57,8 +57,8 @@ export function Navbar({ onToggleSidebar, onOpenMobileDrawer }: NavbarProps) {
         <Link href="/" prefetch={true} className="flex items-center gap-2.5 min-h-[44px] rounded-control min-w-0">
           <LimanLogo size={36} className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 max-[359px]:hidden" />
           <span className="min-w-0 leading-tight">
-            <span className="block truncate text-body-strong sm:text-section font-extrabold text-brand-blue-press">
-              LIMAN PINTAR
+            <span className="block truncate text-body-strong sm:text-section font-extrabold text-ink">
+              LIMAN <span className="text-logo-teal">PINTAR</span>
             </span>
             <span className="hidden sm:block text-caption-sm text-text-secondary whitespace-nowrap">
               RT {profile?.rt || "006"} / RW {profile?.rw || "003"}

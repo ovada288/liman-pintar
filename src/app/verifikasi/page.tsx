@@ -45,21 +45,21 @@ function VerifikasiSearchContent() {
   };
 
   return (
-    <div className="min-h-screen bg-page-bg text-slate-800 font-body flex flex-col justify-between items-center p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen text-slate-800 font-body flex flex-col justify-between items-center p-4 sm:p-6 lg:p-8">
       {/* Top Header */}
-      <header className="w-full max-w-xl mx-auto flex items-center justify-between pb-6 pt-2">
-        <div className="flex items-center gap-3">
-          <LimanLogo size={42} />
-          <div className="flex flex-col">
-            <div className="flex items-center gap-2">
-              <span className="font-headline text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-                LIMAN PINTAR
+      <header className="w-full max-w-xl mx-auto flex items-center justify-between gap-3 pb-6 pt-2">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <LimanLogo size={42} className="h-9 w-9 sm:h-[42px] sm:w-[42px]" />
+          <div className="flex min-w-0 flex-col">
+            <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
+              <span className="font-headline text-lg sm:text-xl font-bold text-ink tracking-tight whitespace-nowrap">
+                LIMAN <span className="text-logo-teal">PINTAR</span>
               </span>
-              <span className="text-xs font-bold px-2 py-0.5 rounded bg-sky-100 text-brand-blue-press">
+              <span className="text-xs font-bold px-2 py-0.5 rounded bg-sky-100 text-brand-blue-press whitespace-nowrap">
                 Verifikasi Resmi
               </span>
             </div>
-            <span className="text-xs text-slate-600 font-medium">
+            <span className="text-xs text-slate-600 font-medium max-[359px]:hidden">
               RT 006 / RW 003, Desa Munjul
             </span>
           </div>
@@ -67,10 +67,10 @@ function VerifikasiSearchContent() {
 
         <Link
           href="/login"
-          className="text-label font-semibold text-brand-blue-press hover:underline flex items-center gap-1.5 px-3 min-h-[44px] rounded-control bg-white border border-border-primary hover:bg-slate-50 transition-colors"
+          className="shrink-0 whitespace-nowrap min-w-[44px] justify-center text-label font-semibold text-brand-blue-press hover:underline flex items-center gap-1.5 px-3 min-h-[44px] rounded-control bg-white border border-border-primary hover:bg-slate-50 transition-colors"
         >
           <ArrowLeft size={14} weight="bold" />
-          <span>Masuk Portal</span>
+          <span className="max-[359px]:sr-only">Masuk Portal</span>
         </Link>
       </header>
 

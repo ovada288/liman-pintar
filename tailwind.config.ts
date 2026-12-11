@@ -125,6 +125,8 @@ const config: Config = {
         "brand-blue-press": blue.press,
         "brand-blue-tint": blue.tint,
         "brand-blue-border": blue.border,
+        /* teks "PINTAR" pada logo; versi gelap dari tosca logo (kontras 5,2:1) */
+        "logo-teal": "#0E7A6E",
         "brand-green": green.DEFAULT,
         "brand-green-dark": green.dark,
         "brand-green-tint": green.tint,
